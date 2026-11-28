@@ -381,7 +381,7 @@ export interface MathBlockNode {
 }
 
 /**
- * Blocks side by side (version 2): two to four `column`s. Loaded from
+ * Blocks side by side (version 2): two to six `column`s. Loaded from
  * `@blockleaf/editor/layout`.
  */
 export interface ColumnsNode {

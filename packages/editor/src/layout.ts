@@ -1,5 +1,5 @@
 /**
- * Columns, as an opt-in subpath: blocks side by side, two to four in a row.
+ * Columns, as an opt-in subpath: blocks side by side, two to six in a row.
  *
  * The `columns` and `column` nodes are in the stored schema from version 2,
  * but an editor that never lays blocks out side by side should not ship

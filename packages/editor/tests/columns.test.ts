@@ -149,13 +149,17 @@ describe('the validator', () => {
 			content: content as BlockNode[]
 		});
 
-	it('holds a row to two to four columns', () => {
+	it('holds a row to two to six columns', () => {
 		const one = row(column([paragraph('a')]));
-		const five = row(
-			...Array.from({ length: 5 }, () => column([paragraph('a')]))
+		const seven = row(
+			...Array.from({ length: 7 }, () => column([paragraph('a')]))
 		);
 		expect(safeValidateDocument(doc([one])).success).toBe(false);
-		expect(safeValidateDocument(doc([five])).success).toBe(false);
+		expect(safeValidateDocument(doc([seven])).success).toBe(false);
+		const six = row(
+			...Array.from({ length: 6 }, () => column([paragraph('a')]))
+		);
+		expect(safeValidateDocument(doc([six])).success).toBe(true);
 	});
 
 	it('refuses a row inside a column, and a width over 100', () => {
@@ -185,12 +189,12 @@ describe('insertColumns', () => {
 		expect($from.index(-2)).toBe(0);
 	});
 
-	it('goes after a paragraph with text, and keeps between two and four', () => {
+	it('goes after a paragraph with text, and keeps between two and six', () => {
 		const instance = openEditor([paragraph('text')]);
 		caretIn(instance, 'text');
 		instance.commands.insertColumns(9);
 		expect(top(instance)).toEqual(['paragraph', 'columns']);
-		expect(instance.getJSON().content?.[1]?.content).toHaveLength(4);
+		expect(instance.getJSON().content?.[1]?.content).toHaveLength(6);
 	});
 
 	it('does nothing inside a column', () => {

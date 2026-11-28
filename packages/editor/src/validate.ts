@@ -464,11 +464,11 @@ export const columnNodeSchema: z.ZodType<ColumnNode> = z.object({
 		.optional()
 });
 
-/** Version 2. Two to four columns, side by side. */
+/** Version 2. Two to six columns, side by side. */
 export const columnsNodeSchema: z.ZodType<ColumnsNode> = z.object({
 	type: z.literal('columns'),
 	attrs: z.object({ id: z.string() }),
-	content: z.array(columnNodeSchema).min(2).max(4).optional()
+	content: z.array(columnNodeSchema).min(2).max(6).optional()
 });
 
 export const listItemNodeSchema: z.ZodType<ListItemNode> = z.object({

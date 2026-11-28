@@ -23,11 +23,11 @@ so the developer settled the shape and the placement first.
 
 **Decisions:**
 
-- **Two nodes: `columns { id }` holding two to four `column { id, width }`**, and each column holds ordinary blocks. New in schema version 2, with no new bump (`F24`). `./validate` holds the count to 2–4. A column cannot hold another `columns`: the editor lifts a nested one out.
+- **Two nodes: `columns { id }` holding two to six `column { id, width }`**, and each column holds ordinary blocks. New in schema version 2, with no new bump (`F24`). `./validate` holds the count to 2–6. The limit was four until the developer raised it to six the same day, before version 2 shipped: raising it later needs no bump, but any server still on the old validator would refuse a five- or six-column row. A column cannot hold another `columns`: the editor lifts a nested one out.
 - **`width` is a share of the row, in per cent, or `null` for an equal share.** Not pixels, so this is not the measured-on-one-screen value `F22` refused for every other node: a share means the same thing on every screen. The renderer writes it as the column's `flex-grow`, so shares that do not add up to 100 still lay out. A dragged width is reversible: a double click on the divider sets every column back to `null`.
 - **`./layout`, an editor subpath**, as the tracker had it. Core gains only the slash-menu items, which show when the node is in the schema, as for maths.
 - **Phones stack the columns.** Below 640px wide, columns sit one under another, in order; nothing is squeezed.
-- **Made from the slash menu (`/columns`, `/2col`, `/3col`), or by dropping a dragged block on the left or right edge of another top-level block.** Dropping on the edge of a `columns` block adds a column there, up to four. Backspace at the start of an empty column removes it; a `columns` left with one column turns back into its blocks.
+- **Made from the slash menu (`/columns`, `/2col`, `/3col`), or by dropping a dragged block on the left or right edge of another top-level block.** Dropping on the edge of a `columns` block adds a column there, up to six. Backspace at the start of an empty column removes it; a `columns` left with one column turns back into its blocks.
 - **The drag handle stays on top-level blocks.** Beside a `columns` block it moves and deletes the whole row. A block dragged from outside can be dropped into a column; a block inside a column moves out by cut and paste. A handle for the blocks inside a column waits for someone to ask, because it is the one change here that grows the core.
 - **The renderer writes real columns** in React and HTML. Markdown has no columns, so it writes each column's blocks one after another.
 

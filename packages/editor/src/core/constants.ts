@@ -144,7 +144,7 @@ export const MATH_INLINE_NODE = 'mathInline';
 export const MATH_BLOCK_NODE = 'mathBlock';
 
 /**
- * Blocks side by side: a `columns` row holding two to four `column`s. In
+ * Blocks side by side: a `columns` row holding two to six `column`s. In
  * the schema from version 2, loaded from `@blockleaf/editor/layout`.
  */
 export const COLUMNS_NODE = 'columns';

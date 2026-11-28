@@ -25,7 +25,7 @@ export interface ColumnsOptions {
 declare module '@tiptap/core' {
 	interface Commands<ReturnType> {
 		columns: {
-			/** Inserts a row of empty columns, two to four, and puts the caret in the first. */
+			/** Inserts a row of empty columns, two to six, and puts the caret in the first. */
 			insertColumns: (count?: number) => ReturnType;
 			/** Sets every column in the row around the caret back to an equal width. */
 			resetColumnWidths: () => ReturnType;
@@ -39,7 +39,7 @@ declare module '@tiptap/core' {
 }
 
 /** The most columns one row holds. */
-export const MAX_COLUMNS = 4;
+export const MAX_COLUMNS = 6;
 
 /** The narrowest a column can be dragged, in per cent of the row. */
 const MIN_WIDTH = 10;
@@ -502,7 +502,7 @@ export const Column = /* @__PURE__ */ Node.create<ColumnsOptions>({
 });
 
 /**
- * A row of two to four columns, side by side. Below 640px wide they stack,
+ * A row of two to six columns, side by side. Below 640px wide they stack,
  * in order.
  */
 export const Columns = /* @__PURE__ */ Node.create<ColumnsOptions>({

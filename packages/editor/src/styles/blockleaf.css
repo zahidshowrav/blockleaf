@@ -810,7 +810,7 @@
 }
 
 /*
- * Columns (PA-17). A row of two to four columns. A stored width is the
+ * Columns (PA-17). A row of two to six columns. A stored width is the
  * column's `flex-grow`, so shares that do not add up to 100 still lay out.
  * In the editor a column's blocks sit in `__content`, beside its divider;
  * the renderer writes them straight into the column.
