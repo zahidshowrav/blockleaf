@@ -50,8 +50,14 @@ const findBlockDOM = (
 		return null;
 	}
 
+	// Past the content's left padding: the gutter the handle sits in is
+	// that padding, and a probe inside it hits no block.
 	const rect = view.dom.getBoundingClientRect();
-	const probeX = rect.left + Math.min(PROBE_INSET, rect.width / 2);
+	const style = getComputedStyle(view.dom);
+	const start = parseFloat(style.paddingLeft) || 0;
+	const inner = rect.width - start - (parseFloat(style.paddingRight) || 0);
+	const probeX =
+		rect.left + start + Math.min(PROBE_INSET, Math.max(inner, 0) / 2);
 
 	for (const element of document.elementsFromPoint(probeX, clientY)) {
 		if (element.parentElement === view.dom) {
