@@ -1,6 +1,9 @@
 :root {
 	color-scheme: light dark;
 	font-family: ui-sans-serif, system-ui, sans-serif;
+	--sandbox-line: color-mix(in srgb, canvastext 15%, transparent);
+	--sandbox-soft: color-mix(in srgb, canvastext 6%, transparent);
+	--sandbox-bar-height: 7.5rem;
 }
 
 body {
@@ -10,22 +13,25 @@ body {
 }
 
 .sandbox {
-	max-width: 1200px;
-	margin: 0 auto;
-	padding: 1.5rem 1rem 3rem;
+	padding: 1rem 1.5rem 3rem;
 }
 
 .sandbox__bar {
 	display: flex;
-	align-items: baseline;
-	justify-content: space-between;
-	gap: 1rem;
-	flex-wrap: wrap;
-	border-bottom: 1px solid color-mix(in srgb, canvastext 15%, transparent);
+	flex-direction: column;
+	gap: 0.75rem;
+	border-bottom: 1px solid var(--sandbox-line);
 	padding-bottom: 0.75rem;
 }
 
-.sandbox__bar h1 {
+.sandbox__title {
+	display: flex;
+	align-items: center;
+	gap: 0.6rem;
+	flex-wrap: wrap;
+}
+
+.sandbox__title h1 {
 	font-size: 1.1rem;
 	margin: 0;
 }
@@ -36,30 +42,164 @@ body {
 	font-variant-numeric: tabular-nums;
 }
 
-.sandbox__panes {
-	display: grid;
-	gap: 1rem;
-	grid-template-columns: 1fr;
-	margin-top: 1.5rem;
+.sandbox__controls,
+.sandbox__options {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 0.75rem 1.25rem;
+	flex-wrap: wrap;
 }
 
-@media (min-width: 900px) {
-	.sandbox__panes {
-		grid-template-columns: 1fr 1fr;
-	}
+.sandbox__tabs,
+.sandbox__devices {
+	display: inline-flex;
+	padding: 3px;
+	gap: 2px;
+	border: 1px solid var(--sandbox-line);
+	border-radius: 8px;
+}
+
+.sandbox__tab,
+.sandbox__device-button {
+	font: inherit;
+	font-size: 0.85rem;
+	color: inherit;
+	background: none;
+	border: 0;
+	border-radius: 5px;
+	padding: 0.3rem 0.8rem;
+	cursor: pointer;
+	opacity: 0.7;
+}
+
+.sandbox__tab:hover,
+.sandbox__device-button:hover {
+	opacity: 1;
+	background: var(--sandbox-soft);
+}
+
+.sandbox__tab[aria-selected='true'],
+.sandbox__device-button[aria-pressed='true'] {
+	opacity: 1;
+	font-weight: 600;
+	background: color-mix(in srgb, canvastext 12%, transparent);
+}
+
+.sandbox__switch {
+	display: inline-flex;
+	align-items: center;
+	gap: 0.45rem;
+	font-size: 0.85rem;
+	cursor: pointer;
+	user-select: none;
+}
+
+.sandbox__switch input {
+	appearance: none;
+	position: relative;
+	width: 2.1rem;
+	height: 1.2rem;
+	margin: 0;
+	border-radius: 999px;
+	background: color-mix(in srgb, canvastext 25%, transparent);
+	cursor: pointer;
+	transition: background 0.15s;
+}
+
+.sandbox__switch input::after {
+	content: '';
+	position: absolute;
+	top: 0.15rem;
+	left: 0.15rem;
+	width: 0.9rem;
+	height: 0.9rem;
+	border-radius: 50%;
+	background: canvas;
+	transition: transform 0.15s;
+}
+
+.sandbox__switch input:checked {
+	background: #3b5bdb;
+}
+
+.sandbox__switch input:checked::after {
+	transform: translateX(0.9rem);
+}
+
+.sandbox__switch input:focus-visible {
+	outline: 2px solid #3b5bdb;
+	outline-offset: 2px;
 }
 
 .sandbox__pane {
-	border: 1px solid color-mix(in srgb, canvastext 15%, transparent);
-	border-radius: 8px;
-	padding: 1rem;
-	min-height: 60vh;
+	margin-top: 1.25rem;
 }
 
+.sandbox__pane[hidden] {
+	display: none;
+}
+
+/* The document is the one tab that scrolls in place: a long one would
+   otherwise make the page as long as the JSON. */
 .sandbox__json {
-	margin: 0;
+	margin-top: 1.25rem;
+	padding: 1rem;
+	border: 1px solid var(--sandbox-line);
+	border-radius: 8px;
+	max-height: calc(100vh - var(--sandbox-bar-height) - 2.5rem);
 	overflow: auto;
 	font-size: 0.75rem;
 	line-height: 1.5;
-	opacity: 0.85;
+}
+
+/*
+ * The editor sits on the page's own background, and leaves room at its
+ * sides for the + and drag handle, which sit in that left gutter.
+ */
+.sandbox .blockleaf-editor {
+	--bl-content-padding: 0.5rem 3.5rem 2rem;
+	background: transparent;
+}
+
+@media (max-width: 640px) {
+	.sandbox {
+		padding-inline: 0.75rem;
+	}
+
+	.sandbox .blockleaf-editor {
+		--bl-content-padding: 0.5rem 0.75rem 2rem 2.75rem;
+	}
+
+	/* The renderer has no handle, so no gutter to leave. */
+	.sandbox .sandbox__rendered {
+		--bl-content-padding: 0.5rem 1rem 2rem;
+	}
+}
+
+/* The device preview: the frame centred on a soft backdrop, and the
+   backdrop scrolls sideways when the device is wider than the window. */
+.sandbox__stage {
+	display: flex;
+	justify-content: center;
+	padding: 1.5rem;
+	border-radius: 8px;
+	background: var(--sandbox-soft);
+	overflow-x: auto;
+}
+
+.sandbox__device {
+	flex: none;
+	border: 1px solid var(--sandbox-line);
+	border-radius: 12px;
+	background: canvas;
+}
+
+.sandbox--framed {
+	padding: 0.75rem 0;
+}
+
+/* Room below the last block, so a click there still lands in the editor. */
+.sandbox .blockleaf-editor__content.ProseMirror {
+	min-height: 50vh;
 }
