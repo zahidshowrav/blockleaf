@@ -289,7 +289,6 @@
 
 .blockleaf-editor__content .blockleaf-embed {
 	display: block;
-	width: 100%;
 	max-width: 100%;
 	height: auto;
 	aspect-ratio: 16 / 9;
@@ -299,10 +298,10 @@
 	background: var(--bl-color-code-bg);
 }
 
-/* A stored width is the `width` attribute, which the rule above would
-   override; the frame fills the line only without one. */
-.blockleaf-editor__content .blockleaf-embed[width] {
-	width: auto;
+/* The frame fills the line only without a stored width. A stored width is
+   the `width` attribute, and any CSS width, even `auto`, would override it. */
+.blockleaf-editor__content .blockleaf-embed:not([width]) {
+	width: 100%;
 }
 
 /* Players with a fixed height rather than a shape. */

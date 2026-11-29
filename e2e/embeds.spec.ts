@@ -124,6 +124,39 @@ test.describe('embeds', () => {
 			.toBe('IFRAME');
 	});
 
+	test('a resized embed keeps its width after the drag', async ({ page }) => {
+		await page.route(/youtube-nocookie\.com/, (route) =>
+			route.fulfill({ contentType: 'text/html', body: '<html></html>' })
+		);
+		await page.goto('/?embeds&media');
+		await page.locator(EDITOR).click();
+		await insertFromSlashMenu(page, 'https://youtu.be/dQw4w9WgXcQ');
+		await expect(page.locator('.blockleaf-resize')).toBeVisible();
+
+		const before = (await frame(page).boundingBox())!.width;
+		const handle = page.locator(
+			'.blockleaf-resize__handle[data-side="right"]'
+		);
+		const box = (await handle.boundingBox())!;
+		await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+		await page.mouse.down();
+		await page.mouse.move(box.x - 300, box.y + box.height / 2, {
+			steps: 5
+		});
+		await page.mouse.up();
+
+		await expect(json(page)).toContainText(/"width": \d+/);
+		const stored = Number(await frame(page).getAttribute('width'));
+		expect(stored).toBeLessThan(before - 200);
+		// Drawn at the stored width, not back at the width of the page.
+		await expect
+			.poll(async () => (await frame(page).boundingBox())!.width)
+			.toBeCloseTo(stored, 0);
+		// The height follows the player's shape.
+		const after = (await frame(page).boundingBox())!;
+		expect(after.width / after.height).toBeCloseTo(16 / 9, 1);
+	});
+
 	test('a link preview asks for an address, shows its host, then what the host fetched', async ({
 		page
 	}) => {
