@@ -1,5 +1,5 @@
 import type { Editor } from '@tiptap/core';
-import { useCallback, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 
 import type { TablePlacement } from './plugin.js';
 import { TableMenu } from './table-menu.js';
@@ -47,13 +47,18 @@ export const TableControls = ({
 		setOpenAxis(requestedAxis);
 	}
 
-	const close = useCallback(() => {
-		setOpenAxis(null);
-		onLockChange?.(false);
-		// Opened from the document, so focus returns there rather than to a
-		// handle that may be about to move.
-		editor.commands.focus();
-	}, [onLockChange, editor]);
+	const rootRef = useRef<HTMLDivElement>(null);
+
+	const close = useCallback(
+		(refocus = true) => {
+			setOpenAxis(null);
+			onLockChange?.(false);
+			// Opened from the document, so focus returns there rather than to
+			// a handle that may be about to move.
+			if (refocus) editor.commands.focus();
+		},
+		[onLockChange, editor]
+	);
 
 	const open = useCallback(
 		(axis: TableAxis) => {
@@ -63,12 +68,30 @@ export const TableControls = ({
 		[onLockChange]
 	);
 
+	// A press anywhere outside the menu and its handles closes it. Focus is
+	// left where the press put it, which may be outside the editor.
+	// Capturing, so it runs before the press moves the selection.
+	useEffect(() => {
+		if (!openAxis) return;
+		const onPointerDown = (event: PointerEvent) => {
+			const target = event.target as Node | null;
+			if (target && rootRef.current?.contains(target)) return;
+			close(false);
+		};
+		document.addEventListener('pointerdown', onPointerDown, true);
+		return () =>
+			document.removeEventListener('pointerdown', onPointerDown, true);
+	}, [openAxis, close]);
+
 	if (!placement) {
 		return null;
 	}
 
 	return (
-		<div className="blockleaf-table-controls">
+		<div
+			ref={rootRef}
+			className="blockleaf-table-controls"
+		>
 			<button
 				type="button"
 				className="blockleaf-table-controls__handle"
@@ -137,7 +160,7 @@ export const TableControls = ({
 						actions={actions}
 						labels={labels}
 						axis={openAxis}
-						onClose={close}
+						onClose={() => close()}
 					/>
 				</div>
 			)}
