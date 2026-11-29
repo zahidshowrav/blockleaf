@@ -207,6 +207,16 @@ describe('the embed block', () => {
 		expect(typeof first(editor)?.attrs?.id).toBe('string');
 	});
 
+	it('starts a new embed at 640px, unless given a width', () => {
+		const editor = open([{ type: 'paragraph' }]);
+		editor.commands.setEmbed({ src: YOUTUBE });
+		expect(first(editor)?.attrs?.width).toBe(640);
+
+		const full = open([{ type: 'paragraph' }]);
+		full.commands.setEmbed({ src: YOUTUBE, width: 'full' });
+		expect(first(full)?.attrs?.width).toBe('full');
+	});
+
 	it('updates the selected embed, holding a new address to the list', () => {
 		const editor = open([embed, { type: 'paragraph' }]);
 		selectFirst(editor, EMBED_NODE);

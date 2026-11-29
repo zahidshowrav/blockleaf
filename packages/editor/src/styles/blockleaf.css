@@ -722,6 +722,48 @@
 	text-align: right;
 }
 
+/* A captioned image, video or embed is as wide as the picture, not the
+   page, so its caption sits under the picture and a centred caption is
+   centred under it. The caption adds nothing to that width: a long one
+   wraps instead of widening the figure. A full-width picture keeps the
+   figure at the width of the page. */
+.blockleaf-editor__content
+	.blockleaf-figure:has(
+		> .blockleaf-image,
+		> .blockleaf-video,
+		> .blockleaf-embed
+	) {
+	width: fit-content;
+	max-width: 100%;
+}
+
+.blockleaf-editor__content
+	.blockleaf-figure:has(
+		> [data-width='full'],
+		> .blockleaf-embed:not([width])
+	) {
+	width: auto;
+}
+
+.blockleaf-editor__content
+	.blockleaf-figure:has(
+		> .blockleaf-image,
+		> .blockleaf-video,
+		> .blockleaf-embed
+	)
+	> .blockleaf-caption {
+	contain: inline-size;
+}
+
+/* The figure lines up as its picture does. */
+.blockleaf-editor__content .blockleaf-figure:has(> [data-align='center']) {
+	margin-inline: auto;
+}
+
+.blockleaf-editor__content .blockleaf-figure:has(> [data-align='right']) {
+	margin-inline: auto 0;
+}
+
 /* A toggle (PA-01, F23): its first block is the title, the rest is the body.
    In the editor a button beside the title opens and closes it, and a closed
    toggle hides everything after the title. */

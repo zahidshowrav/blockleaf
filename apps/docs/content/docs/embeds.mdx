@@ -84,7 +84,7 @@ against the list, and anything else is dropped: the editor will not write
 it, the validator rejects it, and the renderer renders nothing.
 
 `width` and `align` work as they do for a video: pixels or `"full"`, and
-`left`, `center` or `right`.
+`left`, `center` or `right`. With no `width`, an embed fills the line.
 
 ## In the editor
 
@@ -92,6 +92,9 @@ it, the validator rejects it, and the renderer renders nothing.
 selected, the player works, so a second click plays it. Select it and the
 media toolbar appears, with alignment, **Full width**, **Toggle caption** and
 **Delete**.
+
+A new embed starts **640px wide**, so a video player does not fill the
+screen. On a narrower page it shrinks to fit.
 
 An embed resizes like a video: a handle on each side, the width only, and
 `Alt`+`Shift`+`←` or `→` from the keyboard. Video players keep a 16:9

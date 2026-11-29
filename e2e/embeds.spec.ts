@@ -157,6 +157,46 @@ test.describe('embeds', () => {
 		expect(after.width / after.height).toBeCloseTo(16 / 9, 1);
 	});
 
+	test('a new embed starts at 640px, and its caption is as wide as it', async ({
+		page
+	}) => {
+		await page.route(/youtube-nocookie\.com/, (route) =>
+			route.fulfill({ contentType: 'text/html', body: '<html></html>' })
+		);
+		await page.goto('/?embeds&media');
+		await page.locator(EDITOR).click();
+		await insertFromSlashMenu(page, 'https://youtu.be/dQw4w9WgXcQ');
+		await expect(frame(page)).toHaveAttribute('width', '640');
+
+		const toolbar = page.getByRole('toolbar', { name: 'Media' });
+		await toolbar.getByRole('button', { name: 'Toggle caption' }).click();
+		await page.keyboard.type('Under the player');
+		await page.getByRole('button', { name: 'Centre caption' }).click();
+
+		const caption = page.locator(`${EDITOR} .blockleaf-caption`);
+		const player = (await frame(page).boundingBox())!;
+		const under = (await caption.boundingBox())!;
+		expect(under.x).toBeCloseTo(player.x, 0);
+		expect(under.width).toBeCloseTo(player.width, 0);
+		await expect(caption).toHaveCSS('text-align', 'center');
+
+		// At full width, the figure and its caption are the page's width.
+		await frame(page).click({ force: true });
+		await toolbar.getByRole('button', { name: 'Full width' }).click();
+		await expect(frame(page)).toHaveAttribute('data-width', 'full');
+		const contentWidth = await page.locator(EDITOR).evaluate((element) => {
+			const style = getComputedStyle(element);
+			return (
+				element.clientWidth -
+				parseFloat(style.paddingLeft) -
+				parseFloat(style.paddingRight)
+			);
+		});
+		await expect
+			.poll(async () => (await caption.boundingBox())!.width)
+			.toBeCloseTo(contentWidth, 0);
+	});
+
 	test('a link preview asks for an address, shows its host, then what the host fetched', async ({
 		page
 	}) => {

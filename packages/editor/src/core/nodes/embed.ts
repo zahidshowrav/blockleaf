@@ -57,6 +57,9 @@ const parseAlign = (value: string | null): ImageAlign | null =>
 /** One address and nothing else, as pasted from an address bar. */
 const SINGLE_URL = /^https?:\/\/\S+$/;
 
+/** The width, in pixels, a new embed starts at. */
+const NEW_EMBED_WIDTH = 640;
+
 /**
  * An embedded page from a fixed list of providers: YouTube, Vimeo, Loom,
  * Spotify and CodePen. Stored as the provider's player address, which the
@@ -166,9 +169,16 @@ export const Embed = /* @__PURE__ */ Node.create<EmbedOptions>({
 				({ commands }) => {
 					const player = toEmbedSrc(src);
 					if (player === null) return false;
+					// A new player starts at a set width rather than filling
+					// the line, where its height would take the whole screen.
+					// It can be dragged wider or set to full width after.
 					return commands.insertContent({
 						type: this.name,
-						attrs: { ...attrs, src: player }
+						attrs: {
+							width: NEW_EMBED_WIDTH,
+							...attrs,
+							src: player
+						}
 					});
 				},
 			updateEmbed:
