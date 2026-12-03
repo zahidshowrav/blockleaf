@@ -351,6 +351,79 @@ describe('adding a column', () => {
 	});
 });
 
+describe('moving a column', () => {
+	const stored = (instance: Editor) =>
+		(instance.getJSON().content?.[0]?.content ?? []) as JSONContent[];
+	const texts = (instance: Editor) =>
+		stored(instance).map(
+			(each) => each.content?.[0]?.content?.[0]?.text ?? ''
+		);
+
+	it('swaps the column with its neighbour, keeping widths, ids and the caret', () => {
+		const instance = openEditor([
+			row(
+				column([paragraph('a')], 20),
+				column([paragraph('b')], 30),
+				column([paragraph('c')], 50)
+			)
+		]);
+		const ids = stored(instance).map((each) => each.attrs?.id as string);
+		caretIn(instance, 'b');
+
+		expect(instance.commands.moveColumnAfter()).toBe(true);
+		expect(texts(instance)).toEqual(['a', 'c', 'b']);
+		expect(stored(instance).map((each) => each.attrs?.width)).toEqual([
+			20, 50, 30
+		]);
+		expect(stored(instance).map((each) => each.attrs?.id)).toEqual([
+			ids[0],
+			ids[2],
+			ids[1]
+		]);
+		expect(instance.state.selection.$from.parent.textContent).toBe('b');
+
+		// The caret went with the column, so a second move keeps going.
+		expect(instance.commands.moveColumnBefore()).toBe(true);
+		expect(instance.commands.moveColumnBefore()).toBe(true);
+		expect(texts(instance)).toEqual(['b', 'a', 'c']);
+		expect(instance.state.selection.$from.parent.textContent).toBe('b');
+
+		// Each move is its own undo step, even straight after the last.
+		instance.commands.undo();
+		expect(texts(instance)).toEqual(['a', 'b', 'c']);
+	});
+
+	it('keeps the caret where it was inside a longer column', () => {
+		const instance = openEditor([
+			row(
+				column([paragraph('a'), paragraph('a2')]),
+				column([paragraph('b'), paragraph('b2')])
+			)
+		]);
+		caretIn(instance, 'a2');
+		instance.commands.moveColumnAfter();
+		expect(texts(instance)).toEqual(['b', 'a']);
+		expect(instance.state.selection.$from.parent.textContent).toBe('a2');
+		instance.commands.undo();
+		expect(texts(instance)).toEqual(['a', 'b']);
+	});
+
+	it('does nothing past either end of the row, or outside a row', () => {
+		const instance = openEditor([
+			row(column([paragraph('a')]), column([paragraph('b')])),
+			paragraph('outside')
+		]);
+		caretIn(instance, 'a');
+		expect(instance.can().moveColumnBefore()).toBe(false);
+		expect(instance.can().moveColumnAfter()).toBe(true);
+		caretIn(instance, 'b');
+		expect(instance.commands.moveColumnAfter()).toBe(false);
+		caretIn(instance, 'outside');
+		expect(instance.commands.moveColumnBefore()).toBe(false);
+		expect(texts(instance)).toEqual(['a', 'b']);
+	});
+});
+
 describe('resetColumnWidths', () => {
 	it('sets every column back to null', () => {
 		const instance = openEditor([

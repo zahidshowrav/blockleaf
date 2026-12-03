@@ -264,6 +264,10 @@ export type ColumnsLabels = {
 	addBefore: string;
 	/** The button that adds a column after the hovered one. */
 	addAfter: string;
+	/** The button that swaps the hovered column with the one before it. */
+	moveBefore: string;
+	/** The button that swaps the hovered column with the one after it. */
+	moveAfter: string;
 	/** The button that deletes the hovered column and what it holds. */
 	remove: string;
 };
@@ -667,6 +671,8 @@ export const defaultLabels: ResolvedLabels = {
 		actions: 'Column actions',
 		addBefore: 'Add a column before',
 		addAfter: 'Add a column after',
+		moveBefore: 'Move left',
+		moveAfter: 'Move right',
 		remove: 'Delete column'
 	},
 	tableOfContents: {

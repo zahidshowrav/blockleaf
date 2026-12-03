@@ -1,4 +1,5 @@
 import { type Extensions, mergeAttributes, Node } from '@tiptap/core';
+import { closeHistory } from '@tiptap/pm/history';
 import {
 	type Node as ProseMirrorNode,
 	type NodeType,
@@ -39,6 +40,16 @@ declare module '@tiptap/core' {
 			insertColumnBefore: () => ReturnType;
 			/** Adds an empty column after the one holding the caret, up to six. */
 			insertColumnAfter: () => ReturnType;
+			/**
+			 * Swaps the column holding the caret with the one before it. Both
+			 * keep their widths, and the caret moves with its column.
+			 */
+			moveColumnBefore: () => ReturnType;
+			/**
+			 * Swaps the column holding the caret with the one after it. Both
+			 * keep their widths, and the caret moves with its column.
+			 */
+			moveColumnAfter: () => ReturnType;
 		};
 	}
 }
@@ -215,6 +226,117 @@ const addColumnBeside = (
 	if (!dispatch) return true;
 	const index = state.doc.resolve(found.columnPos).index() + offset;
 	return addColumnAt(tr, found.rowPos, index);
+};
+
+/**
+ * Swaps the column at `index` in the row at `rowPos` with its neighbour,
+ * the one before for `offset` -1 and after for 1. Each keeps its width.
+ * False at the end of the row.
+ */
+const moveColumnAt = (
+	tr: Transaction,
+	rowPos: number,
+	index: number,
+	offset: -1 | 1
+): boolean => {
+	const row = tr.doc.nodeAt(rowPos);
+	const other = index + offset;
+	if (!row || !isColumns(row) || index >= row.childCount) return false;
+	if (other < 0 || other >= row.childCount) return false;
+
+	const first = Math.min(index, other);
+	const left = row.child(first);
+	const right = row.child(first + 1);
+	const from = columnStart(row, rowPos, first);
+	const middle = from + left.nodeSize;
+	// Lift the column the selection is not in and put it down on the other
+	// side, so the selection is mapped along with its own column rather
+	// than lost in a replaced range.
+	const { head } = tr.selection;
+	if (head > from && head < middle) {
+		tr.delete(middle, middle + right.nodeSize);
+		tr.insert(from, right);
+	} else {
+		tr.delete(from, middle);
+		tr.insert(from + right.nodeSize, left);
+	}
+	closeHistory(tr);
+	return true;
+};
+
+/** `moveColumnBefore` and `moveColumnAfter`. */
+const moveColumnBeside = (
+	state: EditorState,
+	tr: Transaction,
+	dispatch: unknown,
+	offset: -1 | 1
+): boolean => {
+	const found = columnAround(state.selection.$from);
+	if (!found) return false;
+	const index = state.doc.resolve(found.columnPos).index();
+	const other = index + offset;
+	if (other < 0 || other >= found.row.childCount) return false;
+	if (!dispatch) return true;
+	return moveColumnAt(tr, found.rowPos, index, offset);
+};
+
+const PINNED_CLASS = 'blockleaf-column--pinned';
+
+/** Margin above a row that still covers its floating action bar, in px. */
+const BAR_REACH = 48;
+
+/**
+ * Keeps the hover bar on a column that has just moved, until the pointer
+ * reaches it, moves away from the row, or presses elsewhere. The pointer
+ * sits above the neighbour that took its place, where that column's bar
+ * has the same button in the same spot: a second click would swap the two
+ * straight back, and removing the old bar fires a synthetic `pointerleave`
+ * before the pointer has moved.
+ */
+const pinActions = (column: HTMLElement) => {
+	const rowElement = column.parentElement;
+	if (!rowElement) return;
+	for (const each of rowElement.querySelectorAll(`.${PINNED_CLASS}`)) {
+		each.classList.remove(PINNED_CLASS);
+	}
+	column.classList.add(PINNED_CLASS);
+
+	const unpin = () => {
+		column.classList.remove(PINNED_CLASS);
+		column.removeEventListener('pointerenter', unpin);
+		document.removeEventListener('pointermove', onMove);
+		document.removeEventListener('pointerdown', onDown, true);
+	};
+
+	const onMove = (event: PointerEvent) => {
+		if (!column.isConnected || !rowElement.isConnected) {
+			unpin();
+			return;
+		}
+		const rect = rowElement.getBoundingClientRect();
+		if (
+			event.clientX < rect.left - 8 ||
+			event.clientX > rect.right + 8 ||
+			event.clientY < rect.top - BAR_REACH ||
+			event.clientY > rect.bottom + 8
+		) {
+			unpin();
+		}
+	};
+
+	const onDown = (event: PointerEvent) => {
+		if (
+			!column.isConnected ||
+			!(event.target instanceof globalThis.Node) ||
+			!column.contains(event.target)
+		) {
+			unpin();
+		}
+	};
+
+	column.addEventListener('pointerenter', unpin);
+	document.addEventListener('pointermove', onMove, { passive: true });
+	document.addEventListener('pointerdown', onDown, true);
 };
 
 /* -------------------------------------------------------------------------- */
@@ -419,6 +541,8 @@ const icon = (document_: Document, paths: readonly string[]) => {
 /** A bar for the column, and a plus on the side the new one goes. */
 const ADD_BEFORE_ICON = ['M15 4v16', 'M4 12h6', 'M7 9v6'];
 const ADD_AFTER_ICON = ['M9 4v16', 'M14 12h6', 'M17 9v6'];
+const MOVE_BEFORE_ICON = ['M19 12H5', 'M11 6l-6 6 6 6'];
+const MOVE_AFTER_ICON = ['M5 12h14', 'M13 6l6 6-6 6'];
 const REMOVE_ICON = [
 	'M4 7h16',
 	'M10 11v6',
@@ -500,8 +624,8 @@ export const Column = /* @__PURE__ */ Node.create<ColumnsOptions>({
 			divider.title = labels.columns.resize;
 			divider.setAttribute('aria-hidden', 'true');
 
-			// Add a column on either side, or delete this one. Shown while
-			// the column is hovered; the keyboard has the same commands.
+			// Add a column on either side, move this one, or delete it. Shown
+			// while the column is hovered; the keyboard has the same commands.
 			const actions = document_.createElement('div');
 			actions.className = `${COLUMN_CLASS}__actions`;
 			actions.contentEditable = 'false';
@@ -512,7 +636,9 @@ export const Column = /* @__PURE__ */ Node.create<ColumnsOptions>({
 				label: string,
 				paths: readonly string[],
 				modifier: string,
-				run: (tr: Transaction, rowPos: number, index: number) => void
+				run: (tr: Transaction, rowPos: number, index: number) => void,
+				// Where the column this button acts on ends up, if it moves.
+				movesBy?: -1 | 1
 			) => {
 				const element = document_.createElement('button');
 				element.type = 'button';
@@ -533,6 +659,15 @@ export const Column = /* @__PURE__ */ Node.create<ColumnsOptions>({
 					if (!tr.docChanged) return;
 					editor.view.dispatch(tr.scrollIntoView());
 					editor.view.focus();
+					if (movesBy) {
+						const row = editor.state.doc.nodeAt(at.rowPos);
+						const moved =
+							row &&
+							editor.view.nodeDOM(
+								columnStart(row, at.rowPos, at.index + movesBy)
+							);
+						if (moved instanceof HTMLElement) pinActions(moved);
+					}
 				});
 				actions.append(element);
 			};
@@ -547,6 +682,20 @@ export const Column = /* @__PURE__ */ Node.create<ColumnsOptions>({
 				ADD_AFTER_ICON,
 				'after',
 				(tr, at, index) => addColumnAt(tr, at, index + 1)
+			);
+			button(
+				labels.columns.moveBefore,
+				MOVE_BEFORE_ICON,
+				'move-before',
+				(tr, at, index) => moveColumnAt(tr, at, index, -1),
+				-1
+			);
+			button(
+				labels.columns.moveAfter,
+				MOVE_AFTER_ICON,
+				'move-after',
+				(tr, at, index) => moveColumnAt(tr, at, index, 1),
+				1
 			);
 			button(
 				labels.columns.remove,
@@ -753,7 +902,15 @@ export const Columns = /* @__PURE__ */ Node.create<ColumnsOptions>({
 			insertColumnAfter:
 				() =>
 				({ state, tr, dispatch }) =>
-					addColumnBeside(state, tr, dispatch, 1)
+					addColumnBeside(state, tr, dispatch, 1),
+			moveColumnBefore:
+				() =>
+				({ state, tr, dispatch }) =>
+					moveColumnBeside(state, tr, dispatch, -1),
+			moveColumnAfter:
+				() =>
+				({ state, tr, dispatch }) =>
+					moveColumnBeside(state, tr, dispatch, 1)
 		};
 	},
 

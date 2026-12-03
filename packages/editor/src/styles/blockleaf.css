@@ -941,8 +941,8 @@
 }
 
 /*
- * Add a column before or after this one, or delete it: a small bar on the
- * column's top edge while the column is hovered.
+ * Add a column before or after this one, move it, or delete it: a small bar
+ * on the column's top edge while the column is hovered.
  */
 .blockleaf-editor__content .blockleaf-column__actions {
 	position: absolute;
@@ -963,11 +963,24 @@
 	user-select: none;
 }
 
+.blockleaf-editor__content .blockleaf-column:hover > .blockleaf-column__actions,
 .blockleaf-editor__content
-	.blockleaf-column:hover
+	.blockleaf-column--pinned
 	> .blockleaf-column__actions {
 	opacity: 1;
 	pointer-events: auto;
+}
+
+/*
+ * A column that has just moved keeps its bar, and the neighbour now under
+ * the pointer shows none, so a second click cannot swap the two back.
+ */
+.blockleaf-editor__content
+	.blockleaf-columns:has(> .blockleaf-column--pinned)
+	> .blockleaf-column:not(.blockleaf-column--pinned)
+	> .blockleaf-column__actions {
+	opacity: 0;
+	pointer-events: none;
 }
 
 .blockleaf-editor__content .blockleaf-column__action {
@@ -993,10 +1006,21 @@
 	color: var(--bl-color-danger);
 }
 
-/* A full row takes no more columns. */
+/*
+ * A full row takes no more columns, and a column at either end of its row
+ * cannot move past that end.
+ */
 .blockleaf-editor__content
 	.blockleaf-columns:has(> .blockleaf-column:nth-child(6))
-	.blockleaf-column__action:not(.blockleaf-column__action--remove),
+	:is(.blockleaf-column__action--before, .blockleaf-column__action--after),
+.blockleaf-editor__content
+	.blockleaf-column:first-child
+	> .blockleaf-column__actions
+	> .blockleaf-column__action--move-before,
+.blockleaf-editor__content
+	.blockleaf-column:last-child
+	> .blockleaf-column__actions
+	> .blockleaf-column__action--move-after,
 .blockleaf-editor__content
 	.ProseMirror[contenteditable='false']
 	.blockleaf-column__actions {
