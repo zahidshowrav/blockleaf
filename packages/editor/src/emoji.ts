@@ -24,10 +24,15 @@ export {
 export {
 	EmojiExtension,
 	EmojiMenu,
+	EMOJI_PICKER_COLUMNS,
+	EmojiPicker,
+	EmojiSlashPicker,
 	createEmoji,
 	withEmoji,
 	type EmojiItemsFn,
 	type EmojiMenuProps,
 	type EmojiMenuRef,
-	type EmojiOptions
+	type EmojiOptions,
+	type EmojiPickerProps,
+	type EmojiStorage
 } from './ui/emoji/index.js';

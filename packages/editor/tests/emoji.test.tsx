@@ -3,7 +3,7 @@ import type { SuggestionKeyDownProps } from '@tiptap/suggestion';
 import { createRef } from 'react';
 import { describe, expect, it, vi } from 'vitest';
 
-import { EMOJI_DATA } from '../src/core/emoji/data.js';
+import { EMOJI_DATA, EMOJI_GROUPS } from '../src/core/emoji/data.js';
 import { createExtensions } from '../src/core/extensions.js';
 import { defaultLabels, resolveLabels } from '../src/core/labels.js';
 import {
@@ -16,6 +16,8 @@ import {
 	type EmojiItem,
 	type EmojiMenuRef
 } from '../src/emoji.js';
+import { loadBuiltInEmoji } from '../src/ui/emoji/load.js';
+import { searchTerm } from '../src/ui/emoji/use-emoji-sections.js';
 
 const all = parseEmojiData(EMOJI_DATA);
 const first = (query: string) => searchEmoji(all, query)[0]?.emoji;
@@ -163,5 +165,43 @@ describe('emoji picker (PA-03)', () => {
 		);
 
 		expect(await screen.findByText('Aucun emoji')).toBeTruthy();
+	});
+});
+
+describe('the /emoji picker', () => {
+	it('splits the built-in list into Unicode groups, in order', async () => {
+		const { items, groups } = await loadBuiltInEmoji();
+		expect(groups.map((group) => group.id)).toEqual([
+			'smileys',
+			'people',
+			'nature',
+			'food',
+			'travel',
+			'activities',
+			'objects',
+			'symbols',
+			'flags'
+		]);
+		expect(groups.flatMap((group) => group.items)).toEqual(items);
+		expect(EMOJI_GROUPS.reduce((sum, [, count]) => sum + count, 0)).toBe(
+			all.length
+		);
+		expect(groups[0]?.items[0]?.emoji).toBe('😀');
+	});
+
+	it('reads :tada and :tada: as the shortcode tada', () => {
+		expect(searchTerm(':tada')).toBe('tada');
+		expect(searchTerm(':tada:')).toBe('tada');
+		expect(searchTerm('  smile ')).toBe('smile');
+		expect(searchTerm(':')).toBe('');
+	});
+
+	it('names each group in the label set, and lets a host rename one', () => {
+		expect(defaultLabels.emoji.groups.smileys).toBe('Smileys & emotion');
+		const labels = resolveLabels({
+			emoji: { groups: { flags: 'Drapeaux' } }
+		});
+		expect(labels.emoji.groups.flags).toBe('Drapeaux');
+		expect(labels.emoji.groups.food).toBe('Food & drink');
 	});
 });
