@@ -37,8 +37,7 @@ export type BlockTypeId =
 	| 'link-preview'
 	| 'table-of-contents'
 	| 'math'
-	| 'columns-2'
-	| 'columns-3';
+	| 'columns';
 
 export type BlockTypeLabels = Record<BlockTypeId, string>;
 
@@ -55,6 +54,10 @@ export type SlashMenuLabels = {
 	tableSizeCell: (rows: number, columns: number) => string;
 	/** Announced as the picked size changes. */
 	tableSizeSummary: (rows: number, columns: number) => string;
+	/** Accessible name of the picker for how many columns to insert. */
+	columnCount: string;
+	/** Names each choice in that picker, and is announced as it changes. */
+	columnCountSummary: (count: number) => string;
 };
 
 export type BubbleMenuLabels = {
@@ -255,6 +258,14 @@ export type DetailsLabels = {
 export type ColumnsLabels = {
 	/** Tooltip on the divider between two columns. */
 	resize: string;
+	/** Accessible name of the buttons shown on a hovered column. */
+	actions: string;
+	/** The button that adds a column before the hovered one. */
+	addBefore: string;
+	/** The button that adds a column after the hovered one. */
+	addAfter: string;
+	/** The button that deletes the hovered column and what it holds. */
+	remove: string;
 };
 
 export type MathLabels = {
@@ -454,8 +465,7 @@ export const defaultLabels: ResolvedLabels = {
 		'link-preview': 'Link preview',
 		'table-of-contents': 'Table of contents',
 		math: 'Math',
-		'columns-2': '2 columns',
-		'columns-3': '3 columns'
+		columns: 'Columns'
 	},
 	slashMenu: {
 		menu: 'Slash commands',
@@ -488,13 +498,14 @@ export const defaultLabels: ResolvedLabels = {
 				'Show a link as a card, with its title and picture.',
 			'table-of-contents': 'List the headings, with a link to each.',
 			math: 'Write a formula in LaTeX.',
-			'columns-2': 'Put blocks side by side, in two columns.',
-			'columns-3': 'Put blocks side by side, in three columns.'
+			columns: 'Put blocks side by side, in two to six columns.'
 		},
 		tableSize: 'Table size',
 		tableSizeCell: (rows, columns) => `${rows} by ${columns}`,
 		tableSizeSummary: (rows, columns) =>
-			`Insert a ${rows} by ${columns} table`
+			`Insert a ${rows} by ${columns} table`,
+		columnCount: 'Number of columns',
+		columnCountSummary: (count) => `Insert ${count} columns`
 	},
 	bubbleMenu: {
 		toolbar: 'Text formatting',
@@ -652,7 +663,11 @@ export const defaultLabels: ResolvedLabels = {
 		invalid: (latex) => `Formula that cannot be shown: ${latex}`
 	},
 	columns: {
-		resize: 'Drag to resize. Double-click for equal widths.'
+		resize: 'Drag to resize. Double-click for equal widths.',
+		actions: 'Column actions',
+		addBefore: 'Add a column before',
+		addAfter: 'Add a column after',
+		remove: 'Delete column'
 	},
 	tableOfContents: {
 		label: 'Table of contents',

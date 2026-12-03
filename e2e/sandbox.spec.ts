@@ -43,7 +43,8 @@ test.describe('the sandbox', () => {
 		await page.locator(EDITOR).click();
 		await page.keyboard.press('ControlOrMeta+End');
 		await page.keyboard.press('Enter');
-		await page.keyboard.type('/2col');
+		await page.keyboard.type('/columns');
+		await page.keyboard.press('Enter');
 		await page.keyboard.press('Enter');
 		await expect(
 			page.locator(`${EDITOR} .blockleaf-columns`)

@@ -283,6 +283,74 @@ describe('removing a column', () => {
 	});
 });
 
+describe('adding a column', () => {
+	const texts = (instance: Editor) =>
+		(instance.getJSON().content?.[0]?.content ?? []).map(
+			(each: JSONContent) =>
+				each.content
+					?.map(
+						(block: JSONContent) => block.content?.[0]?.text ?? ''
+					)
+					.join()
+		);
+
+	it('adds an empty column before or after the caret, with the caret in it', () => {
+		const instance = openEditor([
+			row(column([paragraph('a')], 30), column([paragraph('b')], 70))
+		]);
+		caretIn(instance, 'a');
+		expect(instance.commands.insertColumnAfter()).toBe(true);
+		expect(texts(instance)).toEqual(['a', '', 'b']);
+		instance.commands.insertContent('new');
+		expect(texts(instance)).toEqual(['a', 'new', 'b']);
+
+		caretIn(instance, 'a');
+		instance.commands.insertColumnBefore();
+		expect(texts(instance)).toEqual(['', 'a', 'new', 'b']);
+		// Widths go back to equal shares.
+		expect(
+			instance
+				.getJSON()
+				.content?.[0]?.content?.map(
+					(each: JSONContent) => each.attrs?.width
+				)
+		).toEqual([null, null, null, null]);
+	});
+
+	it('stops at six columns', () => {
+		const instance = openEditor([
+			row(
+				...['a', 'b', 'c', 'd', 'e', 'f'].map((text) =>
+					column([paragraph(text)])
+				)
+			)
+		]);
+		caretIn(instance, 'c');
+		expect(instance.can().insertColumnAfter()).toBe(false);
+		expect(instance.commands.insertColumnBefore()).toBe(false);
+		expect(instance.getJSON().content?.[0]?.content).toHaveLength(6);
+	});
+
+	it('does nothing outside a row', () => {
+		const instance = openEditor([paragraph('a')]);
+		caretIn(instance, 'a');
+		expect(instance.commands.insertColumnAfter()).toBe(false);
+	});
+
+	it('removeColumn deletes the column with what it holds', () => {
+		const instance = openEditor([
+			row(
+				column([paragraph('a')]),
+				column([paragraph('b')]),
+				column([paragraph('c')])
+			)
+		]);
+		caretIn(instance, 'b');
+		instance.commands.removeColumn();
+		expect(texts(instance)).toEqual(['a', 'c']);
+	});
+});
+
 describe('resetColumnWidths', () => {
 	it('sets every column back to null', () => {
 		const instance = openEditor([
@@ -307,16 +375,17 @@ describe('the slash menu items', () => {
 		return found;
 	};
 
-	it('are hidden in an editor without the layout subpath', () => {
+	it('is hidden in an editor without the layout subpath', () => {
 		const instance = openEditor([paragraph()], false);
-		expect(item('columns-2').isAvailable?.(instance)).toBe(false);
+		expect(item('columns').isAvailable?.(instance)).toBe(false);
 	});
 
-	it('insert two and three columns', () => {
+	it('is one item that asks how many, and inserts two without asking', () => {
 		const instance = openEditor([paragraph()]);
 		caretIn(instance, '');
-		expect(item('columns-3').isAvailable?.(instance)).toBe(true);
-		item('columns-3').run(instance);
-		expect(instance.getJSON().content?.[0]?.content).toHaveLength(3);
+		expect(item('columns').isAvailable?.(instance)).toBe(true);
+		expect(item('columns').picker).toBeDefined();
+		item('columns').run(instance);
+		expect(instance.getJSON().content?.[0]?.content).toHaveLength(2);
 	});
 });
