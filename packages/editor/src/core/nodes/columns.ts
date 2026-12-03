@@ -806,6 +806,40 @@ export const Column = /* @__PURE__ */ Node.create<ColumnsOptions>({
 });
 
 /**
+ * Syncs ProseMirror's selection from a collapsed DOM caret inside a column
+ * when a key arrives before the browser's async `selectionchange` event.
+ * Without this, `Backspace` in a freshly clicked empty column reads the old
+ * selection, lets the browser run native Backspace, and pulls the column's
+ * paragraph out into its neighbour.
+ */
+const syncColumnCaret = (view: EditorView) => {
+	if (!(view.state.selection instanceof TextSelection)) return;
+	const domSel = view.dom.ownerDocument.getSelection();
+	if (!domSel?.isCollapsed || !domSel.focusNode) return;
+	if (!view.dom.contains(domSel.focusNode)) return;
+	const el =
+		domSel.focusNode.nodeType === globalThis.Node.TEXT_NODE
+			? domSel.focusNode.parentElement
+			: domSel.focusNode;
+	if (!(el instanceof HTMLElement) || !el.isContentEditable) return;
+
+	let pos: number;
+	try {
+		pos = view.posAtDOM(domSel.focusNode, domSel.focusOffset, 1);
+	} catch {
+		return;
+	}
+	const $pos = view.state.doc.resolve(pos);
+	if (!columnAround($pos)) return;
+	const next = TextSelection.near($pos);
+	if (!view.state.selection.eq(next)) {
+		view.dispatch(
+			view.state.tr.setSelection(next).setMeta('pointer', true)
+		);
+	}
+};
+
+/**
  * A row of two to six columns, side by side. Below 640px wide they stack,
  * in order.
  */
@@ -918,6 +952,7 @@ export const Columns = /* @__PURE__ */ Node.create<ColumnsOptions>({
 		return {
 			// At the start of an empty column, Backspace removes the column.
 			Backspace: () => {
+				syncColumnCaret(this.editor.view);
 				const { selection } = this.editor.state;
 				const { $from } = selection;
 				if (!selection.empty || $from.parentOffset > 0) return false;
