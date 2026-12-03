@@ -1,5 +1,6 @@
 import type { Editor } from '@tiptap/core';
 
+import { ColumnsPicker } from './columns-picker.js';
 import { GridPicker } from './grid-picker.js';
 import {
 	BulletListIcon,
@@ -9,8 +10,7 @@ import {
 	EmbedIcon,
 	LinkPreviewIcon,
 	MathIcon,
-	Columns2Icon,
-	Columns3Icon,
+	ColumnsIcon,
 	Heading1Icon,
 	Heading2Icon,
 	Heading3Icon,
@@ -381,20 +381,21 @@ export const createSlashCommands = (
 				.insertContent({ type: MATH_BLOCK_NODE, attrs: { latex: '' } })
 				.run()
 	},
-	...([2, 3] as const).map((count): SlashCommand => ({
-		id: `columns-${count}`,
-		title: blockTypes[`columns-${count}`],
-		description: labels.descriptions[`columns-${count}`],
-		// Typed without a space, which would close the menu: `/2col`, `/3col`.
-		aliases: [`${count}col`, `columns${count}`],
+	{
+		id: 'columns',
+		title: blockTypes.columns,
+		description: labels.descriptions.columns,
+		aliases: ['columns', 'cols', 'layout'],
 		group: labels.groups.advanced,
-		icon: count === 2 ? Columns2Icon : Columns3Icon,
+		icon: ColumnsIcon,
 		keywords: ['columns', 'layout', 'side by side', 'grid'],
 		// Only where `@blockleaf/editor/layout` added the block.
 		isAvailable: (editor) =>
 			editor.schema.nodes[COLUMNS_NODE] !== undefined,
-		run: (editor) => editor.chain().focus().insertColumns(count).run()
-	}))
+		// Asks how many, two to six. Without the picker: two.
+		picker: ColumnsPicker,
+		run: (editor) => editor.chain().focus().insertColumns(2).run()
+	}
 ];
 
 export const defaultSlashCommands: SlashCommand[] =

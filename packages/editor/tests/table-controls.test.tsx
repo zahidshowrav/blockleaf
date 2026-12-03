@@ -383,6 +383,31 @@ describe('Table controls surface', () => {
 		expect(screen.queryByRole('menu')).toBeNull();
 		expect(onLockChange).toHaveBeenLastCalledWith(false);
 	});
+
+	it('a press outside the menu closes and unlocks it', () => {
+		const editor = createTableEditor();
+		focusBodyCell(editor);
+		const onLockChange = vi.fn();
+
+		render(
+			<TableControls
+				editor={editor}
+				actions={defaultTableActions}
+				placement={placement}
+				onLockChange={onLockChange}
+			/>
+		);
+
+		fireEvent.click(screen.getByRole('button', { name: 'Row actions' }));
+		fireEvent.pointerDown(
+			screen.getByRole('menuitem', { name: /row above/i })
+		);
+		expect(screen.getByRole('menu')).toBeDefined();
+
+		fireEvent.pointerDown(document.body);
+		expect(screen.queryByRole('menu')).toBeNull();
+		expect(onLockChange).toHaveBeenLastCalledWith(false);
+	});
 });
 
 describe('Table controls extension wiring', () => {

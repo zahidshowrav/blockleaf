@@ -1,8 +1,10 @@
 import { type Extensions, mergeAttributes, Node } from '@tiptap/core';
+import { closeHistory } from '@tiptap/pm/history';
 import {
 	type Node as ProseMirrorNode,
 	type NodeType,
-	type ResolvedPos
+	type ResolvedPos,
+	type Schema
 } from '@tiptap/pm/model';
 import {
 	type EditorState,
@@ -34,6 +36,20 @@ declare module '@tiptap/core' {
 			 * turns back into that column's blocks.
 			 */
 			removeColumn: () => ReturnType;
+			/** Adds an empty column before the one holding the caret, up to six. */
+			insertColumnBefore: () => ReturnType;
+			/** Adds an empty column after the one holding the caret, up to six. */
+			insertColumnAfter: () => ReturnType;
+			/**
+			 * Swaps the column holding the caret with the one before it. Both
+			 * keep their widths, and the caret moves with its column.
+			 */
+			moveColumnBefore: () => ReturnType;
+			/**
+			 * Swaps the column holding the caret with the one after it. Both
+			 * keep their widths, and the caret moves with its column.
+			 */
+			moveColumnAfter: () => ReturnType;
 		};
 	}
 }
@@ -149,11 +165,178 @@ const setWidths = (
 	});
 };
 
-const emptyColumn = (state: EditorState, content?: ProseMirrorNode) => {
-	const column = state.schema.nodes[COLUMN_NODE];
-	const paragraph = state.schema.nodes.paragraph;
+const emptyColumn = (schema: Schema, content?: ProseMirrorNode) => {
+	const column = schema.nodes[COLUMN_NODE];
+	const paragraph = schema.nodes.paragraph;
 	if (!column || !paragraph) return null;
 	return column.create(null, content ?? paragraph.create());
+};
+
+/** The position before the column at `index` in the row at `rowPos`. */
+const columnStart = (row: ProseMirrorNode, rowPos: number, index: number) => {
+	let at = rowPos + 1;
+	for (let each = 0; each < index; each += 1) at += row.child(each).nodeSize;
+	return at;
+};
+
+/**
+ * Puts an empty column at `index` in the row at `rowPos`, sets the row back
+ * to equal widths and the caret in the new column. False on a full row.
+ */
+const addColumnAt = (
+	tr: Transaction,
+	rowPos: number,
+	index: number
+): boolean => {
+	const row = tr.doc.nodeAt(rowPos);
+	const added = emptyColumn(tr.doc.type.schema);
+	if (!row || !isColumns(row) || !added) return false;
+	if (row.childCount >= MAX_COLUMNS) return false;
+	const at = columnStart(row, rowPos, Math.min(index, row.childCount));
+	tr.insert(at, added);
+	setWidths(tr, rowPos, null);
+	tr.setSelection(TextSelection.create(tr.doc, at + 2));
+	return true;
+};
+
+/**
+ * Removes the column at `index` in the row at `rowPos`, with what it holds,
+ * and puts the caret at the end of the column before it.
+ */
+const removeColumnAt = (tr: Transaction, rowPos: number, index: number) => {
+	const row = tr.doc.nodeAt(rowPos);
+	if (!row || !isColumns(row) || index >= row.childCount) return;
+	const at = columnStart(row, rowPos, index);
+	tr.delete(at, at + row.child(index).nodeSize);
+	// A row left with one column is unwrapped by `normalise`.
+	if (row.childCount > 2) setWidths(tr, rowPos, null);
+	const $at = tr.doc.resolve(Math.min(at, tr.doc.content.size));
+	tr.setSelection(TextSelection.near($at, -1));
+};
+
+/** `insertColumnBefore` and `insertColumnAfter`: `offset` is 0 or 1. */
+const addColumnBeside = (
+	state: EditorState,
+	tr: Transaction,
+	dispatch: unknown,
+	offset: 0 | 1
+): boolean => {
+	const found = columnAround(state.selection.$from);
+	if (!found || found.row.childCount >= MAX_COLUMNS) return false;
+	if (!dispatch) return true;
+	const index = state.doc.resolve(found.columnPos).index() + offset;
+	return addColumnAt(tr, found.rowPos, index);
+};
+
+/**
+ * Swaps the column at `index` in the row at `rowPos` with its neighbour,
+ * the one before for `offset` -1 and after for 1. Each keeps its width.
+ * False at the end of the row.
+ */
+const moveColumnAt = (
+	tr: Transaction,
+	rowPos: number,
+	index: number,
+	offset: -1 | 1
+): boolean => {
+	const row = tr.doc.nodeAt(rowPos);
+	const other = index + offset;
+	if (!row || !isColumns(row) || index >= row.childCount) return false;
+	if (other < 0 || other >= row.childCount) return false;
+
+	const first = Math.min(index, other);
+	const left = row.child(first);
+	const right = row.child(first + 1);
+	const from = columnStart(row, rowPos, first);
+	const middle = from + left.nodeSize;
+	// Lift the column the selection is not in and put it down on the other
+	// side, so the selection is mapped along with its own column rather
+	// than lost in a replaced range.
+	const { head } = tr.selection;
+	if (head > from && head < middle) {
+		tr.delete(middle, middle + right.nodeSize);
+		tr.insert(from, right);
+	} else {
+		tr.delete(from, middle);
+		tr.insert(from + right.nodeSize, left);
+	}
+	closeHistory(tr);
+	return true;
+};
+
+/** `moveColumnBefore` and `moveColumnAfter`. */
+const moveColumnBeside = (
+	state: EditorState,
+	tr: Transaction,
+	dispatch: unknown,
+	offset: -1 | 1
+): boolean => {
+	const found = columnAround(state.selection.$from);
+	if (!found) return false;
+	const index = state.doc.resolve(found.columnPos).index();
+	const other = index + offset;
+	if (other < 0 || other >= found.row.childCount) return false;
+	if (!dispatch) return true;
+	return moveColumnAt(tr, found.rowPos, index, offset);
+};
+
+const PINNED_CLASS = 'blockleaf-column--pinned';
+
+/** Margin above a row that still covers its floating action bar, in px. */
+const BAR_REACH = 48;
+
+/**
+ * Keeps the hover bar on a column that has just moved, until the pointer
+ * reaches it, moves away from the row, or presses elsewhere. The pointer
+ * sits above the neighbour that took its place, where that column's bar
+ * has the same button in the same spot: a second click would swap the two
+ * straight back, and removing the old bar fires a synthetic `pointerleave`
+ * before the pointer has moved.
+ */
+const pinActions = (column: HTMLElement) => {
+	const rowElement = column.parentElement;
+	if (!rowElement) return;
+	for (const each of rowElement.querySelectorAll(`.${PINNED_CLASS}`)) {
+		each.classList.remove(PINNED_CLASS);
+	}
+	column.classList.add(PINNED_CLASS);
+
+	const unpin = () => {
+		column.classList.remove(PINNED_CLASS);
+		column.removeEventListener('pointerenter', unpin);
+		document.removeEventListener('pointermove', onMove);
+		document.removeEventListener('pointerdown', onDown, true);
+	};
+
+	const onMove = (event: PointerEvent) => {
+		if (!column.isConnected || !rowElement.isConnected) {
+			unpin();
+			return;
+		}
+		const rect = rowElement.getBoundingClientRect();
+		if (
+			event.clientX < rect.left - 8 ||
+			event.clientX > rect.right + 8 ||
+			event.clientY < rect.top - BAR_REACH ||
+			event.clientY > rect.bottom + 8
+		) {
+			unpin();
+		}
+	};
+
+	const onDown = (event: PointerEvent) => {
+		if (
+			!column.isConnected ||
+			!(event.target instanceof globalThis.Node) ||
+			!column.contains(event.target)
+		) {
+			unpin();
+		}
+	};
+
+	column.addEventListener('pointerenter', unpin);
+	document.addEventListener('pointermove', onMove, { passive: true });
+	document.addEventListener('pointerdown', onDown, true);
 };
 
 /* -------------------------------------------------------------------------- */
@@ -230,7 +413,7 @@ const dropBeside = (view: EditorView, target: DropTarget): boolean => {
 
 	const pos = tr.mapping.map(target.pos);
 	const node = tr.doc.nodeAt(pos);
-	const added = emptyColumn(state, dragged);
+	const added = emptyColumn(state.schema, dragged);
 	if (!node || !added) return false;
 
 	if (isColumns(node)) {
@@ -240,7 +423,7 @@ const dropBeside = (view: EditorView, target: DropTarget): boolean => {
 		);
 		setWidths(tr, pos, null);
 	} else {
-		const other = emptyColumn(state, node);
+		const other = emptyColumn(state.schema, node);
 		if (!other) return false;
 		tr.replaceWith(
 			pos,
@@ -329,6 +512,45 @@ const createDropPlugin = () => {
 /* Nodes                                                                      */
 /* -------------------------------------------------------------------------- */
 
+const SVG = 'http://www.w3.org/2000/svg';
+
+/** A 16px stroke icon from path data, for the column's buttons. */
+const icon = (document_: Document, paths: readonly string[]) => {
+	const svg = document_.createElementNS(SVG, 'svg');
+	for (const [name, value] of [
+		['viewBox', '0 0 24 24'],
+		['width', '16'],
+		['height', '16'],
+		['fill', 'none'],
+		['stroke', 'currentColor'],
+		['stroke-width', '2'],
+		['stroke-linecap', 'round'],
+		['stroke-linejoin', 'round'],
+		['aria-hidden', 'true']
+	] as const) {
+		svg.setAttribute(name, value);
+	}
+	for (const d of paths) {
+		const path = document_.createElementNS(SVG, 'path');
+		path.setAttribute('d', d);
+		svg.append(path);
+	}
+	return svg;
+};
+
+/** A bar for the column, and a plus on the side the new one goes. */
+const ADD_BEFORE_ICON = ['M15 4v16', 'M4 12h6', 'M7 9v6'];
+const ADD_AFTER_ICON = ['M9 4v16', 'M14 12h6', 'M17 9v6'];
+const MOVE_BEFORE_ICON = ['M19 12H5', 'M11 6l-6 6 6 6'];
+const MOVE_AFTER_ICON = ['M5 12h14', 'M13 6l6 6-6 6'];
+const REMOVE_ICON = [
+	'M4 7h16',
+	'M10 11v6',
+	'M14 11v6',
+	'M6 7l1 13h10l1-13',
+	'M9 7V4h6v3'
+];
+
 /**
  * One column. Its divider, on the right edge of every column but the last,
  * drags to share the width with the next column, and a double click on it
@@ -401,7 +623,88 @@ export const Column = /* @__PURE__ */ Node.create<ColumnsOptions>({
 			divider.contentEditable = 'false';
 			divider.title = labels.columns.resize;
 			divider.setAttribute('aria-hidden', 'true');
-			dom.append(content, divider);
+
+			// Add a column on either side, move this one, or delete it. Shown
+			// while the column is hovered; the keyboard has the same commands.
+			const actions = document_.createElement('div');
+			actions.className = `${COLUMN_CLASS}__actions`;
+			actions.contentEditable = 'false';
+			actions.setAttribute('role', 'toolbar');
+			actions.setAttribute('aria-label', labels.columns.actions);
+
+			const button = (
+				label: string,
+				paths: readonly string[],
+				modifier: string,
+				run: (tr: Transaction, rowPos: number, index: number) => void,
+				// Where the column this button acts on ends up, if it moves.
+				movesBy?: -1 | 1
+			) => {
+				const element = document_.createElement('button');
+				element.type = 'button';
+				element.className = `${COLUMN_CLASS}__action ${COLUMN_CLASS}__action--${modifier}`;
+				element.title = label;
+				element.setAttribute('aria-label', label);
+				element.append(icon(document_, paths));
+				// Keeps the editor's focus and selection where they are.
+				element.addEventListener('mousedown', (event) =>
+					event.preventDefault()
+				);
+				element.addEventListener('click', (event) => {
+					event.preventDefault();
+					const at = rowPos();
+					if (!at || !editor.isEditable) return;
+					const tr = editor.state.tr;
+					run(tr, at.rowPos, at.index);
+					if (!tr.docChanged) return;
+					editor.view.dispatch(tr.scrollIntoView());
+					editor.view.focus();
+					if (movesBy) {
+						const row = editor.state.doc.nodeAt(at.rowPos);
+						const moved =
+							row &&
+							editor.view.nodeDOM(
+								columnStart(row, at.rowPos, at.index + movesBy)
+							);
+						if (moved instanceof HTMLElement) pinActions(moved);
+					}
+				});
+				actions.append(element);
+			};
+			button(
+				labels.columns.addBefore,
+				ADD_BEFORE_ICON,
+				'before',
+				(tr, at, index) => addColumnAt(tr, at, index)
+			);
+			button(
+				labels.columns.addAfter,
+				ADD_AFTER_ICON,
+				'after',
+				(tr, at, index) => addColumnAt(tr, at, index + 1)
+			);
+			button(
+				labels.columns.moveBefore,
+				MOVE_BEFORE_ICON,
+				'move-before',
+				(tr, at, index) => moveColumnAt(tr, at, index, -1),
+				-1
+			);
+			button(
+				labels.columns.moveAfter,
+				MOVE_AFTER_ICON,
+				'move-after',
+				(tr, at, index) => moveColumnAt(tr, at, index, 1),
+				1
+			);
+			button(
+				labels.columns.remove,
+				REMOVE_ICON,
+				'remove',
+				removeColumnAt
+			);
+
+			dom.append(content, divider, actions);
 
 			const sync = () => {
 				const width = widthOf(node);
@@ -492,7 +795,8 @@ export const Column = /* @__PURE__ */ Node.create<ColumnsOptions>({
 				},
 				stopEvent: (event) =>
 					event.target instanceof globalThis.Node &&
-					divider.contains(event.target),
+					(divider.contains(event.target) ||
+						actions.contains(event.target)),
 				ignoreMutation: (mutation) =>
 					mutation.type !== 'selection' &&
 					!content.contains(mutation.target)
@@ -500,6 +804,40 @@ export const Column = /* @__PURE__ */ Node.create<ColumnsOptions>({
 		};
 	}
 });
+
+/**
+ * Syncs ProseMirror's selection from a collapsed DOM caret inside a column
+ * when a key arrives before the browser's async `selectionchange` event.
+ * Without this, `Backspace` in a freshly clicked empty column reads the old
+ * selection, lets the browser run native Backspace, and pulls the column's
+ * paragraph out into its neighbour.
+ */
+const syncColumnCaret = (view: EditorView) => {
+	if (!(view.state.selection instanceof TextSelection)) return;
+	const domSel = view.dom.ownerDocument.getSelection();
+	if (!domSel?.isCollapsed || !domSel.focusNode) return;
+	if (!view.dom.contains(domSel.focusNode)) return;
+	const el =
+		domSel.focusNode.nodeType === globalThis.Node.TEXT_NODE
+			? domSel.focusNode.parentElement
+			: domSel.focusNode;
+	if (!(el instanceof HTMLElement) || !el.isContentEditable) return;
+
+	let pos: number;
+	try {
+		pos = view.posAtDOM(domSel.focusNode, domSel.focusOffset, 1);
+	} catch {
+		return;
+	}
+	const $pos = view.state.doc.resolve(pos);
+	if (!columnAround($pos)) return;
+	const next = TextSelection.near($pos);
+	if (!view.state.selection.eq(next)) {
+		view.dispatch(
+			view.state.tr.setSelection(next).setMeta('pointer', true)
+		);
+	}
+};
 
 /**
  * A row of two to six columns, side by side. Below 640px wide they stack,
@@ -542,7 +880,7 @@ export const Columns = /* @__PURE__ */ Node.create<ColumnsOptions>({
 					const type = state.schema.nodes[COLUMNS_NODE];
 					const columns = Array.from(
 						{ length: Math.min(Math.max(count, 2), MAX_COLUMNS) },
-						() => emptyColumn(state)
+						() => emptyColumn(state.schema)
 					);
 					if (!type || columns.some((column) => !column))
 						return false;
@@ -582,23 +920,31 @@ export const Columns = /* @__PURE__ */ Node.create<ColumnsOptions>({
 				({ state, tr, dispatch }) => {
 					const found = columnAround(state.selection.$from);
 					if (!found) return false;
-					if (!dispatch) return true;
-					tr.delete(
-						found.columnPos,
-						found.columnPos + found.column.nodeSize
-					);
-					// A row left with one column is unwrapped by `normalise`.
-					if (found.row.childCount > 2)
-						setWidths(tr, found.rowPos, null);
-					const $at = tr.doc.resolve(
-						Math.min(
-							tr.mapping.map(found.columnPos),
-							tr.doc.content.size
-						)
-					);
-					tr.setSelection(TextSelection.near($at, -1));
+					if (dispatch) {
+						removeColumnAt(
+							tr,
+							found.rowPos,
+							state.doc.resolve(found.columnPos).index()
+						);
+					}
 					return true;
-				}
+				},
+			insertColumnBefore:
+				() =>
+				({ state, tr, dispatch }) =>
+					addColumnBeside(state, tr, dispatch, 0),
+			insertColumnAfter:
+				() =>
+				({ state, tr, dispatch }) =>
+					addColumnBeside(state, tr, dispatch, 1),
+			moveColumnBefore:
+				() =>
+				({ state, tr, dispatch }) =>
+					moveColumnBeside(state, tr, dispatch, -1),
+			moveColumnAfter:
+				() =>
+				({ state, tr, dispatch }) =>
+					moveColumnBeside(state, tr, dispatch, 1)
 		};
 	},
 
@@ -606,6 +952,7 @@ export const Columns = /* @__PURE__ */ Node.create<ColumnsOptions>({
 		return {
 			// At the start of an empty column, Backspace removes the column.
 			Backspace: () => {
+				syncColumnCaret(this.editor.view);
 				const { selection } = this.editor.state;
 				const { $from } = selection;
 				if (!selection.empty || $from.parentOffset > 0) return false;

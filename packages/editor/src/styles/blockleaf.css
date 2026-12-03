@@ -289,7 +289,6 @@
 
 .blockleaf-editor__content .blockleaf-embed {
 	display: block;
-	width: 100%;
 	max-width: 100%;
 	height: auto;
 	aspect-ratio: 16 / 9;
@@ -299,10 +298,10 @@
 	background: var(--bl-color-code-bg);
 }
 
-/* A stored width is the `width` attribute, which the rule above would
-   override; the frame fills the line only without one. */
-.blockleaf-editor__content .blockleaf-embed[width] {
-	width: auto;
+/* The frame fills the line only without a stored width. A stored width is
+   the `width` attribute, and any CSS width, even `auto`, would override it. */
+.blockleaf-editor__content .blockleaf-embed:not([width]) {
+	width: 100%;
 }
 
 /* Players with a fixed height rather than a shape. */
@@ -723,6 +722,48 @@
 	text-align: right;
 }
 
+/* A captioned image, video or embed is as wide as the picture, not the
+   page, so its caption sits under the picture and a centred caption is
+   centred under it. The caption adds nothing to that width: a long one
+   wraps instead of widening the figure. A full-width picture keeps the
+   figure at the width of the page. */
+.blockleaf-editor__content
+	.blockleaf-figure:has(
+		> .blockleaf-image,
+		> .blockleaf-video,
+		> .blockleaf-embed
+	) {
+	width: fit-content;
+	max-width: 100%;
+}
+
+.blockleaf-editor__content
+	.blockleaf-figure:has(
+		> [data-width='full'],
+		> .blockleaf-embed:not([width])
+	) {
+	width: auto;
+}
+
+.blockleaf-editor__content
+	.blockleaf-figure:has(
+		> .blockleaf-image,
+		> .blockleaf-video,
+		> .blockleaf-embed
+	)
+	> .blockleaf-caption {
+	contain: inline-size;
+}
+
+/* The figure lines up as its picture does. */
+.blockleaf-editor__content .blockleaf-figure:has(> [data-align='center']) {
+	margin-inline: auto;
+}
+
+.blockleaf-editor__content .blockleaf-figure:has(> [data-align='right']) {
+	margin-inline: auto 0;
+}
+
 /* A toggle (PA-01, F23): its first block is the title, the rest is the body.
    In the editor a button beside the title opens and closes it, and a closed
    toggle hides everything after the title. */
@@ -842,7 +883,11 @@
 	margin-bottom: 0;
 }
 
-/* The divider: the gap between two columns, a line while hovered. */
+/*
+ * The divider: a faint line in the gap between two columns, clearer while
+ * the row is hovered, and the accent colour while it is itself hovered or
+ * dragged. Only the editor draws it; the renderer's output has no divider.
+ */
 .blockleaf-editor__content .blockleaf-column__resize {
 	position: absolute;
 	top: 0;
@@ -862,13 +907,124 @@
 	left: 5px;
 	width: 2px;
 	border-radius: 1px;
+	background: var(--bl-columns-divider, var(--bl-color-muted));
+	opacity: 0.25;
+	transition:
+		opacity 120ms ease,
+		background-color 120ms ease;
 }
 
-.blockleaf-editor__content .blockleaf-column__resize:hover::after,
+.blockleaf-editor__content
+	.blockleaf-columns:hover
+	> .blockleaf-column
+	> .blockleaf-column__resize::after {
+	opacity: 0.6;
+}
+
+.blockleaf-editor__content
+	.blockleaf-columns
+	> .blockleaf-column
+	> .blockleaf-column__resize:hover::after,
 .blockleaf-editor__content
 	.blockleaf-column--resizing
 	> .blockleaf-column__resize::after {
 	background: var(--bl-color-accent);
+	opacity: 1;
+}
+
+/* A read-only editor shows the faint line, never the drag. */
+.blockleaf-editor__content
+	.ProseMirror[contenteditable='false']
+	.blockleaf-column__resize {
+	cursor: default;
+	pointer-events: none;
+}
+
+/*
+ * Add a column before or after this one, move it, or delete it: a small bar
+ * on the column's top edge while the column is hovered.
+ */
+.blockleaf-editor__content .blockleaf-column__actions {
+	position: absolute;
+	top: 0;
+	left: 50%;
+	z-index: 2;
+	display: flex;
+	gap: 2px;
+	padding: 2px;
+	border: 1px solid var(--bl-color-border);
+	border-radius: var(--bl-radius, 6px);
+	background: var(--bl-color-bg);
+	box-shadow: 0 2px 8px rgb(0 0 0 / 0.08);
+	opacity: 0;
+	pointer-events: none;
+	transform: translate(-50%, calc(-100% - 2px));
+	transition: opacity 120ms ease;
+	user-select: none;
+}
+
+.blockleaf-editor__content .blockleaf-column:hover > .blockleaf-column__actions,
+.blockleaf-editor__content
+	.blockleaf-column--pinned
+	> .blockleaf-column__actions {
+	opacity: 1;
+	pointer-events: auto;
+}
+
+/*
+ * A column that has just moved keeps its bar, and the neighbour now under
+ * the pointer shows none, so a second click cannot swap the two back.
+ */
+.blockleaf-editor__content
+	.blockleaf-columns:has(> .blockleaf-column--pinned)
+	> .blockleaf-column:not(.blockleaf-column--pinned)
+	> .blockleaf-column__actions {
+	opacity: 0;
+	pointer-events: none;
+}
+
+.blockleaf-editor__content .blockleaf-column__action {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	width: 24px;
+	height: 24px;
+	padding: 0;
+	border: 0;
+	border-radius: calc(var(--bl-radius, 6px) - 2px);
+	background: transparent;
+	color: var(--bl-color-muted);
+	cursor: pointer;
+}
+
+.blockleaf-editor__content .blockleaf-column__action:hover {
+	background: var(--bl-color-code-bg);
+	color: var(--bl-color-fg);
+}
+
+.blockleaf-editor__content .blockleaf-column__action--remove:hover {
+	color: var(--bl-color-danger);
+}
+
+/*
+ * A full row takes no more columns, and a column at either end of its row
+ * cannot move past that end.
+ */
+.blockleaf-editor__content
+	.blockleaf-columns:has(> .blockleaf-column:nth-child(6))
+	:is(.blockleaf-column__action--before, .blockleaf-column__action--after),
+.blockleaf-editor__content
+	.blockleaf-column:first-child
+	> .blockleaf-column__actions
+	> .blockleaf-column__action--move-before,
+.blockleaf-editor__content
+	.blockleaf-column:last-child
+	> .blockleaf-column__actions
+	> .blockleaf-column__action--move-after,
+.blockleaf-editor__content
+	.ProseMirror[contenteditable='false']
+	.blockleaf-column__actions {
+	display: none;
 }
 
 .blockleaf-editor__content
@@ -902,7 +1058,8 @@
 }
 
 @media print {
-	.blockleaf-editor__content .blockleaf-column__resize {
+	.blockleaf-editor__content .blockleaf-column__resize,
+	.blockleaf-editor__content .blockleaf-column__actions {
 		display: none;
 	}
 }
@@ -2051,6 +2208,66 @@
 }
 
 /*
+ * Column count picker
+ */
+
+.blockleaf-columns-picker {
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	gap: 6px;
+	padding: 8px;
+}
+
+.blockleaf-columns-picker__options {
+	display: flex;
+	gap: 4px;
+}
+
+.blockleaf-columns-picker__option {
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	gap: 4px;
+	width: 44px;
+	padding: 6px 4px 4px;
+	border: 1px solid var(--bl-slash-border, #e5e7eb);
+	border-radius: 4px;
+	background: transparent;
+	color: var(--bl-slash-muted, #6b7280);
+	font: inherit;
+	font-size: 0.75rem;
+	font-variant-numeric: tabular-nums;
+	cursor: pointer;
+}
+
+.blockleaf-columns-picker__option[data-selected='true'] {
+	border-color: var(--bl-slash-selected-fg, #3b5bdb);
+	background: var(--bl-slash-selected, #eef2ff);
+	color: var(--bl-slash-selected-fg, #3b5bdb);
+}
+
+.blockleaf-columns-picker__preview {
+	display: flex;
+	gap: 2px;
+	width: 100%;
+	height: 18px;
+}
+
+.blockleaf-columns-picker__preview > span {
+	flex: 1;
+	border-radius: 1px;
+	background: currentColor;
+	opacity: 0.35;
+}
+
+.blockleaf-columns-picker__label {
+	margin: 0;
+	font-size: 0.8125rem;
+	color: var(--bl-slash-muted, #6b7280);
+}
+
+/*
  * In-table row and column controls
  */
 
@@ -2365,6 +2582,7 @@
 	.blockleaf-table-controls,
 	.blockleaf-table-menu,
 	.blockleaf-grid-picker,
+	.blockleaf-columns-picker,
 	.blockleaf-code-block__language,
 	.blockleaf-upload,
 	.blockleaf-editor__content .blockleaf-details__toggle,

@@ -82,11 +82,17 @@ test.describe('resizing an image', () => {
 
 		await expect(image).toHaveAttribute('data-width', 'full');
 		await expect.poll(() => storedWidth(page)).toBe('full');
-		const editor = await page.locator(EDITOR).boundingBox();
+		// The width inside the content's padding, which is the page's width.
+		const contentWidth = await page.locator(EDITOR).evaluate((element) => {
+			const style = getComputedStyle(element);
+			return (
+				element.clientWidth -
+				parseFloat(style.paddingLeft) -
+				parseFloat(style.paddingRight)
+			);
+		});
 		const box = await image.boundingBox();
-		expect(Math.abs((box?.width ?? 0) - (editor?.width ?? 0))).toBeLessThan(
-			2
-		);
+		expect(Math.abs((box?.width ?? 0) - contentWidth)).toBeLessThan(2);
 	});
 
 	test('the keyboard narrows it too', async ({ page }) => {

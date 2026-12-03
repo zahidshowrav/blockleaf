@@ -19,8 +19,14 @@ const row = (page: Page) =>
 	page.locator(`${EDITOR} .blockleaf-columns`).first();
 const columns = (page: Page) => row(page).locator('.blockleaf-column');
 
-const insert = async (page: Page, command: string) => {
-	await page.keyboard.type(command);
+/** `/columns`, then the picker: arrow right from two to `count`. */
+const insert = async (page: Page, count = 2) => {
+	await page.keyboard.type('/columns');
+	await page.keyboard.press('Enter');
+	await expect(page.locator('.blockleaf-columns-picker')).toBeVisible();
+	for (let each = 2; each < count; each += 1) {
+		await page.keyboard.press('ArrowRight');
+	}
 	await page.keyboard.press('Enter');
 };
 
@@ -29,7 +35,7 @@ test.describe('columns', () => {
 		page
 	}) => {
 		await open(page);
-		await insert(page, '/columns');
+		await insert(page);
 
 		await expect(columns(page)).toHaveCount(2);
 		await page.keyboard.type('Left');
@@ -46,17 +52,160 @@ test.describe('columns', () => {
 		await expect(page.locator(EDITOR)).not.toContainText('/columns');
 	});
 
-	test('`/3col` makes three', async ({ page }) => {
+	test('the `/columns` picker asks how many, two to six', async ({
+		page
+	}) => {
 		await open(page);
-		await insert(page, '/3col');
+		await page.keyboard.type('/columns');
+		await page.keyboard.press('Enter');
+		const picker = page.locator('.blockleaf-columns-picker');
+		await expect(picker.getByRole('button')).toHaveCount(5);
+		// Starts on two, and stops at six.
+		await expect(picker.locator('[data-selected="true"]')).toHaveAttribute(
+			'data-count',
+			'2'
+		);
+		for (let each = 0; each < 6; each += 1) {
+			await page.keyboard.press('ArrowRight');
+		}
+		await expect(picker.locator('[data-selected="true"]')).toHaveAttribute(
+			'data-count',
+			'6'
+		);
+		await picker.getByRole('button', { name: 'Insert 4 columns' }).click();
+		await expect(columns(page)).toHaveCount(4);
+		await expect(page.locator(EDITOR)).not.toContainText('/columns');
+	});
+
+	test('a divider shows between every two columns, clearer on hover', async ({
+		page
+	}) => {
+		await open(page);
+		await insert(page, 3);
+		const line = (index: number) =>
+			page.evaluate((at) => {
+				const divider = document.querySelectorAll(
+					'.blockleaf-column__resize'
+				)[at];
+				return divider
+					? Number(getComputedStyle(divider, '::after').opacity)
+					: -1;
+			}, index);
+		await page.mouse.move(0, 0);
+		await expect.poll(() => line(0)).toBeGreaterThan(0);
+		await expect.poll(() => line(0)).toBeLessThan(0.5);
+		await expect(
+			columns(page).nth(1).locator('.blockleaf-column__resize')
+		).toBeVisible();
+		// None after the last column.
+		await expect(
+			columns(page).nth(2).locator('.blockleaf-column__resize')
+		).toBeHidden();
+
+		const idle = await line(0);
+		await columns(page).nth(1).hover();
+		await expect.poll(() => line(0)).toBeGreaterThan(idle);
+	});
+
+	test('the hover bar adds a column on either side and deletes one', async ({
+		page
+	}) => {
+		await open(page);
+		await insert(page);
+		await page.keyboard.type('A');
+		await columns(page).nth(1).click();
+		await page.keyboard.type('B');
+
+		const bar = (index: number) =>
+			columns(page).nth(index).locator('.blockleaf-column__actions');
+		await columns(page).nth(0).hover();
+		await expect(bar(0)).toBeVisible();
+		await bar(0)
+			.getByRole('button', { name: 'Add a column after' })
+			.click();
 		await expect(columns(page)).toHaveCount(3);
+		// The caret is in the new column.
+		await page.keyboard.type('Mid');
+		await expect(columns(page).nth(1)).toContainText('Mid');
+
+		await columns(page).nth(0).hover();
+		await bar(0)
+			.getByRole('button', { name: 'Add a column before' })
+			.click();
+		await expect(columns(page)).toHaveCount(4);
+		await expect(columns(page).nth(1)).toContainText('A');
+
+		await columns(page).nth(2).hover();
+		await bar(2).getByRole('button', { name: 'Delete column' }).click();
+		await expect(columns(page)).toHaveCount(3);
+		await expect(page.locator(EDITOR)).not.toContainText('Mid');
+	});
+
+	test('the hover bar moves a column left and right', async ({ page }) => {
+		await open(page);
+		await insert(page, 3);
+		await page.keyboard.type('A');
+		await columns(page).nth(1).click();
+		await page.keyboard.type('B');
+		await columns(page).nth(2).click();
+		await page.keyboard.type('C');
+
+		const bar = (index: number) =>
+			columns(page).nth(index).locator('.blockleaf-column__actions');
+		const order = () =>
+			columns(page).evaluateAll((each) =>
+				each.map((column) => column.textContent?.trim())
+			);
+
+		// No way past either end of the row.
+		await columns(page).nth(0).hover();
+		await expect(
+			bar(0).getByRole('button', { name: 'Move left' })
+		).toBeHidden();
+		await columns(page).nth(2).hover();
+		await expect(
+			bar(2).getByRole('button', { name: 'Move right' })
+		).toBeHidden();
+
+		await columns(page).nth(0).hover();
+		const right = bar(0).getByRole('button', { name: 'Move right' });
+		await right.click();
+		await expect.poll(order).toEqual(['B', 'A', 'C']);
+
+		// The bar went with the column: the same spot does not swap them back.
+		await expect(bar(0)).toHaveCSS('opacity', '0');
+		await expect(bar(1)).toHaveCSS('opacity', '1');
+		await bar(1).getByRole('button', { name: 'Move right' }).click();
+		await expect.poll(order).toEqual(['B', 'C', 'A']);
+
+		await columns(page).nth(2).hover();
+		await bar(2).getByRole('button', { name: 'Move left' }).click();
+		await expect.poll(order).toEqual(['B', 'A', 'C']);
+		await page.keyboard.press('ControlOrMeta+z');
+		await expect.poll(order).toEqual(['B', 'C', 'A']);
+	});
+
+	test('a full row of six offers no more columns', async ({ page }) => {
+		await open(page);
+		await insert(page, 6);
+		await columns(page).nth(0).hover();
+		const bar = columns(page).nth(0).locator('.blockleaf-column__actions');
+		await expect(
+			bar.getByRole('button', { name: 'Add a column after' })
+		).toBeHidden();
+		await expect(
+			bar.getByRole('button', { name: 'Delete column' })
+		).toBeVisible();
+		await expect(
+			bar.getByRole('button', { name: 'Move right' })
+		).toBeVisible();
 	});
 
 	test('dragging the divider stores widths, and a double click sets them back', async ({
 		page
 	}) => {
 		await open(page);
-		await insert(page, '/columns');
+		await insert(page);
 		await page.keyboard.type('Left');
 
 		const first = columns(page).first();
@@ -91,7 +240,7 @@ test.describe('columns', () => {
 		page
 	}) => {
 		await open(page);
-		await insert(page, '/columns');
+		await insert(page);
 		await page.keyboard.type('Kept');
 		// Into the empty second column.
 		await columns(page).nth(1).click();
@@ -144,7 +293,7 @@ test.describe('columns', () => {
 	test('a phone stacks the columns, in order', async ({ page }) => {
 		await page.setViewportSize({ width: 390, height: 800 });
 		await open(page);
-		await insert(page, '/columns');
+		await insert(page);
 		await page.keyboard.type('Top');
 
 		const [a, b] = await Promise.all([
@@ -160,7 +309,7 @@ test.describe('columns', () => {
 
 	test('a row has no accessibility violations', async ({ page }) => {
 		await open(page);
-		await insert(page, '/columns');
+		await insert(page);
 		await page.keyboard.type('Left');
 		const results = await new AxeBuilder({ page })
 			.include(EDITOR)
