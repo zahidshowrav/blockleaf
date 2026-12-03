@@ -160,26 +160,26 @@ test.describe('columns', () => {
 		// No way past either end of the row.
 		await columns(page).nth(0).hover();
 		await expect(
-			bar(0).getByRole('button', { name: 'Move left' })
+			bar(0).getByRole('button', { name: 'Move before' })
 		).toBeHidden();
 		await columns(page).nth(2).hover();
 		await expect(
-			bar(2).getByRole('button', { name: 'Move right' })
+			bar(2).getByRole('button', { name: 'Move after' })
 		).toBeHidden();
 
 		await columns(page).nth(0).hover();
-		const right = bar(0).getByRole('button', { name: 'Move right' });
+		const right = bar(0).getByRole('button', { name: 'Move after' });
 		await right.click();
 		await expect.poll(order).toEqual(['B', 'A', 'C']);
 
 		// The bar went with the column: the same spot does not swap them back.
 		await expect(bar(0)).toHaveCSS('opacity', '0');
 		await expect(bar(1)).toHaveCSS('opacity', '1');
-		await bar(1).getByRole('button', { name: 'Move right' }).click();
+		await bar(1).getByRole('button', { name: 'Move after' }).click();
 		await expect.poll(order).toEqual(['B', 'C', 'A']);
 
 		await columns(page).nth(2).hover();
-		await bar(2).getByRole('button', { name: 'Move left' }).click();
+		await bar(2).getByRole('button', { name: 'Move before' }).click();
 		await expect.poll(order).toEqual(['B', 'A', 'C']);
 		await page.keyboard.press('ControlOrMeta+z');
 		await expect.poll(order).toEqual(['B', 'C', 'A']);
@@ -197,7 +197,7 @@ test.describe('columns', () => {
 			bar.getByRole('button', { name: 'Delete column' })
 		).toBeVisible();
 		await expect(
-			bar.getByRole('button', { name: 'Move right' })
+			bar.getByRole('button', { name: 'Move after' })
 		).toBeVisible();
 	});
 

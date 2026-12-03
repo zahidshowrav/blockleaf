@@ -54,16 +54,19 @@ row, it moves or deletes the whole row.
 
 Hover a column and a small bar shows on its top edge, with five buttons:
 
-- **Add a column before** puts an empty column on its left.
-- **Add a column after** puts an empty column on its right.
-- **Move left** swaps the column with the one on its left.
-- **Move right** swaps the column with the one on its right.
+- **Add a column before** puts an empty column before it.
+- **Add a column after** puts an empty column after it.
+- **Move before** swaps the column with the one before it.
+- **Move after** swaps the column with the one after it.
 - **Delete column** removes the column and everything in it.
+
+Before is on the left in a left-to-right page and on the right in a
+right-to-left one. The arrows on the buttons turn to match.
 
 Adding a column sets the row back to equal widths, and puts the caret in
 the new column. A row of six has no add buttons. Moving a column keeps
 every width as it was: the column takes its width with it. The first
-column has no **Move left** and the last has no **Move right**. After a
+column has no **Move before** and the last has no **Move after**. After a
 move the bar stays with the moved column, so clicking the same spot twice
 does not swap the two back. Every change is one undo step.
 
@@ -83,8 +86,8 @@ moving it the same way.
 `Backspace` at the start of an empty column removes it too. A row left
 with one column turns back into that column's blocks.
 
-Columns cannot be dragged to a new place in the row. Use **Move left** and
-**Move right** instead.
+Columns cannot be dragged to a new place in the row. Use **Move before**
+and **Move after** instead.
 
 ## Widths
 

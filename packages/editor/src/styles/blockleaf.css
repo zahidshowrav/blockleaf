@@ -1006,6 +1006,18 @@
 	color: var(--bl-color-danger);
 }
 
+/* Before is on the right in a right-to-left page, so the arrows turn. */
+.blockleaf-editor__content
+	.blockleaf-column__action:is(
+		.blockleaf-column__action--before,
+		.blockleaf-column__action--after,
+		.blockleaf-column__action--move-before,
+		.blockleaf-column__action--move-after
+	):dir(rtl)
+	svg {
+	transform: scaleX(-1);
+}
+
 /*
  * A full row takes no more columns, and a column at either end of its row
  * cannot move past that end.
