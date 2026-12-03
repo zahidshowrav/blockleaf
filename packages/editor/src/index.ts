@@ -1,4 +1,5 @@
 export {
+	BlockDirection,
 	DEFAULT_CHANGE_DEBOUNCE_MS,
 	DEFAULT_MAX_UPLOAD_BYTES,
 	DEFAULT_UPLOAD_ACCEPT,
@@ -28,6 +29,9 @@ export {
 	defaultLabels,
 	resolveLabels,
 	isAbortError,
+	syncBlockDirection,
+	textDirection,
+	type TextDirection,
 	isAcceptedType,
 	isBlockleafDocument,
 	isUploadResult,

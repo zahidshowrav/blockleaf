@@ -14,6 +14,7 @@ import {
 } from './registry.js';
 import { SlashMenu } from './slash-menu.js';
 import type { SlashCommand, SlashMenuOptions, SlashMenuRef } from './types.js';
+import { elementDirection } from '../../core/direction.js';
 import { defaultLabels } from '../../core/labels.js';
 
 export const SlashMenuExtension =
@@ -107,6 +108,12 @@ export const SlashMenuExtension =
 										'dark'
 									);
 								}
+								// Mounted on the body, so it takes the
+								// editor's direction, not the page's.
+								component.element.setAttribute(
+									'dir',
+									elementDirection(props.editor.view.dom)
+								);
 
 								unmount = props.mount(component.element);
 							},

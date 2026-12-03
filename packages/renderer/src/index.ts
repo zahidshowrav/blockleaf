@@ -22,6 +22,11 @@ export {
 	type LinkAttributes
 } from './attrs.js';
 export {
+	blockDirection,
+	textDirection,
+	type TextDirection
+} from './direction.js';
+export {
 	defaultRendererLabels,
 	resolveRendererLabels,
 	type RendererLabels

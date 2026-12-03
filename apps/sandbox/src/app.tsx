@@ -30,11 +30,14 @@ const TABS: { id: Tab; label: string }[] = [
 	{ id: 'renderer', label: 'Renderer' }
 ];
 
-/** `?all` survives a reload, so the switch is written back to the address. */
-const rememberAll = (all: boolean) => {
+/**
+ * `?all` and `?rtl` survive a reload, so each switch is written back to the
+ * address.
+ */
+const remember = (name: 'all' | 'rtl', on: boolean) => {
 	const next = new URL(window.location.href);
-	if (all) next.searchParams.set('all', '');
-	else next.searchParams.delete('all');
+	if (on) next.searchParams.set(name, '');
+	else next.searchParams.delete(name);
 	window.history.replaceState(null, '', next);
 };
 
@@ -44,6 +47,8 @@ const Workbench = () => {
 	const [uploadError, setUploadError] = useState<string | null>(null);
 	const [tab, setTab] = useState<Tab>('editor');
 	const [all, setAll] = useState(() => params.has('all'));
+	const [rtl, setRtl] = useState(() => params.has('rtl'));
+	const dir = rtl ? 'rtl' : undefined;
 	// `null` is the full width of the window.
 	const [device, setDevice] = useState<Device | null>(null);
 
@@ -63,8 +68,14 @@ const Workbench = () => {
 
 	const toggleAll = () => {
 		setDoc(latest.current);
-		rememberAll(!all);
+		remember('all', !all);
 		setAll(!all);
+	};
+
+	const toggleRtl = () => {
+		setDoc(latest.current);
+		remember('rtl', !rtl);
+		setRtl(!rtl);
 	};
 
 	const pickDevice = (next: Device | null) => {
@@ -156,6 +167,16 @@ const Workbench = () => {
 							/>
 							All features
 						</label>
+
+						<label className="sandbox__switch">
+							<input
+								type="checkbox"
+								role="switch"
+								checked={rtl}
+								onChange={toggleRtl}
+							/>
+							Right to left
+						</label>
 					</div>
 				</div>
 			</header>
@@ -173,6 +194,7 @@ const Workbench = () => {
 							pane="editor"
 							device={device}
 							all={all}
+							dir={dir}
 							doc={doc}
 							onChange={onChange}
 						/>
@@ -184,6 +206,7 @@ const Workbench = () => {
 						key={String(all)}
 						doc={doc}
 						all={all}
+						dir={dir}
 						onChange={onChange}
 						onTyping={onTyping}
 						onUploadError={setUploadError}
@@ -221,11 +244,15 @@ const Workbench = () => {
 							pane="renderer"
 							device={device}
 							all={all}
+							dir={dir}
 							doc={doc}
 							onChange={onChange}
 						/>
 					) : (
-						<RendererPane doc={doc} />
+						<RendererPane
+							doc={doc}
+							dir={dir}
+						/>
 					))}
 			</section>
 		</main>

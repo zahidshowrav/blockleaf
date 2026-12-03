@@ -209,6 +209,34 @@ export const BLOCK_BACKGROUND_TYPES = [
 	'details'
 ] as const;
 
+/**
+ * Gives each block the direction of its own first letter, so an Arabic or
+ * Hebrew line reads right to left in an English document and the other way
+ * round. Drawn only: nothing is stored.
+ */
+export const BLOCK_DIRECTION_EXTENSION_NAME = 'blockleafBlockDirection';
+
+/**
+ * Blocks that hold other blocks and still take a direction of their own, so
+ * a list's markers and a quote's bar sit on the side its text starts from.
+ * Every text block takes one too, except code.
+ */
+export const BLOCK_DIRECTION_TYPES = [
+	'blockquote',
+	'bulletList',
+	'orderedList',
+	'listItem',
+	'taskList',
+	'taskItem',
+	'callout',
+	'details',
+	'tableCell',
+	'tableHeader'
+] as const;
+
+/** Blocks that always read left to right, whatever the text around them. */
+export const LEFT_TO_RIGHT_TYPES = ['codeBlock', MATH_BLOCK_NODE] as const;
+
 /** The commands and shortcuts for `textAlign`, from `@blockleaf/editor/text-style`. */
 export const TEXT_ALIGN_EXTENSION_NAME = 'textAlign';
 

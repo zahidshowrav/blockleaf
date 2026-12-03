@@ -1,0 +1,116 @@
+---
+title: Right-to-left text
+description: Arabic, Hebrew and other right-to-left languages, alone or mixed with English, in the editor and the renderer.
+icon: PilcrowRight
+---
+
+Each block reads in the direction of its own first letter. An Arabic line
+in an English document reads right to left, and an English line in an
+Arabic document reads left to right. You do not turn this on: it works in
+every preset.
+
+## A right-to-left document
+
+Give the editor `dir="rtl"`:
+
+```tsx
+<BlockleafEditor dir="rtl" />
+```
+
+Without `dir`, the editor takes the direction of the page around it, so a
+page that already has `<html dir="rtl">` needs nothing.
+
+If you build the editor yourself with `useBlockleafEditor` and change the
+direction around it later, call `syncBlockDirection(editor.view)` so each
+block is compared with the new one. `<BlockleafEditor>` does this for you.
+
+`dir` turns the whole editor: the side the caret starts on in an empty
+line, list indents, a quote's bar, the drag handle and its gutter, and the
+order of columns. Menus opened from the editor, such as the slash menu and
+the block menu, take its direction too.
+
+## Mixed text
+
+A block's direction comes from its first letter, the way a browser reads
+`dir="auto"`:
+
+| The block starts with             | It reads               |
+| --------------------------------- | ---------------------- |
+| An Arabic or Hebrew letter        | Right to left          |
+| A Latin, Cyrillic or other letter | Left to right          |
+| No letter yet, or only `42`       | The editor's direction |
+
+A list, a quote, a callout, a toggle and a table cell follow their own first
+letter too, so an Arabic list has its markers on the right. Each item in it
+still reads its own way: an English item in an Arabic list reads left to
+right.
+
+Code blocks and formulas always read left to right.
+
+A block gets a `dir` attribute only when it reads the other way from the
+block around it, so a document in one language has none and costs nothing
+extra to draw.
+
+The direction updates as you type. Start an English line with an Arabic
+word and it turns right to left; take the word away and it turns back.
+
+## What is stored
+
+Nothing. The direction is worked out from the text each time a block is
+drawn, so a document carries no `dir` and needs no schema version of its
+own. It reads the same in an editor that does not know about it.
+
+Alignment is separate. A block aligned left stays on the left in a
+right-to-left document. A block with no alignment follows its direction,
+which is what most text wants.
+
+## In the renderer
+
+The renderer writes the same direction:
+
+```tsx
+<article dir="rtl">
+	<RenderDocument
+		doc={doc}
+		dir="rtl"
+	/>
+</article>
+```
+
+```ts
+const html = `<article dir="rtl">${renderToHTML(doc, { dir: 'rtl' })}</article>`;
+```
+
+`dir` tells the renderer the direction of the page the document goes in.
+The output has no wrapper of its own, so put the same `dir` on the element
+it goes in. `'ltr'` is the default.
+
+As in the editor, a block gets a `dir` attribute only when it reads the
+other way from the block around it. A document in one language has no `dir` attributes at all,
+and an English line in an Arabic article gets `dir="ltr"`.
+
+A component passed in `components` gets the same value as a `dir` prop.
+See [props an override receives](./rendering.mdx#props-an-override-receives).
+
+## For your own code
+
+`textDirection` gives the direction of a piece of text by the same rule, or
+`undefined` when it has no letter:
+
+```ts
+import { textDirection } from '@blockleaf/editor';
+
+textDirection('مرحبا'); // 'rtl'
+textDirection('Hello'); // 'ltr'
+textDirection('2026'); // undefined
+```
+
+`@blockleaf/renderer` exports the same function, so a server needs no editor
+to use it.
+
+## Styling
+
+The stylesheet uses start and end, not left and right, wherever a side
+depends on the direction. If you add your own rules, do the same:
+`padding-inline-start` rather than `padding-left`. See
+[styling](/docs/styling).

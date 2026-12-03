@@ -1,14 +1,29 @@
 import { EditorContent, EditorContext } from '@tiptap/react';
-import { useMemo, type ReactNode } from 'react';
+import { useEffect, useLayoutEffect, useMemo, type ReactNode } from 'react';
 
 import {
 	useBlockleafEditor,
 	type UseBlockleafEditorOptions
 } from './use-blockleaf-editor.js';
-import { EDITOR_CLASS_NAME } from '../core/index.js';
+import {
+	EDITOR_CLASS_NAME,
+	syncBlockDirection,
+	type TextDirection
+} from '../core/index.js';
+
+// `useLayoutEffect` warns when rendered on a server, where nothing is drawn.
+const useBeforePaint =
+	typeof window === 'undefined' ? useEffect : useLayoutEffect;
 
 export type BlockleafEditorProps = UseBlockleafEditorOptions & {
 	className?: string;
+	/**
+	 * The document's direction: `'rtl'` for a right-to-left language such
+	 * as Arabic or Hebrew. Left out, the editor takes the page's direction.
+	 * Each block still follows its own first letter, so a line in another
+	 * script reads the right way without this.
+	 */
+	dir?: TextDirection;
 	/** Rendered before the editor is ready, so layout does not jump. */
 	fallback?: ReactNode;
 	/**
@@ -21,6 +36,7 @@ export type BlockleafEditorProps = UseBlockleafEditorOptions & {
 
 export const BlockleafEditor = ({
 	className,
+	dir,
 	fallback = null,
 	children,
 	...options
@@ -28,10 +44,17 @@ export const BlockleafEditor = ({
 	const editor = useBlockleafEditor(options);
 	const context = useMemo(() => ({ editor }), [editor]);
 
+	// Before the first paint, and whenever `dir` changes: each block's own
+	// direction is compared with the editor's.
+	useBeforePaint(() => {
+		if (editor && !editor.isDestroyed) syncBlockDirection(editor.view);
+	}, [editor, dir]);
+
 	if (!editor) return <>{fallback}</>;
 
 	return (
 		<div
+			dir={dir}
 			className={
 				className
 					? `${EDITOR_CLASS_NAME} ${className}`

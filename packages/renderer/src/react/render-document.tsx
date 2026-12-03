@@ -1,5 +1,6 @@
 import { Fragment, type ReactElement, type ReactNode } from 'react';
 
+import { type TextDirection } from '../direction.js';
 import { resolveRendererLabels, type RendererLabels } from '../labels.js';
 import { defaultMarks, unhandledMark } from './marks.js';
 import {
@@ -57,6 +58,14 @@ export interface RenderDocumentProps {
 	 * `({ node }) => <Notice type={node.type} />` says something is missing.
 	 */
 	unknown?: NodeRenderer;
+	/**
+	 * The direction of the page the document goes in: `'rtl'` for Arabic
+	 * or Hebrew. `'ltr'` by default. A block whose own text reads the
+	 * other way gets a `dir` attribute, so an English line in an Arabic
+	 * document still reads left to right. The output has no wrapper, so
+	 * put the same `dir` on the element it goes in.
+	 */
+	dir?: TextDirection;
 }
 
 /**
@@ -70,7 +79,8 @@ export const RenderDocument = ({
 	components,
 	marks,
 	labels,
-	unknown
+	unknown,
+	dir
 }: RenderDocumentProps): ReactElement => {
 	// Overrides are merged per render rather than memoised, because this
 	// component has to work in a server component, where hooks do not exist.
@@ -98,5 +108,5 @@ export const RenderDocument = ({
 				})
 			: renderDefault;
 
-	return <>{render(doc)}</>;
+	return <>{render(doc, dir)}</>;
 };

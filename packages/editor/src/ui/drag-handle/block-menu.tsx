@@ -8,6 +8,7 @@ import {
 import { createPortal } from 'react-dom';
 
 import type { BlockAction, BlockMenuProps } from './types.js';
+import { elementDirection } from '../../core/direction.js';
 import { defaultLabels } from '../../core/labels.js';
 
 const renderIcon = (icon: BlockAction['icon']) => {
@@ -201,6 +202,8 @@ export const BlockMenu = ({
 			tabIndex={0}
 			className="blockleaf-block-menu"
 			data-theme={theme ?? undefined}
+			// And its direction, which may not be the page's.
+			dir={elementDirection(editor.view.dom)}
 			// `useLayoutEffect` sets these before the browser paints, so the
 			// menu never shows at the fallback origin. It is not hidden until
 			// then, because that would take it out of the accessibility tree.

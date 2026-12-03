@@ -50,14 +50,19 @@ const findBlockDOM = (
 		return null;
 	}
 
-	// Past the content's left padding: the gutter the handle sits in is
-	// that padding, and a probe inside it hits no block.
+	// Past the content's start padding: the gutter the handle sits in is
+	// that padding, and a probe inside it hits no block. The start is the
+	// right side in a right-to-left editor.
 	const rect = view.dom.getBoundingClientRect();
 	const style = getComputedStyle(view.dom);
-	const start = parseFloat(style.paddingLeft) || 0;
-	const inner = rect.width - start - (parseFloat(style.paddingRight) || 0);
-	const probeX =
-		rect.left + start + Math.min(PROBE_INSET, Math.max(inner, 0) / 2);
+	const rtl = style.direction === 'rtl';
+	const left = parseFloat(style.paddingLeft) || 0;
+	const right = parseFloat(style.paddingRight) || 0;
+	const inset = Math.min(
+		PROBE_INSET,
+		Math.max(rect.width - left - right, 0) / 2
+	);
+	const probeX = rtl ? rect.right - right - inset : rect.left + left + inset;
 
 	for (const element of document.elementsFromPoint(probeX, clientY)) {
 		if (element.parentElement === view.dom) {
@@ -215,17 +220,28 @@ class DragHandleView implements PluginView {
 	 * `--bl-content-padding` is `0` by default. A transform cannot know that,
 	 * so it pushed the handle outside the editor on every default setup — and
 	 * any ancestor with `overflow: auto` then clipped it. Clamping to the
-	 * container's left edge keeps it reachable in a narrow gutter; it overlaps
+	 * container's edge keeps it reachable in a narrow gutter; it overlaps
 	 * the text rather than disappearing.
+	 *
+	 * The gutter is on the start side: the right in a right-to-left editor.
 	 */
 	private place(blockDOM: HTMLElement) {
 		const blockRect = blockDOM.getBoundingClientRect();
 		const containerRect = this.container.getBoundingClientRect();
 		const width = this.element.offsetWidth || FALLBACK_HANDLE_WIDTH;
-		const gutter = blockRect.left - containerRect.left;
+		const rtl = getComputedStyle(this.view.dom).direction === 'rtl';
+		const left = rtl
+			? Math.min(
+					containerRect.width - width,
+					blockRect.right - containerRect.left + HANDLE_GAP
+				)
+			: Math.max(
+					0,
+					blockRect.left - containerRect.left - width - HANDLE_GAP
+				);
 
 		this.element.style.top = `${blockRect.top - containerRect.top}px`;
-		this.element.style.left = `${Math.max(0, gutter - width - HANDLE_GAP)}px`;
+		this.element.style.left = `${left}px`;
 	}
 
 	private onMouseLeave = () => {

@@ -54,36 +54,37 @@ export const createHtmlNodes = (
 ): Record<string, HtmlNodeRenderer> => ({
 	doc: ({ children }) => children,
 
-	paragraph: ({ node, children }) =>
+	paragraph: ({ node, dir, children }) =>
 		element(
 			'p',
-			{ 'data-id': blockId(node), ...blockStyle(node) },
+			{ 'data-id': blockId(node), ...blockStyle(node), dir },
 			children
 		),
 
-	heading: ({ node, root, children }) =>
+	heading: ({ node, root, dir, children }) =>
 		element(
 			`h${headingLevel(node)}`,
 			{
 				id: headingAnchor(root, blockId(node)),
 				'data-id': blockId(node),
-				...blockStyle(node)
+				...blockStyle(node),
+				dir
 			},
 			children
 		),
 
-	blockquote: ({ node, children }) =>
+	blockquote: ({ node, dir, children }) =>
 		element(
 			'blockquote',
-			{ 'data-id': blockId(node), ...blockStyle(node) },
+			{ 'data-id': blockId(node), ...blockStyle(node), dir },
 			children
 		),
 
-	codeBlock: ({ node, children }) => {
+	codeBlock: ({ node, dir, children }) => {
 		const language = codeLanguage(node);
 		return element(
 			'pre',
-			{ 'data-id': blockId(node) },
+			{ 'data-id': blockId(node), dir },
 			element(
 				'code',
 				{ class: language ? `language-${language}` : undefined },
@@ -95,47 +96,50 @@ export const createHtmlNodes = (
 	horizontalRule: ({ node }) =>
 		voidElement('hr', { 'data-id': blockId(node) }),
 
-	bulletList: ({ node, children }) =>
+	bulletList: ({ node, dir, children }) =>
 		element(
 			'ul',
-			{ 'data-id': blockId(node), ...blockStyle(node) },
+			{ 'data-id': blockId(node), ...blockStyle(node), dir },
 			children
 		),
 
-	orderedList: ({ node, children }) =>
+	orderedList: ({ node, dir, children }) =>
 		element(
 			'ol',
 			{
 				'data-id': blockId(node),
 				start: listStart(node),
-				...blockStyle(node)
+				...blockStyle(node),
+				dir
 			},
 			children
 		),
 
-	listItem: ({ node, children }) =>
-		element('li', { 'data-id': blockId(node) }, children),
+	listItem: ({ node, dir, children }) =>
+		element('li', { 'data-id': blockId(node), dir }, children),
 
-	taskList: ({ node, children }) =>
+	taskList: ({ node, dir, children }) =>
 		element(
 			'ul',
 			{
 				'data-id': blockId(node),
 				'data-type': 'taskList',
-				...blockStyle(node)
+				...blockStyle(node),
+				dir
 			},
 			children
 		),
 
 	// The checkbox is disabled for the same reason as in the React target:
 	// nothing here can write a change back.
-	taskItem: ({ node, children }) =>
+	taskItem: ({ node, dir, children }) =>
 		element(
 			'li',
 			{
 				'data-id': blockId(node),
 				'data-checked': isChecked(node) ? 'true' : 'false',
-				'data-type': 'taskItem'
+				'data-type': 'taskItem',
+				dir
 			},
 			element(
 				'label',
@@ -148,7 +152,7 @@ export const createHtmlNodes = (
 			) + element('div', {}, children)
 		),
 
-	callout: ({ node, children }) =>
+	callout: ({ node, dir, children }) =>
 		element(
 			'div',
 			{
@@ -156,7 +160,8 @@ export const createHtmlNodes = (
 				'data-emoji': calloutEmoji(node),
 				'data-tone': calloutTone(node),
 				'data-type': 'callout',
-				class: 'blockleaf-callout'
+				class: 'blockleaf-callout',
+				dir
 			},
 			children
 		),
@@ -227,12 +232,12 @@ export const createHtmlNodes = (
 	},
 
 	// A toggle (F23): the first block is its title, inside `<summary>`.
-	details: ({ node, renderNode, combine }) => {
+	details: ({ node, dir, renderNode, combine }) => {
 		const [title, ...body] = node.content ?? [];
 		const summary = title
 			? `<summary>${renderNode(title, node)}</summary>`
 			: '';
-		return `<details${attributes({ 'data-id': blockId(node), ...blockStyle(node) })}${
+		return `<details${attributes({ 'data-id': blockId(node), ...blockStyle(node), dir })}${
 			node.attrs?.open === true ? ' open' : ''
 		}>${summary}${combine(body.map((child) => renderNode(child, node)))}</details>`;
 	},
@@ -452,32 +457,34 @@ export const createHtmlNodes = (
 			children
 		),
 
-	caption: ({ node, children }) =>
+	caption: ({ node, dir, children }) =>
 		element(
 			'figcaption',
-			{ class: 'blockleaf-caption', ...blockStyle(node) },
+			{ class: 'blockleaf-caption', ...blockStyle(node), dir },
 			children
 		),
 
 	tableRow: ({ children }) => element('tr', {}, children),
 
-	tableHeader: ({ node, parent, children }) =>
+	tableHeader: ({ node, parent, dir, children }) =>
 		element(
 			'th',
 			{
 				colspan: colspan(node) > 1 ? colspan(node) : undefined,
 				rowspan: rowspan(node) > 1 ? rowspan(node) : undefined,
-				scope: allHeaders(parent) ? 'col' : 'row'
+				scope: allHeaders(parent) ? 'col' : 'row',
+				dir
 			},
 			children
 		),
 
-	tableCell: ({ node, children }) =>
+	tableCell: ({ node, dir, children }) =>
 		element(
 			'td',
 			{
 				colspan: colspan(node) > 1 ? colspan(node) : undefined,
-				rowspan: rowspan(node) > 1 ? rowspan(node) : undefined
+				rowspan: rowspan(node) > 1 ? rowspan(node) : undefined,
+				dir
 			},
 			children
 		),

@@ -37,6 +37,8 @@ type EditorPaneProps = {
 	doc: BlockleafDocument;
 	/** The "All features" switch. A change remounts the editor. */
 	all: boolean;
+	/** The "Right to left" switch. */
+	dir?: 'rtl';
 	onChange: (doc: BlockleafDocument) => void;
 	/** On every keystroke, with the document as it stands. */
 	onTyping?: (doc: BlockleafDocument) => void;
@@ -46,6 +48,7 @@ type EditorPaneProps = {
 export const EditorPane = ({
 	doc,
 	all,
+	dir,
 	onChange,
 	onTyping,
 	onUploadError
@@ -55,6 +58,7 @@ export const EditorPane = ({
 	return (
 		<BlockleafEditor
 			defaultValue={doc}
+			dir={dir}
 			labels={labels}
 			extensions={extensions}
 			autofocus
@@ -82,12 +86,22 @@ const components = createMathComponents({
  * The stored document through `@blockleaf/renderer`, inside the two wrappers
  * the stylesheet expects, so it can be held up against the editor.
  */
-export const RendererPane = ({ doc }: { doc: BlockleafDocument }) => (
-	<article className="blockleaf-editor sandbox__rendered">
+export const RendererPane = ({
+	doc,
+	dir
+}: {
+	doc: BlockleafDocument;
+	dir?: 'rtl';
+}) => (
+	<article
+		className="blockleaf-editor sandbox__rendered"
+		dir={dir}
+	>
 		<div className="blockleaf-editor__content">
 			<RenderDocument
 				doc={doc}
 				components={components}
+				dir={dir}
 			/>
 		</div>
 	</article>
