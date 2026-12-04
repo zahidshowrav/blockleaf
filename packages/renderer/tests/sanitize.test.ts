@@ -134,6 +134,8 @@ describe('embedProviderOf agrees with the editor', () => {
 		'https://open.spotify.com/track/4uLU6hMCjMI75M1A2tKUQC',
 		'https://codepen.io/someone/embed/abcDEF1',
 		'https://codepen.io/someone/pen/abcDEF1',
+		'https://codepen.io/team/codepen/embed/PNaGbb',
+		'https://codepen.io/team/embed/PNaGbb',
 		'javascript:alert(1)',
 		'https://evil.test',
 		''

@@ -117,6 +117,22 @@ describe('the provider list', () => {
 		[
 			'https://codepen.io/someone/pen/abcDEF1',
 			'https://codepen.io/someone/embed/abcDEF1'
+		],
+		[
+			'https://codepen.io/someone/full/abcDEF1',
+			'https://codepen.io/someone/embed/abcDEF1'
+		],
+		[
+			'https://codepen.io/someone/embed/preview/abcDEF1?default-tab=result',
+			'https://codepen.io/someone/embed/abcDEF1'
+		],
+		[
+			'https://codepen.io/team/codepen/pen/PNaGbb',
+			'https://codepen.io/team/codepen/embed/PNaGbb'
+		],
+		[
+			'https://codepen.io/editor/someone/pen/019d657e-d7bc-746a-9bc3-4df2244c97cc/24ac30a5aad27b2b927702d3557c6e70',
+			'https://codepen.io/someone/embed/24ac30a5aad27b2b927702d3557c6e70'
 		]
 	])('turns %s into its player address', (page, player) => {
 		expect(toEmbedSrc(page)).toBe(player);
@@ -133,6 +149,9 @@ describe('the provider list', () => {
 		'data:text/html,<script>alert(1)</script>',
 		'https://vimeo.com/channels/staffpicks',
 		'https://open.spotify.com/user/someone',
+		'https://codepen.io/team/pen/abc',
+		'https://codepen.io/someone/collection/abc',
+		'https://codepen.io/someone/embed/abc-def',
 		'not a url',
 		''
 	])('refuses %s', (input) => {

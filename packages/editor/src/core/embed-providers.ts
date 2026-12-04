@@ -17,7 +17,7 @@ export const EMBED_PROVIDERS = {
 	loom: /^https:\/\/www\.loom\.com\/embed\/[\da-f]{32}$/,
 	spotify:
 		/^https:\/\/open\.spotify\.com\/embed\/(track|album|playlist|episode|show)\/[A-Za-z\d]{22}$/,
-	codepen: /^https:\/\/codepen\.io\/[\w-]+\/embed\/[A-Za-z\d]+$/
+	codepen: /^https:\/\/codepen\.io\/(team\/)?[\w-]+\/embed\/[A-Za-z\d]+$/
 } as const;
 
 export type EmbedProvider = keyof typeof EMBED_PROVIDERS;
@@ -73,6 +73,30 @@ const vimeo = (url: URL, host: string, path: string[]): string | null => {
 	return `https://player.vimeo.com/video/${first}${second ? `?h=${second}` : ''}`;
 };
 
+/** The ways CodePen shows one pen: its page, full screen, details, or embedded. */
+const PEN_VIEWS = new Set(['pen', 'full', 'details', 'embed']);
+
+const codepen = (path: string[]): string | null => {
+	let parts = path;
+	// A pen in CodePen 2.0's editor: `editor/<user>/pen/<editor id>/<slug>`.
+	// The slug at the end is the pen's id everywhere else; the long editor
+	// id in front of it is not, so a link without the slug is refused.
+	if (parts[0] === 'editor') {
+		const [, user, view, , slug] = parts;
+		parts = user && view && slug ? [user, view, slug] : [];
+	}
+	// A team's pen has `team/<name>` where a person's has `<user>`.
+	const owner = parts[0] === 'team' ? `team/${parts[1] ?? ''}` : parts[0];
+	let rest = parts.slice(parts[0] === 'team' ? 2 : 1);
+	// The embed's own `embed/preview/<slug>`, which starts on the result.
+	if (rest[0] === 'embed' && rest[1] === 'preview')
+		rest = ['embed', rest[2] ?? ''];
+	const [view, slug] = rest;
+	return owner && view && PEN_VIEWS.has(view) && slug
+		? `https://codepen.io/${owner}/embed/${slug}`
+		: null;
+};
+
 const HOSTS: Record<
 	string,
 	(url: URL, host: string, path: string[]) => string | null
@@ -95,10 +119,7 @@ const HOSTS: Record<
 			? `https://open.spotify.com/embed/${kind}/${id}`
 			: null;
 	},
-	'codepen.io': (_url, _host, path) =>
-		path[0] && (path[1] === 'pen' || path[1] === 'embed') && path[2]
-			? `https://codepen.io/${path[0]}/embed/${path[2]}`
-			: null
+	'codepen.io': (_url, _host, path) => codepen(path)
 };
 
 /**
