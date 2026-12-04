@@ -1,5 +1,8 @@
+import type { ComponentType, Ref } from 'react';
+
 import { type EmojiItem } from '../../core/emoji/search.js';
 import { type ResolvedLabels } from '../../core/labels.js';
+import type { SlashMenuRef, SlashPickerProps } from '../slash-menu/types.js';
 import type { SuggestionListRef } from '../suggestion-list/suggestion-list.js';
 
 /** Finds the emoji to offer for what was typed after the `:`. May be async. */
@@ -34,4 +37,18 @@ export interface EmojiMenuProps {
 	command: (item: EmojiItem) => void;
 	labels: ResolvedLabels;
 	minQueryLength?: number;
+}
+
+/**
+ * What the emoji extension keeps on the editor: the picker `/emoji` opens.
+ * The slash menu reads it here, so the main entry carries none of its code.
+ */
+export interface EmojiStorage {
+	picker: ComponentType<SlashPickerProps & { ref?: Ref<SlashMenuRef> }>;
+}
+
+declare module '@tiptap/core' {
+	interface Storage {
+		blockleafEmoji?: EmojiStorage;
+	}
 }

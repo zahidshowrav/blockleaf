@@ -31,8 +31,25 @@ const MAX_KEYWORDS = 10;
 
 interface UnicodeEmoji {
 	name: string;
+	group: string;
 	emoji_version: string;
 }
+
+/**
+ * Unicode's groups, by the id the picker's labels use. The source lists
+ * every emoji of a group together, in this order.
+ */
+const GROUPS: Record<string, string> = {
+	'Smileys & Emotion': 'smileys',
+	'People & Body': 'people',
+	'Animals & Nature': 'nature',
+	'Food & Drink': 'food',
+	'Travel & Places': 'travel',
+	Activities: 'activities',
+	Objects: 'objects',
+	Symbols: 'symbols',
+	Flags: 'flags'
+};
 
 const readJson = <T>(specifier: string): T =>
 	JSON.parse(readFileSync(require.resolve(specifier), 'utf8')) as T;
@@ -62,8 +79,17 @@ const clean = (value: string): string =>
 	value.toLowerCase().replace(/\s+/g, ' ').trim();
 
 const rows: string[] = [];
+const groups: Array<[string, number]> = [];
 for (const [emoji, entry] of Object.entries(names)) {
 	if (Number.parseFloat(entry.emoji_version) > MAX_EMOJI_VERSION) continue;
+	const group = GROUPS[entry.group];
+	if (!group)
+		throw new Error(`[blockleaf] unknown emoji group ${entry.group}`);
+	const last = groups[groups.length - 1];
+	if (last?.[0] === group) last[1] += 1;
+	else if (groups.some(([id]) => id === group)) {
+		throw new Error(`[blockleaf] the ${entry.group} group is split`);
+	} else groups.push([group, 1]);
 	const name = clean(entry.name);
 	const inName = new Set(name.split(' '));
 	const words = (keywords[emoji] ?? [])
@@ -98,6 +124,12 @@ ${licence('emojilib')}
  * ship and to parse, and it is only parsed when the picker first opens.
  */
 export const EMOJI_DATA = ${JSON.stringify(rows.join('\n'))};
+
+/**
+ * Unicode's groups, in order, with how many of the lines above each one
+ * holds: the sections the picker's grid is split into.
+ */
+export const EMOJI_GROUPS = ${JSON.stringify(groups)} as const;
 `;
 
 writeFileSync(join(editor, 'src/core/emoji/data.ts'), output);

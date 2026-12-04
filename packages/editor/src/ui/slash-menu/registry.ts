@@ -1,6 +1,7 @@
 import type { Editor } from '@tiptap/core';
 
 import { ColumnsPicker } from './columns-picker.js';
+import { EmojiSlot } from './emoji-slot.js';
 import { GridPicker } from './grid-picker.js';
 import {
 	BulletListIcon,
@@ -8,6 +9,7 @@ import {
 	CodeIcon,
 	DividerIcon,
 	EmbedIcon,
+	EmojiIcon,
 	LinkPreviewIcon,
 	MathIcon,
 	ColumnsIcon,
@@ -36,6 +38,7 @@ import {
 	LINK_PREVIEW_NODE,
 	MATH_BLOCK_NODE,
 	COLUMNS_NODE,
+	EMOJI_EXTENSION_NAME,
 	TABLE_OF_CONTENTS_NODE,
 	UPLOAD_EXTENSION_NAME,
 	VIDEO_NODE
@@ -395,6 +398,24 @@ export const createSlashCommands = (
 		// Asks how many, two to six. Without the picker: two.
 		picker: ColumnsPicker,
 		run: (editor) => editor.chain().focus().insertColumns(2).run()
+	},
+	{
+		id: 'emoji',
+		title: blockTypes.emoji,
+		description: labels.descriptions.emoji,
+		aliases: ['emoji', 'emoticon', 'smiley'],
+		group: labels.groups.advanced,
+		icon: EmojiIcon,
+		keywords: ['emoji', 'emoticon', 'smiley', 'face', 'icon'],
+		// Only where `@blockleaf/editor/emoji` added the picker.
+		isAvailable: (editor) =>
+			editor.extensionManager.extensions.some(
+				(extension) => extension.name === EMOJI_EXTENSION_NAME
+			),
+		// A grid of every emoji, with a search field.
+		picker: EmojiSlot,
+		// Without the picker: the `:` that opens the inline one.
+		run: (editor) => editor.chain().focus().insertContent(':').run()
 	}
 ];
 

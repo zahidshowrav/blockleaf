@@ -116,6 +116,7 @@ export {
 	type BubbleMenuLabels,
 	type CodeBlockLabels,
 	type DetailsLabels,
+	type EmojiGroupId,
 	type EmojiLabels,
 	type TableOfContentsLabels,
 	type TextCountLabels,

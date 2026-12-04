@@ -9,47 +9,46 @@ import {
 } from '@tiptap/suggestion';
 
 import { EmojiMenu } from './emoji-menu.js';
-import type { EmojiItemsFn, EmojiMenuRef, EmojiOptions } from './types.js';
+import { loadBuiltInEmoji } from './load.js';
+import { EmojiSlashPicker } from './slash-picker.js';
+import type {
+	EmojiItemsFn,
+	EmojiMenuRef,
+	EmojiOptions,
+	EmojiStorage
+} from './types.js';
 import {
 	EDITOR_CLASS_NAME,
 	EMOJI_EXTENSION_NAME
 } from '../../core/constants.js';
 import { elementDirection } from '../../core/direction.js';
-import {
-	parseEmojiData,
-	searchEmoji,
-	type EmojiItem
-} from '../../core/emoji/search.js';
+import { searchEmoji, type EmojiItem } from '../../core/emoji/search.js';
 import { defaultLabels } from '../../core/labels.js';
 import { allowOutsideCode } from '../suggestion-list/allow.js';
 
 const DEFAULT_LIMIT = 8;
 const DEFAULT_MIN_QUERY_LENGTH = 2;
 
-let builtIn: Promise<EmojiItem[]> | null = null;
-
-/**
- * The built-in list, fetched and parsed once, the first time any picker
- * asks. A separate chunk: an editor where nobody types `:` never loads it.
- */
-const loadBuiltIn = (): Promise<EmojiItem[]> => {
-	builtIn ??= import('../../core/emoji/data.js').then(({ EMOJI_DATA }) =>
-		parseEmojiData(EMOJI_DATA)
-	);
-	return builtIn;
-};
-
 const builtInItems =
 	(limit: number): EmojiItemsFn =>
 	async ({ query }) =>
-		searchEmoji(await loadBuiltIn(), query, limit);
+		searchEmoji((await loadBuiltInEmoji()).items, query, limit);
 
 /**
  * Opens the emoji picker on `:` and inserts the chosen emoji as plain text.
  * Nothing new is stored: an emoji in a document is the character.
  */
-export const EmojiExtension = /* @__PURE__ */ Extension.create<EmojiOptions>({
+export const EmojiExtension = /* @__PURE__ */ Extension.create<
+	EmojiOptions,
+	EmojiStorage
+>({
 	name: EMOJI_EXTENSION_NAME,
+
+	// The grid `/emoji` opens. The slash menu finds it here, so it is only
+	// in the bundle of an editor that loads this subpath.
+	addStorage() {
+		return { picker: EmojiSlashPicker };
+	},
 
 	addOptions() {
 		return {

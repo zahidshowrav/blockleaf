@@ -1,10 +1,11 @@
 ---
 title: Emoji
-description: Type a colon and a word to insert an emoji. It goes in as plain text, so nothing new is stored.
+description: Type a colon and a word, or pick from the /emoji grid, to insert an emoji. It goes in as plain text, so nothing new is stored.
 icon: Smile
 ---
 
 Type `:` and a word, pick from the list, and the emoji goes into the text.
+Or type `/emoji` to browse every emoji in a grid, with a search field.
 
 ```ts
 import { presets } from '@blockleaf/editor/extensions';
@@ -41,6 +42,41 @@ schema version of its own.
 - **No space is added after it**, since an emoji often ends a word.
 - **Not inside code**, where `:` is only a colon.
 
+## The `/emoji` picker
+
+The same import adds an **Emoji** item to the slash menu. Without
+`withEmoji` the item is not there.
+
+- **A grid, nine to a row**, in Unicode's groups: smileys and emotion,
+  people and body, animals and nature, food and drink, travel and places,
+  activities, objects, symbols and flags. Each group's name stays at the
+  top while you scroll through it.
+- **A search field, focused when it opens.** Type a name or a keyword:
+  `smile`, `rocket`, `party`. `:tada` and `:tada:` work as well as `tada`.
+  Matches show in one "Results" section, best first.
+- **The arrow keys move through the grid**, Enter or Tab picks, and Escape
+  goes back to the document and keeps `/emoji` as typed. A click picks
+  too. In a right-to-left page ← and → follow the grid.
+- **The line under the grid** shows the chosen emoji and its name.
+- **The pick replaces `/emoji`**, so only the emoji is left in the text.
+
+With your own `items` (below), the grid shows what your function returns
+for an empty search, in one section, since a custom list has no groups.
+
+You can also put the grid anywhere in your own UI:
+
+```tsx
+import { EmojiPicker } from '@blockleaf/editor/emoji';
+
+<EmojiPicker
+	onPick={(item) => insert(item.emoji)}
+	onCancel={close}
+/>;
+```
+
+`EmojiPicker` takes `onPick`, `onCancel`, and optionally `labels` and
+`items`. It needs the stylesheet, like the rest of the editor.
+
 ## The built-in list
 
 1,849 emoji: everything up to **Emoji 14.0** (2021), with names from
@@ -51,8 +87,8 @@ not offered; each emoji appears in its default form.
 
 The list is a separate file, **about 36 kB** brotli-compressed. It loads the
 first time someone types `:` and two characters, not when the editor opens,
-so an editor where nobody uses emoji never fetches it. Until it arrives the
-picker shows "Loading emoji…".
+so an editor where nobody uses emoji never fetches it. Opening `/emoji`
+loads it too. Until it arrives the picker shows "Loading emoji…".
 
 ## Your own list
 
@@ -90,15 +126,33 @@ is not an emoji to this picker.
 
 ## Translating the picker
 
-Its three strings are under `emoji` in `labels`: `menu`, `empty` and
-`loading`. The built-in emoji names are English; a translated list is a
-custom `items`.
+Its strings are under `emoji` in `labels`:
+
+| Label               | Default                          |
+| ------------------- | -------------------------------- |
+| `menu`              | `Emoji`                          |
+| `empty`             | `No emoji found`                 |
+| `loading`           | `Loading emoji…`                 |
+| `search`            | `Search emoji`                   |
+| `searchPlaceholder` | `Search, such as smile or :tada` |
+| `results`           | `Results`                        |
+| `groups`            | One name per group               |
+
+You can rename some groups and keep the rest:
+
+```ts
+labels={{ emoji: { groups: { flags: 'Drapeaux' } } }}
+```
+
+The slash menu item's name and description are `blockTypes.emoji` and
+`slashMenu.descriptions.emoji`. The built-in emoji names are English; a
+translated list is a custom `items`.
 
 ## Cost
 
 Measured with `size-limit`, minified and brotlied: the editor is
-**151.37 kB**, and the editor with emoji is **153.19 kB** — **1.82 kB** for
-the picker and its search, before the list. The list adds about **36 kB**
+**155.98 kB**, and the editor with emoji is **158.76 kB** — **2.78 kB** for
+both pickers and the search, before the list. The list adds about **37 kB**
 the first time it is used.
 
 ## Licences
