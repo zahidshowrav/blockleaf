@@ -86,6 +86,9 @@ export const createUrlPicker = (
 			return (
 				<form
 					className="blockleaf-url-picker"
+					// The message below says what is wrong, in the editor's
+					// own words, rather than the browser's.
+					noValidate
 					onSubmit={submit}
 					onKeyDown={(event) => {
 						if (event.key === 'Escape') {

@@ -1,3 +1,4 @@
+import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
 
 import { EDITOR, dropFile } from './helpers.js';
@@ -115,5 +116,116 @@ test.describe('media blocks', () => {
 		await expect(
 			page.locator(`${EDITOR} .blockleaf-attachment`)
 		).toHaveCount(0);
+	});
+});
+
+test.describe('the Upload and Embed popup', () => {
+	const POPUP = '.blockleaf-media-picker';
+
+	/** An empty line, then `/<name>` and Enter. */
+	const choose = async (
+		page: Page,
+		name: string,
+		path = '/?media&embeds'
+	) => {
+		await open(page, path);
+		await page.keyboard.press('ControlOrMeta+a');
+		await page.keyboard.press('Delete');
+		await page.keyboard.type(`/${name}`);
+		await page.keyboard.press('Enter');
+		await expect(page.locator(POPUP)).toBeVisible();
+	};
+
+	test('/image opens on Upload, whose button opens the file picker', async ({
+		page
+	}) => {
+		await choose(page, 'image');
+		const tabs = page.locator(`${POPUP} [role="tab"]`);
+		await expect(tabs).toHaveText(['Upload', 'Embed']);
+		await expect(tabs.first()).toHaveAttribute('aria-selected', 'true');
+		const button = page.getByRole('button', { name: 'Upload image' });
+		await expect(button).toBeFocused();
+
+		const [chooser] = await Promise.all([
+			page.waitForEvent('filechooser'),
+			button.click()
+		]);
+		await chooser.setFiles({
+			name: 'photo.png',
+			mimeType: 'image/png',
+			buffer: Buffer.from(
+				'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==',
+				'base64'
+			)
+		});
+		await expect(page.locator(`${EDITOR} img`)).toBeVisible({
+			timeout: 10000
+		});
+		await expect(page.locator(`${EDITOR}`)).not.toContainText('/image');
+	});
+
+	test('the Embed tab puts an address into the block', async ({ page }) => {
+		await choose(page, 'video');
+		await page.getByRole('tab', { name: 'Embed' }).click();
+		const field = page.getByRole('textbox', { name: 'Media address' });
+		await expect(field).toBeFocused();
+		await expect(field).toHaveAttribute('placeholder', 'Enter URL');
+
+		await field.fill('clip.mp4');
+		await page.getByRole('button', { name: 'Embed video' }).click();
+		await expect(page.getByRole('alert')).toHaveText(
+			'Use a link that starts with https://.'
+		);
+
+		await field.fill('https://cdn.test/clip.mp4');
+		await page.keyboard.press('Enter');
+		const video = page.locator(`${EDITOR} video.blockleaf-video`);
+		await expect(video).toHaveAttribute('src', 'https://cdn.test/clip.mp4');
+		await expect(page.locator(POPUP)).toHaveCount(0);
+		await expect(page.locator(EDITOR)).not.toContainText('/video');
+	});
+
+	test('the arrow keys move between the tabs, and Escape goes back', async ({
+		page
+	}) => {
+		await choose(page, 'audio');
+		await page.getByRole('tab', { name: 'Upload' }).focus();
+		await page.keyboard.press('ArrowRight');
+		await expect(page.getByRole('tab', { name: 'Embed' })).toBeFocused();
+		await expect(page.getByRole('tab', { name: 'Embed' })).toHaveAttribute(
+			'aria-selected',
+			'true'
+		);
+		await page.keyboard.press('Escape');
+		await expect(page.locator(POPUP)).toHaveCount(0);
+		await expect(page.locator(EDITOR)).toBeFocused();
+		await expect(page.locator(EDITOR)).toContainText('/audio');
+	});
+
+	test('/embed makes a link to a media file its own block', async ({
+		page
+	}) => {
+		await open(page, '/?media&embeds');
+		await page.keyboard.press('ControlOrMeta+a');
+		await page.keyboard.press('Delete');
+		await page.keyboard.type('/embed');
+		await page.keyboard.press('Enter');
+		await page
+			.getByRole('textbox', { name: 'Embed address' })
+			.fill('https://cdn.test/song.mp3');
+		await page.keyboard.press('Enter');
+		await expect(
+			page.locator(`${EDITOR} audio.blockleaf-audio`)
+		).toHaveAttribute('src', 'https://cdn.test/song.mp3');
+		await expect(page.locator(`${EDITOR} iframe`)).toHaveCount(0);
+	});
+
+	test('has no accessibility violations', async ({ page }) => {
+		await choose(page, 'file');
+		let results = await new AxeBuilder({ page }).include(POPUP).analyze();
+		expect(results.violations).toEqual([]);
+		await page.getByRole('tab', { name: 'Embed' }).click();
+		results = await new AxeBuilder({ page }).include(POPUP).analyze();
+		expect(results.violations).toEqual([]);
 	});
 });

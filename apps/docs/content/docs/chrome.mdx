@@ -98,10 +98,9 @@ gets when it renders its own menu, and the path `Mod`+`Alt`+`T` already takes
 ### Commands that are not always there
 
 A command can carry an `isAvailable` predicate and is hidden when it returns
-false. **Image** uses one: it calls `openUploadPicker`, which only exists when
-you have given the editor an [upload adapter](./uploads.mdx) — without one the
-upload extension is never added, so offering the item would mean offering a
-command that cannot run.
+false. **Video** uses one: it only shows where
+[`@blockleaf/editor/media`](./media.mdx) added the video block, since without
+the block there is nothing for the item to insert.
 
 ```ts
 isAvailable?: (editor: Editor) => boolean;

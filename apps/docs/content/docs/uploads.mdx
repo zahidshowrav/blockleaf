@@ -209,6 +209,13 @@ Three ways in, all of them the same pipeline:
 | **Paste**  | Files on the clipboard — a screenshot, a copied file. |
 | **Picker** | `editor.commands.openUploadPicker(accept?)`.          |
 
+The slash menu's **Image** item opens a small popup with two tabs.
+**Upload** has a button that opens the device's file picker. **Embed** takes
+an `https://` link and shows the image from there, with no upload. Without
+an adapter the popup has only the Embed tab. The **Video**, **Audio** and
+**File** items from [`@blockleaf/editor/media`](./media.mdx) work the same
+way.
+
 A drop lands the image where the pointer was, not where the caret was. A
 paste lands it at the caret.
 

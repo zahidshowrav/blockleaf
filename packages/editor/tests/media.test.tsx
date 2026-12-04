@@ -406,7 +406,7 @@ describe('slash menu items', () => {
 		return found;
 	};
 
-	it('offers video, audio and file only with the blocks and an adapter', () => {
+	it('offers video, audio and file wherever the blocks are, adapter or not', () => {
 		const bare = open([{ type: 'paragraph' }], []);
 		const noAdapter = open([{ type: 'paragraph' }]);
 		const full = open(
@@ -415,8 +415,9 @@ describe('slash menu items', () => {
 		);
 		for (const id of ['video', 'audio', 'file']) {
 			expect(item(id).isAvailable?.(bare)).toBe(false);
-			expect(item(id).isAvailable?.(noAdapter)).toBe(false);
+			expect(item(id).isAvailable?.(noAdapter)).toBe(true);
 			expect(item(id).isAvailable?.(full)).toBe(true);
+			expect(item(id).picker).toBeDefined();
 		}
 	});
 });

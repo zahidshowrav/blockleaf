@@ -26,11 +26,31 @@ keeps a stored one as a placeholder and saves it back unchanged.
 | Vimeo    | `vimeo.com/…`                             |
 | Loom     | `loom.com/share/…`                        |
 | Spotify  | a track, album, playlist, episode or show |
-| CodePen  | `codepen.io/someone/pen/…`                |
+| CodePen  | `codepen.io/someone/pen/…`, a team's pen  |
 
 Only these. A frame runs another site's page inside yours, so the list is
 part of the schema, like the rule for a link's address. A document cannot
 point a frame anywhere else, whoever wrote it.
+
+A CodePen 2.0 link, `codepen.io/editor/someone/pen/<long id>/<short id>`,
+works too. One without the short id at the end does not: copy the link
+from the pen's **Share** menu, which has it.
+
+## Links to media files
+
+`/embed` also takes a link to an image, video, audio clip or file, such as
+`https://cdn.example.com/talk.mp4`. It does not go in a frame. It becomes
+the matching block: an image, a video, an audio clip or a file, as if it
+came from the [media popup](./media.mdx#getting-a-file-in)'s Embed tab.
+Those blocks use `<img>`, `<video>`, `<audio>` and a download link, which
+show the file without running the other site's code. A link to any other
+page is still refused.
+
+What a link holds is read from its file ending, such as `.png` or `.mp4`.
+A video, audio or file link needs
+[`@blockleaf/editor/media`](./media.mdx); without it only image links work.
+Pasting a link on an empty line does not do this: a pasted media link stays
+a link.
 
 YouTube plays from `youtube-nocookie.com`, which sets no cookies until
 someone presses play. A start time in the link, such as `?t=90` or

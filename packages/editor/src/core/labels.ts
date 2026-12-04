@@ -1,5 +1,6 @@
 import { HEADING_LEVELS } from './constants.js';
 import { type EmbedProvider } from './embed-providers.js';
+import { type MediaKind } from './media-link.js';
 import { formatFileSize } from './media-src.js';
 
 /**
@@ -208,6 +209,22 @@ export type EmbedLabels = {
 	previewInvalid: string;
 };
 
+export type MediaPickerLabels = {
+	/** The two tabs. */
+	upload: string;
+	embed: string;
+	/** The Upload tab's button, which opens the device's file picker. */
+	uploadButton: Record<MediaKind, string>;
+	/** Accessible name of the Embed tab's address field. */
+	address: string;
+	/** Shown in that field while it is empty. */
+	placeholder: string;
+	/** The Embed tab's button. */
+	embedButton: Record<MediaKind, string>;
+	/** Shown when the address is not a whole `https:` link. */
+	invalid: string;
+};
+
 export type LinkLabels = {
 	/** Accessible name of the address field. */
 	address: string;
@@ -391,6 +408,7 @@ export type ResolvedLabels = {
 	caption: CaptionLabels;
 	media: MediaLabels;
 	embeds: EmbedLabels;
+	mediaPicker: MediaPickerLabels;
 	link: LinkLabels;
 	upload: UploadLabels;
 	codeBlock: CodeBlockLabels;
@@ -435,6 +453,12 @@ export type BlockleafLabels = {
 	};
 	embeds?: Partial<Omit<EmbedLabels, 'frame'>> & {
 		frame?: Partial<EmbedLabels['frame']>;
+	};
+	mediaPicker?: Partial<
+		Omit<MediaPickerLabels, 'uploadButton' | 'embedButton'>
+	> & {
+		uploadButton?: Partial<MediaPickerLabels['uploadButton']>;
+		embedButton?: Partial<MediaPickerLabels['embedButton']>;
 	};
 	link?: Partial<LinkLabels>;
 	upload?: Partial<UploadLabels>;
@@ -644,14 +668,34 @@ export const defaultLabels: ResolvedLabels = {
 			codepen: 'CodePen pen'
 		},
 		address: 'Embed address',
-		placeholder: 'Paste a YouTube, Vimeo, Loom, Spotify or CodePen link',
+		placeholder:
+			'Paste a YouTube, Vimeo, Loom, Spotify or CodePen link, or a link to a media file',
 		insert: 'Embed',
 		unsupported:
-			'This link cannot be embedded. Use a YouTube, Vimeo, Loom, Spotify or CodePen link.',
+			'This link cannot be embedded. Use a YouTube, Vimeo, Loom, Spotify or CodePen link, or an https:// link to an image, video, audio or file.',
 		previewAddress: 'Link preview address',
 		previewPlaceholder: 'Paste a link',
 		previewInsert: 'Add preview',
 		previewInvalid: 'Use a link that starts with https://.'
+	},
+	mediaPicker: {
+		upload: 'Upload',
+		embed: 'Embed',
+		uploadButton: {
+			image: 'Upload image',
+			video: 'Upload video',
+			audio: 'Upload audio',
+			file: 'Upload file'
+		},
+		address: 'Media address',
+		placeholder: 'Enter URL',
+		embedButton: {
+			image: 'Embed image',
+			video: 'Embed video',
+			audio: 'Embed audio',
+			file: 'Embed file'
+		},
+		invalid: 'Use a link that starts with https://.'
 	},
 	link: {
 		address: 'Link address',
@@ -827,6 +871,18 @@ export const resolveLabels = (labels?: BlockleafLabels): ResolvedLabels => ({
 		...defaultLabels.embeds,
 		...labels?.embeds,
 		frame: { ...defaultLabels.embeds.frame, ...labels?.embeds?.frame }
+	},
+	mediaPicker: {
+		...defaultLabels.mediaPicker,
+		...labels?.mediaPicker,
+		uploadButton: {
+			...defaultLabels.mediaPicker.uploadButton,
+			...labels?.mediaPicker?.uploadButton
+		},
+		embedButton: {
+			...defaultLabels.mediaPicker.embedButton,
+			...labels?.mediaPicker?.embedButton
+		}
 	},
 	link: { ...defaultLabels.link, ...labels?.link },
 	upload: { ...defaultLabels.upload, ...labels?.upload },

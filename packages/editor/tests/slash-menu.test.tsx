@@ -569,13 +569,15 @@ describe('Image slash command', () => {
 		}
 	});
 
-	it('is available only when an upload adapter is configured', () => {
+	it('is offered with or without an upload adapter, in a popup', () => {
 		const image = createCommandRegistry().get('image');
 		const withUpload = makeEditor(true);
 		const withoutUpload = makeEditor(false);
 
-		expect(image?.isAvailable?.(withUpload)).toBe(true);
-		expect(image?.isAvailable?.(withoutUpload)).toBe(false);
+		// Every editor has the image block; without an adapter the popup
+		// has only the Embed tab.
+		expect(image?.isAvailable).toBeUndefined();
+		expect(image?.picker).toBeDefined();
 
 		withUpload.destroy();
 		withoutUpload.destroy();

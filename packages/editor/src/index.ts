@@ -117,6 +117,7 @@ export {
 	type CodeBlockLabels,
 	type DetailsLabels,
 	type EmojiGroupId,
+	type MediaPickerLabels,
 	type EmojiLabels,
 	type TableOfContentsLabels,
 	type TextCountLabels,
