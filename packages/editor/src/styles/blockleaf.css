@@ -2268,6 +2268,110 @@
 }
 
 /*
+ * The `/emoji` picker: a search field, a grid of emoji in Unicode's groups,
+ * and a line naming the one under the pointer or the arrow keys. It sits
+ * in the slash menu's box, which gives up its own size and scroll for it.
+ */
+.blockleaf-slash-menu:has(> .blockleaf-emoji-picker) {
+	width: auto;
+	max-height: none;
+	overflow: visible;
+	padding: 0;
+}
+
+.blockleaf-emoji-picker {
+	display: flex;
+	flex-direction: column;
+	/* Nine 32px cells, the list's padding, and room for a scrollbar. */
+	width: calc(9 * 32px + 36px);
+	max-width: calc(100vw - 16px);
+}
+
+.blockleaf-emoji-picker__search {
+	margin: 8px 8px 4px;
+	padding: 6px 8px;
+	border: 1px solid var(--bl-slash-border);
+	border-radius: calc(var(--bl-radius, 6px) - 2px);
+	background: transparent;
+	color: inherit;
+	font: inherit;
+	user-select: text;
+}
+
+.blockleaf-emoji-picker__search:focus-visible {
+	outline: 2px solid var(--bl-slash-selected-fg);
+	outline-offset: -1px;
+}
+
+.blockleaf-emoji-picker__list {
+	height: 280px;
+	padding: 0 8px 8px;
+	overflow-y: auto;
+	scroll-behavior: auto;
+}
+
+.blockleaf-emoji-picker__heading {
+	position: sticky;
+	top: 0;
+	z-index: 1;
+	padding: 8px 2px 4px;
+	background: var(--bl-slash-bg);
+	color: var(--bl-slash-muted);
+	font-size: 0.75rem;
+	font-weight: 600;
+}
+
+.blockleaf-emoji-picker__grid {
+	display: grid;
+	grid-template-columns: repeat(9, 32px);
+}
+
+.blockleaf-emoji-picker__emoji {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	width: 32px;
+	height: 32px;
+	border-radius: calc(var(--bl-radius, 6px) - 2px);
+	font-size: 1.25rem;
+	line-height: 1;
+	cursor: pointer;
+}
+
+.blockleaf-emoji-picker__emoji[aria-selected='true'] {
+	background: var(--bl-slash-selected);
+}
+
+.blockleaf-emoji-picker__footer,
+.blockleaf-emoji-picker__status {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	min-height: 40px;
+	margin: 0;
+	padding: 0 12px;
+	border-top: 1px solid var(--bl-slash-border);
+	color: var(--bl-slash-muted);
+	font-size: 0.8125rem;
+}
+
+.blockleaf-emoji-picker__preview {
+	font-size: 1.25rem;
+	line-height: 1;
+}
+
+.blockleaf-emoji-picker__name {
+	overflow: hidden;
+	color: var(--bl-slash-fg);
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.blockleaf-emoji-picker__name::first-letter {
+	text-transform: uppercase;
+}
+
+/*
  * In-table row and column controls
  */
 

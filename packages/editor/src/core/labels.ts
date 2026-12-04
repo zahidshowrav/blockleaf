@@ -37,7 +37,8 @@ export type BlockTypeId =
 	| 'link-preview'
 	| 'table-of-contents'
 	| 'math'
-	| 'columns';
+	| 'columns'
+	| 'emoji';
 
 export type BlockTypeLabels = Record<BlockTypeId, string>;
 
@@ -312,6 +313,18 @@ export type MentionLabels = {
 	loading: string;
 };
 
+/** Unicode's emoji groups, the sections of the `/emoji` picker. */
+export type EmojiGroupId =
+	| 'smileys'
+	| 'people'
+	| 'nature'
+	| 'food'
+	| 'travel'
+	| 'activities'
+	| 'objects'
+	| 'symbols'
+	| 'flags';
+
 export type EmojiLabels = {
 	/** Accessible name of the list of emoji. */
 	menu: string;
@@ -319,6 +332,14 @@ export type EmojiLabels = {
 	empty: string;
 	/** Shown while the emoji list loads, the first time the picker opens. */
 	loading: string;
+	/** Accessible name of the `/emoji` picker's search field. */
+	search: string;
+	/** Its placeholder. */
+	searchPlaceholder: string;
+	/** The heading over what a search found. */
+	results: string;
+	/** The heading over each group of emoji in the picker. */
+	groups: Record<EmojiGroupId, string>;
 };
 
 export type TextColorLabels = {
@@ -420,7 +441,9 @@ export type BlockleafLabels = {
 	codeBlock?: Partial<CodeBlockLabels>;
 	details?: Partial<DetailsLabels>;
 	mentions?: Partial<MentionLabels>;
-	emoji?: Partial<EmojiLabels>;
+	emoji?: Partial<Omit<EmojiLabels, 'groups'>> & {
+		groups?: Partial<EmojiLabels['groups']>;
+	};
 	math?: Partial<MathLabels>;
 	columns?: Partial<ColumnsLabels>;
 	tableOfContents?: Partial<TableOfContentsLabels>;
@@ -469,7 +492,8 @@ export const defaultLabels: ResolvedLabels = {
 		'link-preview': 'Link preview',
 		'table-of-contents': 'Table of contents',
 		math: 'Math',
-		columns: 'Columns'
+		columns: 'Columns',
+		emoji: 'Emoji'
 	},
 	slashMenu: {
 		menu: 'Slash commands',
@@ -502,7 +526,8 @@ export const defaultLabels: ResolvedLabels = {
 				'Show a link as a card, with its title and picture.',
 			'table-of-contents': 'List the headings, with a link to each.',
 			math: 'Write a formula in LaTeX.',
-			columns: 'Put blocks side by side, in two to six columns.'
+			columns: 'Put blocks side by side, in two to six columns.',
+			emoji: 'Pick an emoji from the list, or search for one.'
 		},
 		tableSize: 'Table size',
 		tableSizeCell: (rows, columns) => `${rows} by ${columns}`,
@@ -657,7 +682,21 @@ export const defaultLabels: ResolvedLabels = {
 	emoji: {
 		menu: 'Emoji',
 		empty: 'No emoji found',
-		loading: 'Loading emoji…'
+		loading: 'Loading emoji…',
+		search: 'Search emoji',
+		searchPlaceholder: 'Search, such as smile or :tada',
+		results: 'Results',
+		groups: {
+			smileys: 'Smileys & emotion',
+			people: 'People & body',
+			nature: 'Animals & nature',
+			food: 'Food & drink',
+			travel: 'Travel & places',
+			activities: 'Activities',
+			objects: 'Objects',
+			symbols: 'Symbols',
+			flags: 'Flags'
+		}
 	},
 	math: {
 		source: 'LaTeX',
@@ -794,7 +833,11 @@ export const resolveLabels = (labels?: BlockleafLabels): ResolvedLabels => ({
 	codeBlock: { ...defaultLabels.codeBlock, ...labels?.codeBlock },
 	details: { ...defaultLabels.details, ...labels?.details },
 	mentions: { ...defaultLabels.mentions, ...labels?.mentions },
-	emoji: { ...defaultLabels.emoji, ...labels?.emoji },
+	emoji: {
+		...defaultLabels.emoji,
+		...labels?.emoji,
+		groups: { ...defaultLabels.emoji.groups, ...labels?.emoji?.groups }
+	},
 	math: { ...defaultLabels.math, ...labels?.math },
 	columns: { ...defaultLabels.columns, ...labels?.columns },
 	tableOfContents: {
