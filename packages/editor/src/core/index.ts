@@ -76,6 +76,14 @@ export {
 	newerSchemaVersion,
 	type IncompatibleDocumentReason
 } from './incompatible-document.js';
+export {
+	BlockDirection,
+	blockDirection,
+	elementDirection,
+	syncBlockDirection,
+	textDirection,
+	type TextDirection
+} from './direction.js';
 export { Link, sanitizeHref } from './marks/link.js';
 export { Callout, type CalloutOptions } from './nodes/callout.js';
 export { Details, type DetailsOptions } from './nodes/details.js';

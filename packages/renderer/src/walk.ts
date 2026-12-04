@@ -1,3 +1,4 @@
+import { blockDirection, type TextDirection } from './direction.js';
 import { type RenderableMark, type RenderableNode } from './types.js';
 
 /**
@@ -26,6 +27,13 @@ export interface NodeContext<TOut> {
 	root: RenderableNode;
 	/** The node's already-rendered content. */
 	children: TOut;
+	/**
+	 * The direction to write on the node's element, as `dir`, when its
+	 * text reads the other way from the text around it: an Arabic
+	 * paragraph in an English document. Left out when the two agree, so
+	 * a document in one language carries no `dir` at all.
+	 */
+	dir?: TextDirection;
 	/**
 	 * Renders one node by hand. A renderer needs this when it has to group
 	 * children into wrappers the document does not contain — a table splitting
@@ -66,14 +74,17 @@ export const createRenderer = <TOut>(target: RenderTarget<TOut>) => {
 		node: RenderableNode,
 		parent: RenderableNode | undefined,
 		key: string,
-		root: RenderableNode
+		root: RenderableNode,
+		around: TextDirection
 	): TOut => {
 		const type = node.type ?? '';
 		const render = target.nodes[type] ?? target.unknownNode;
+		const own = blockDirection(node);
+		const inside = own ?? around;
 
 		const children = target.combine(
 			(node.content ?? []).map((child, index) =>
-				renderNode(child, node, `${key}.${index}`, root)
+				renderNode(child, node, `${key}.${index}`, root, inside)
 			)
 		);
 
@@ -82,13 +93,15 @@ export const createRenderer = <TOut>(target: RenderTarget<TOut>) => {
 			parent,
 			root,
 			children,
+			dir: own && own !== around ? own : undefined,
 			combine: target.combine,
 			renderNode: (child, childParent) =>
 				renderNode(
 					child,
 					childParent,
 					`${key}.${childIndex(node, child)}`,
-					root
+					root,
+					inside
 				)
 		});
 
@@ -111,8 +124,9 @@ export const createRenderer = <TOut>(target: RenderTarget<TOut>) => {
 		return target.identify ? target.identify(marked, key) : marked;
 	};
 
-	return (document_: RenderableNode): TOut =>
-		renderNode(document_, undefined, '0', document_);
+	/** `around` is the direction of the page the document is put in. */
+	return (document_: RenderableNode, around: TextDirection = 'ltr'): TOut =>
+		renderNode(document_, undefined, '0', document_, around);
 };
 
 /**

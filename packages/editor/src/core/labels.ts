@@ -710,8 +710,8 @@ export const defaultLabels: ResolvedLabels = {
 		actions: 'Column actions',
 		addBefore: 'Add a column before',
 		addAfter: 'Add a column after',
-		moveBefore: 'Move left',
-		moveAfter: 'Move right',
+		moveBefore: 'Move before',
+		moveAfter: 'Move after',
 		remove: 'Delete column'
 	},
 	tableOfContents: {

@@ -257,6 +257,7 @@ Passing your own `extensions` array replaces the preset entirely. See
 | `label`                | `string`                             | `'Document'`   | Accessible name for the editing surface           |
 | `placeholder`          | `string \| object \| false`          | built-in       | Empty-block hint                                  |
 | `className`            | `string`                             | —              | Added alongside `blockleaf-editor`                |
+| `dir`                  | `'ltr' \| 'rtl'`                     | the page's     | [Right-to-left text](./right-to-left.mdx)         |
 | `fallback`             | `ReactNode`                          | `null`         | Rendered before the editor is ready               |
 | `children`             | `ReactNode`                          | —              | Rendered after the document; see below            |
 | `onContentError`       | `(props) => void`                    | —              | The document could not be read. See above         |

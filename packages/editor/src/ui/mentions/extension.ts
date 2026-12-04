@@ -21,6 +21,7 @@ import {
 	MENTION_PREFIX,
 	MENTIONS_EXTENSION_NAME
 } from '../../core/constants.js';
+import { elementDirection } from '../../core/direction.js';
 import { defaultLabels } from '../../core/labels.js';
 import { Mention } from '../../core/nodes/mention.js';
 import { allowOutsideCode } from '../suggestion-list/allow.js';
@@ -108,6 +109,10 @@ export const MentionsExtension =
 										theme
 									);
 								}
+								component.element.setAttribute(
+									'dir',
+									elementDirection(props.editor.view.dom)
+								);
 								unmount = props.mount(component.element);
 							},
 

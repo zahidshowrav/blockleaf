@@ -62,41 +62,47 @@ const blockStyle = (node: RenderableNode) => {
 	};
 };
 
-const Paragraph: NodeRenderer = ({ node, children }) => (
+const Paragraph: NodeRenderer = ({ node, dir, children }) => (
 	<p
 		data-id={blockId(node)}
 		{...blockStyle(node)}
+		dir={dir}
 	>
 		{children}
 	</p>
 );
 
-const Heading: NodeRenderer = ({ node, root, children }) => {
+const Heading: NodeRenderer = ({ node, root, dir, children }) => {
 	const Tag = `h${headingLevel(node)}` as 'h1' | 'h2' | 'h3';
 	return (
 		<Tag
 			id={headingAnchor(root, blockId(node))}
 			data-id={blockId(node)}
 			{...blockStyle(node)}
+			dir={dir}
 		>
 			{children}
 		</Tag>
 	);
 };
 
-const Blockquote: NodeRenderer = ({ node, children }) => (
+const Blockquote: NodeRenderer = ({ node, dir, children }) => (
 	<blockquote
 		data-id={blockId(node)}
 		{...blockStyle(node)}
+		dir={dir}
 	>
 		{children}
 	</blockquote>
 );
 
-const CodeBlock: NodeRenderer = ({ node, children }) => {
+const CodeBlock: NodeRenderer = ({ node, dir, children }) => {
 	const language = codeLanguage(node);
 	return (
-		<pre data-id={blockId(node)}>
+		<pre
+			data-id={blockId(node)}
+			dir={dir}
+		>
 			<code className={language ? `language-${language}` : undefined}>
 				{children}
 			</code>
@@ -108,34 +114,42 @@ const HorizontalRule: NodeRenderer = ({ node }) => (
 	<hr data-id={blockId(node)} />
 );
 
-const BulletList: NodeRenderer = ({ node, children }) => (
+const BulletList: NodeRenderer = ({ node, dir, children }) => (
 	<ul
 		data-id={blockId(node)}
 		{...blockStyle(node)}
+		dir={dir}
 	>
 		{children}
 	</ul>
 );
 
-const OrderedList: NodeRenderer = ({ node, children }) => (
+const OrderedList: NodeRenderer = ({ node, dir, children }) => (
 	<ol
 		data-id={blockId(node)}
 		start={listStart(node)}
 		{...blockStyle(node)}
+		dir={dir}
 	>
 		{children}
 	</ol>
 );
 
-const ListItem: NodeRenderer = ({ node, children }) => (
-	<li data-id={blockId(node)}>{children}</li>
+const ListItem: NodeRenderer = ({ node, dir, children }) => (
+	<li
+		data-id={blockId(node)}
+		dir={dir}
+	>
+		{children}
+	</li>
 );
 
-const TaskList: NodeRenderer = ({ node, children }) => (
+const TaskList: NodeRenderer = ({ node, dir, children }) => (
 	<ul
 		data-id={blockId(node)}
 		data-type="taskList"
 		{...blockStyle(node)}
+		dir={dir}
 	>
 		{children}
 	</ul>
@@ -148,11 +162,12 @@ const TaskList: NodeRenderer = ({ node, children }) => (
  * write a change back. A checkbox that invites a click and then silently
  * discards it is worse than one that plainly cannot be clicked.
  */
-const TaskItem: NodeRenderer = ({ node, children }) => (
+const TaskItem: NodeRenderer = ({ node, dir, children }) => (
 	<li
 		data-id={blockId(node)}
 		data-checked={isChecked(node) ? 'true' : 'false'}
 		data-type="taskItem"
+		dir={dir}
 	>
 		<label>
 			<input
@@ -166,13 +181,14 @@ const TaskItem: NodeRenderer = ({ node, children }) => (
 	</li>
 );
 
-const Callout: NodeRenderer = ({ node, children }) => (
+const Callout: NodeRenderer = ({ node, dir, children }) => (
 	<div
 		data-id={blockId(node)}
 		data-emoji={calloutEmoji(node)}
 		data-tone={calloutTone(node)}
 		data-type="callout"
 		className="blockleaf-callout"
+		dir={dir}
 	>
 		{children}
 	</div>
@@ -209,13 +225,14 @@ const Column: NodeRenderer = ({ node, children }) => {
  * A toggle: the first block is its title, inside `<summary>`, and the
  * blocks after it are the body the browser opens and closes.
  */
-const Details: NodeRenderer = ({ node, renderNode, combine }) => {
+const Details: NodeRenderer = ({ node, dir, renderNode, combine }) => {
 	const [title, ...body] = node.content ?? [];
 	return (
 		<details
 			data-id={blockId(node)}
 			open={node.attrs?.open === true}
 			{...blockStyle(node)}
+			dir={dir}
 		>
 			{title ? <summary>{renderNode(title, node)}</summary> : null}
 			{combine(body.map((child) => renderNode(child, node)))}
@@ -350,10 +367,11 @@ const Figure: NodeRenderer = ({ node, children }) => (
 	</figure>
 );
 
-const Caption: NodeRenderer = ({ node, children }) => (
+const Caption: NodeRenderer = ({ node, dir, children }) => (
 	<figcaption
 		className="blockleaf-caption"
 		{...blockStyle(node)}
+		dir={dir}
 	>
 		{children}
 	</figcaption>
@@ -366,20 +384,22 @@ const TableRow: NodeRenderer = ({ children }) => <tr>{children}</tr>;
  * element says a header row exists and nothing says what it heads. A header
  * cell in a body row is heading that row, not the column.
  */
-const TableHeader: NodeRenderer = ({ node, parent, children }) => (
+const TableHeader: NodeRenderer = ({ node, parent, dir, children }) => (
 	<th
 		colSpan={colspan(node) > 1 ? colspan(node) : undefined}
 		rowSpan={rowspan(node) > 1 ? rowspan(node) : undefined}
 		scope={allHeaders(parent) ? 'col' : 'row'}
+		dir={dir}
 	>
 		{children}
 	</th>
 );
 
-const TableCell: NodeRenderer = ({ node, children }) => (
+const TableCell: NodeRenderer = ({ node, dir, children }) => (
 	<td
 		colSpan={colspan(node) > 1 ? colspan(node) : undefined}
 		rowSpan={rowspan(node) > 1 ? rowspan(node) : undefined}
+		dir={dir}
 	>
 		{children}
 	</td>

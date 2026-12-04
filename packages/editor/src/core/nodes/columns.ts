@@ -17,6 +17,7 @@ import {
 import { type EditorView } from '@tiptap/pm/view';
 
 import { COLUMN_NODE, COLUMNS_NODE } from '../constants.js';
+import { elementDirection } from '../direction.js';
 import { defaultLabels, type ResolvedLabels } from '../labels.js';
 
 export interface ColumnsOptions {
@@ -349,7 +350,10 @@ const EDGE = 64;
 interface DropTarget {
 	/** The top-level block dropped beside. */
 	pos: number;
-	side: 'left' | 'right';
+	/** Where the new column goes: before is on the right in RTL. */
+	side: 'before' | 'after';
+	/** The edge of the block the pointer is near, for the drop line. */
+	edge: 'left' | 'right';
 }
 
 /** The top-level block under the pointer, and which edge it is near. */
@@ -373,13 +377,15 @@ const dropTargetAt = (
 
 	const rect = block.getBoundingClientRect();
 	const edge = Math.min(EDGE, rect.width / 5);
-	const side =
+	const near =
 		event.clientX < rect.left + edge
 			? 'left'
 			: event.clientX > rect.right - edge
 				? 'right'
 				: null;
-	if (!side) return null;
+	if (!near) return null;
+	const rtl = elementDirection(view.dom) === 'rtl';
+	const side = (near === 'left') !== rtl ? 'before' : 'after';
 
 	const inside = view.posAtDOM(block, 0);
 	if (inside < 0) return null;
@@ -395,7 +401,7 @@ const dropTargetAt = (
 	}
 	if (isColumns(node) && (node?.childCount ?? 0) >= MAX_COLUMNS) return null;
 
-	return { target: { pos, side }, rect };
+	return { target: { pos, side, edge: near }, rect };
 };
 
 /**
@@ -418,7 +424,7 @@ const dropBeside = (view: EditorView, target: DropTarget): boolean => {
 
 	if (isColumns(node)) {
 		tr.insert(
-			target.side === 'left' ? pos + 1 : pos + node.nodeSize - 1,
+			target.side === 'before' ? pos + 1 : pos + node.nodeSize - 1,
 			added
 		);
 		setWidths(tr, pos, null);
@@ -430,7 +436,7 @@ const dropBeside = (view: EditorView, target: DropTarget): boolean => {
 			pos + node.nodeSize,
 			columnsType.create(
 				null,
-				target.side === 'left' ? [added, other] : [other, added]
+				target.side === 'before' ? [added, other] : [other, added]
 			)
 		);
 	}
@@ -474,7 +480,7 @@ const createDropPlugin = () => {
 					line.className = 'blockleaf-columns-drop';
 					const box = container.getBoundingClientRect();
 					const x =
-						found.target.side === 'left'
+						found.target.edge === 'left'
 							? found.rect.left - 6
 							: found.rect.right + 4;
 					line.style.left = `${x - box.left}px`;
@@ -753,9 +759,13 @@ export const Column = /* @__PURE__ */ Node.create<ColumnsOptions>({
 				const shares = [...start];
 				const pair = start[at.index]! + start[at.index + 1]!;
 				const startX = event.clientX;
+				// The divider is on the column's end side, the left in RTL,
+				// so dragging left widens it there.
+				const sign = elementDirection(row) === 'rtl' ? -1 : 1;
 
 				const move = (moveEvent: PointerEvent) => {
-					const delta = ((moveEvent.clientX - startX) / total) * 100;
+					const delta =
+						((moveEvent.clientX - startX) / total) * 100 * sign;
 					const left = Math.min(
 						Math.max(start[at.index]! + delta, MIN_WIDTH),
 						pair - MIN_WIDTH

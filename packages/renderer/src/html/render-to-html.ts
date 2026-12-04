@@ -1,3 +1,4 @@
+import { type TextDirection } from '../direction.js';
 import { resolveRendererLabels, type RendererLabels } from '../labels.js';
 import {
 	defaultHtmlMarks,
@@ -41,6 +42,14 @@ export interface RenderToHTMLOptions {
 	 * `unknown`.
 	 */
 	unknown?: HtmlNodeRenderer;
+	/**
+	 * The direction of the page the document goes in: `'rtl'` for Arabic
+	 * or Hebrew. `'ltr'` by default. A block whose own text reads the
+	 * other way gets a `dir` attribute, so an English line in an Arabic
+	 * document still reads left to right. The output has no wrapper, so
+	 * put the same `dir` on the element it goes in.
+	 */
+	dir?: TextDirection;
 }
 
 /**
@@ -60,7 +69,7 @@ export const renderToHTML = (
 		!options?.labels &&
 		!options?.unknown
 	) {
-		return renderDefault(doc);
+		return renderDefault(doc, options?.dir);
 	}
 
 	const nodes = options.labels
@@ -74,5 +83,5 @@ export const renderToHTML = (
 		marks: options.marks
 			? { ...defaultHtmlMarks, ...options.marks }
 			: defaultHtmlMarks
-	})(doc);
+	})(doc, options.dir);
 };

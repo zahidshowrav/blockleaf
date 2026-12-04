@@ -52,6 +52,7 @@ type DeviceFrameProps = {
 	pane: FramedPane;
 	device: Device;
 	all: boolean;
+	dir?: 'rtl';
 	doc: BlockleafDocument;
 	onChange: (doc: BlockleafDocument) => void;
 };
@@ -61,6 +62,7 @@ export const DeviceFrame = ({
 	pane,
 	device,
 	all,
+	dir,
 	doc,
 	onChange
 }: DeviceFrameProps) => {
@@ -73,6 +75,8 @@ export const DeviceFrame = ({
 		next.set('frame', pane);
 		if (all) next.set('all', '');
 		else next.delete('all');
+		if (dir) next.set('rtl', '');
+		else next.delete('rtl');
 		return `${window.location.pathname}?${next.toString()}`;
 	})();
 
@@ -128,6 +132,7 @@ export const DeviceFrame = ({
 export const FramedApp = ({ pane }: { pane: FramedPane }) => {
 	const [doc, setDoc] = useState<BlockleafDocument | null>(null);
 	const all = params.has('all');
+	const dir = params.has('rtl') ? 'rtl' : undefined;
 
 	useEffect(() => {
 		const onMessage = (event: MessageEvent) => {
@@ -153,12 +158,16 @@ export const FramedApp = ({ pane }: { pane: FramedPane }) => {
 					// Mounted once, with the document it was first sent.
 					doc={doc}
 					all={all}
+					dir={dir}
 					onChange={send}
 					// Every keystroke, so switching back loses nothing.
 					onTyping={send}
 				/>
 			) : (
-				<RendererPane doc={doc} />
+				<RendererPane
+					doc={doc}
+					dir={dir}
+				/>
 			)}
 		</main>
 	);

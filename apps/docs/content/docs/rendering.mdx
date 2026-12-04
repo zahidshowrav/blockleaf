@@ -215,6 +215,12 @@ link to, but only in a document that has a table of contents. See
 
 **URLs are sanitised again.** See below.
 
+**A block that reads the other way has a `dir`.** The editor works out each
+block's direction as it draws it, and its `getHTML` writes none. The
+renderer writes `dir` on a block whose text reads the other way from the
+text around it, such as an Arabic paragraph in an English document. See
+[right-to-left text](./right-to-left.mdx#in-the-renderer).
+
 ## Safety
 
 `src` and `href` are sanitised at render time, not trusted from the document.
@@ -330,14 +336,15 @@ over `unknown`.
 
 ### Props an override receives
 
-| Prop         | What it is                            |
-| ------------ | ------------------------------------- |
-| `node`       | The stored node, attributes and all   |
-| `parent`     | Its parent, or `undefined` at the top |
-| `root`       | The whole document being rendered     |
-| `children`   | The node's content, already rendered  |
-| `renderNode` | Renders one child by hand             |
-| `combine`    | Joins rendered pieces                 |
+| Prop         | What it is                                                           |
+| ------------ | -------------------------------------------------------------------- |
+| `node`       | The stored node, attributes and all                                  |
+| `parent`     | Its parent, or `undefined` at the top                                |
+| `root`       | The whole document being rendered                                    |
+| `children`   | The node's content, already rendered                                 |
+| `dir`        | `'ltr'` or `'rtl'` when the node reads the other way from its parent |
+| `renderNode` | Renders one child by hand                                            |
+| `combine`    | Joins rendered pieces                                                |
 
 Most overrides need `node` and `children`. `root` is for a node that shows
 something from elsewhere in the document, as a table of contents lists its
@@ -365,7 +372,7 @@ const body = renderToHTML(article.body);
 ```
 
 It writes the same markup the React target does, takes the same
-`components`, `marks` and `unknown` overrides, and imports nothing at all. The entry does not touch
+`components`, `marks`, `unknown` and `dir` options, and imports nothing at all. The entry does not touch
 React, so a worker that renders digest emails installs no UI library to do it.
 
 Escaping here is this package's job rather than React's, so text and attribute

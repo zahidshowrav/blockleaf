@@ -206,8 +206,8 @@
 }
 
 .blockleaf-editor__content blockquote {
-	padding-left: 1em;
-	border-left: 3px solid var(--bl-color-quote-border);
+	padding-inline-start: 1em;
+	border-inline-start: 3px solid var(--bl-color-quote-border);
 	color: var(--bl-color-muted);
 }
 
@@ -219,7 +219,7 @@
  */
 .blockleaf-editor__content ul,
 .blockleaf-editor__content ol {
-	padding-left: 1.3em;
+	padding-inline-start: 1.3em;
 }
 
 .blockleaf-editor__content ul {
@@ -330,14 +330,14 @@
 	pointer-events: none;
 }
 
-/* A link shown as a card: its text, then its picture on the right. */
-/* The text runs down the left; the picture, if any, fills the right. */
+/* A link shown as a card: its text, then its picture at the end of the line.
+   In a right-to-left block the picture is on the left. */
 .blockleaf-editor__content .blockleaf-link-preview {
 	display: flex;
 	flex-direction: column;
 	position: relative;
 	min-height: 96px;
-	padding-right: min(33%, 200px);
+	padding-inline-end: min(33%, 200px);
 	overflow: hidden;
 	border: 1px solid var(--bl-color-border);
 	border-radius: var(--bl-radius);
@@ -381,16 +381,17 @@
 }
 
 .blockleaf-editor__content .blockleaf-link-preview:not(:has(img)) {
-	padding-right: 0;
+	padding-inline-end: 0;
 }
 
 .blockleaf-editor__content .blockleaf-link-preview__image {
 	position: absolute;
-	inset: 0 0 0 auto;
+	inset-block: 0;
+	inset-inline-end: 0;
 	width: min(33%, 200px);
 	height: 100%;
 	object-fit: cover;
-	border-left: 1px solid var(--bl-color-border);
+	border-inline-start: 1px solid var(--bl-color-border);
 }
 
 /* A block's background colour (PA-23): the text palette, a little inset
@@ -535,7 +536,7 @@
 
 .blockleaf-editor__content ul[data-type='taskList'] {
 	list-style: none;
-	padding-left: 0;
+	padding-inline-start: 0;
 }
 
 /*
@@ -580,7 +581,8 @@
 .blockleaf-editor__content .blockleaf-callout {
 	display: flex;
 	position: relative;
-	padding: 0.85em 1em 0.85em 2.75em;
+	padding-block: 0.85em;
+	padding-inline: 2.75em 1em;
 	border-radius: var(--bl-radius);
 	background: var(--bl-color-callout-bg);
 	border: 1px solid var(--bl-color-callout-border);
@@ -589,7 +591,7 @@
 .blockleaf-editor__content .blockleaf-callout::before {
 	content: attr(data-emoji);
 	position: absolute;
-	left: 0.85em;
+	inset-inline-start: 0.85em;
 	top: 0.85em;
 	font-size: 1.15em;
 	line-height: 1;
@@ -609,15 +611,15 @@
 
 .blockleaf-editor__content .blockleaf-toc li {
 	margin: 0.2em 0;
-	padding-left: var(--bl-toc-indent);
+	padding-inline-start: var(--bl-toc-indent);
 }
 
 .blockleaf-editor__content .blockleaf-toc li[data-depth='1'] {
-	padding-left: 0;
+	padding-inline-start: 0;
 }
 
 .blockleaf-editor__content .blockleaf-toc li[data-depth='3'] {
-	padding-left: calc(var(--bl-toc-indent) * 2);
+	padding-inline-start: calc(var(--bl-toc-indent) * 2);
 }
 
 .blockleaf-editor__content .blockleaf-toc a {
@@ -674,7 +676,7 @@
 .blockleaf-editor__content th {
 	background-color: var(--bl-color-table-header-bg);
 	font-weight: 600;
-	text-align: left;
+	text-align: start;
 }
 
 .blockleaf-editor__content .selectedCell:after {
@@ -892,7 +894,7 @@
 	position: absolute;
 	top: 0;
 	bottom: 0;
-	right: calc(var(--bl-columns-gap, 1.5rem) / -2 - 6px);
+	inset-inline-end: calc(var(--bl-columns-gap, 1.5rem) / -2 - 6px);
 	width: 12px;
 	cursor: col-resize;
 	touch-action: none;
@@ -1004,6 +1006,18 @@
 
 .blockleaf-editor__content .blockleaf-column__action--remove:hover {
 	color: var(--bl-color-danger);
+}
+
+/* Before is on the right in a right-to-left page, so the arrows turn. */
+.blockleaf-editor__content
+	.blockleaf-column__action:is(
+		.blockleaf-column__action--before,
+		.blockleaf-column__action--after,
+		.blockleaf-column__action--move-before,
+		.blockleaf-column__action--move-after
+	):dir(rtl)
+	svg {
+	transform: scaleX(-1);
 }
 
 /*
@@ -1122,7 +1136,7 @@
 .blockleaf-math__panel {
 	position: absolute;
 	top: calc(100% + 4px);
-	left: 0;
+	inset-inline-start: 0;
 	z-index: 50;
 	display: flex;
 	gap: 4px;
@@ -1315,7 +1329,7 @@
 	border: none;
 	background: transparent;
 	color: inherit;
-	text-align: left;
+	text-align: start;
 	cursor: pointer;
 	box-sizing: border-box;
 	transition:
@@ -1630,7 +1644,7 @@
 	background: transparent;
 	color: inherit;
 	font: inherit;
-	text-align: left;
+	text-align: start;
 	cursor: pointer;
 }
 
@@ -2053,7 +2067,7 @@
 	background: transparent;
 	color: inherit;
 	font: inherit;
-	text-align: left;
+	text-align: start;
 	cursor: pointer;
 }
 
@@ -2089,7 +2103,7 @@
 
 .blockleaf-editor .blockleaf-empty-node::before {
 	content: attr(data-placeholder);
-	float: left;
+	float: inline-start;
 	height: 0;
 	/* Decoration, not content: it must not be clickable or selectable. */
 	pointer-events: none;
@@ -2480,7 +2494,7 @@
 	background: transparent;
 	color: inherit;
 	font: inherit;
-	text-align: left;
+	text-align: start;
 	cursor: pointer;
 }
 

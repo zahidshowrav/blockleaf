@@ -13,6 +13,7 @@ import {
 	HEADING_LEVELS,
 	NORMALISATION_META
 } from './constants.js';
+import { BlockDirection } from './direction.js';
 import { Highlight } from './marks/highlight.js';
 import { Link } from './marks/link.js';
 import { Callout } from './nodes/callout.js';
@@ -176,6 +177,8 @@ export const createExtensions = (
 			TextAlignAttribute,
 			// And a stored block colour, for the same reason.
 			BlockBackground,
+			// Each block reads in the direction of its own first letter.
+			BlockDirection,
 			UniqueID.configure({
 				types: ['paragraph']
 			}),
@@ -209,6 +212,9 @@ export const createExtensions = (
 		TextAlignAttribute,
 		// A block's background colour; the block menu sets it.
 		BlockBackground,
+		// Each block reads in the direction of its own first letter, so
+		// mixed English and Arabic needs nothing from the host.
+		BlockDirection,
 		TableKit.configure({
 			table: {
 				resizable: false

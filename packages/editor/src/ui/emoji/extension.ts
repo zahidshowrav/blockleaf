@@ -21,6 +21,7 @@ import {
 	EDITOR_CLASS_NAME,
 	EMOJI_EXTENSION_NAME
 } from '../../core/constants.js';
+import { elementDirection } from '../../core/direction.js';
 import { searchEmoji, type EmojiItem } from '../../core/emoji/search.js';
 import { defaultLabels } from '../../core/labels.js';
 import { allowOutsideCode } from '../suggestion-list/allow.js';
@@ -110,6 +111,10 @@ export const EmojiExtension = /* @__PURE__ */ Extension.create<
 									theme
 								);
 							}
+							component.element.setAttribute(
+								'dir',
+								elementDirection(props.editor.view.dom)
+							);
 							unmount = props.mount(component.element);
 						},
 
