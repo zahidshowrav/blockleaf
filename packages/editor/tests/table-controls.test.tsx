@@ -69,9 +69,28 @@ describe('Table actions (CH-07)', () => {
 			'split-cell',
 			'delete-row',
 			'delete-column',
-			'toggle-caption',
+			'add-caption',
+			'remove-caption',
 			'delete-table'
 		]);
+	});
+
+	it('offers Add caption, then Remove caption once the table has one', () => {
+		const editor = createTableEditor();
+		const find = (id: string) =>
+			defaultTableActions.find((action) => action.id === id);
+		expect(find('add-caption')?.isAvailable?.(editor)).toBe(true);
+		expect(find('remove-caption')?.isAvailable?.(editor)).toBe(false);
+
+		find('add-caption')?.run(editor);
+		expect(editor.state.doc.firstChild?.type.name).toBe('figure');
+		// The caret went to the caption; back into the table.
+		editor.commands.setTextSelection(4);
+		expect(find('add-caption')?.isAvailable?.(editor)).toBe(false);
+		expect(find('remove-caption')?.isAvailable?.(editor)).toBe(true);
+
+		find('remove-caption')?.run(editor);
+		expect(editor.state.doc.firstChild?.type.name).toBe('table');
 	});
 
 	it('splits actions by axis, with both-axis entries in each', () => {

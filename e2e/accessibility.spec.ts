@@ -288,7 +288,7 @@ test.describe('Chrome accessibility in a real browser', () => {
 			await page.keyboard.press('Tab');
 		}
 		await page.keyboard.press('Control+Alt+r');
-		await page.getByRole('menuitem', { name: 'Toggle caption' }).click();
+		await page.getByRole('menuitem', { name: 'Add caption' }).click();
 		// Tiptap's `focus()` lands a frame later; keys typed before it are lost.
 		await expect(page.locator(EDITOR)).toBeFocused();
 		await page.keyboard.type('People');
@@ -305,7 +305,7 @@ test.describe('Chrome accessibility in a real browser', () => {
 		await image.click();
 		await page
 			.getByRole('toolbar', { name: 'Image' })
-			.getByRole('button', { name: 'Toggle caption' })
+			.getByRole('button', { name: 'Add caption' })
 			.click();
 		await expect(page.locator(EDITOR)).toBeFocused();
 		await page.keyboard.type('A red balloon over the river');
@@ -327,7 +327,7 @@ test.describe('Chrome accessibility in a real browser', () => {
 		await image.click();
 		await page
 			.getByRole('toolbar', { name: 'Image' })
-			.getByRole('button', { name: 'Toggle caption' })
+			.getByRole('button', { name: 'Add caption' })
 			.click();
 		await expect(page.locator(EDITOR)).toBeFocused();
 		await page.keyboard.type('Balloon');

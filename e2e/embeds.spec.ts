@@ -169,7 +169,7 @@ test.describe('embeds', () => {
 		await expect(frame(page)).toHaveAttribute('width', '640');
 
 		const toolbar = page.getByRole('toolbar', { name: 'Media' });
-		await toolbar.getByRole('button', { name: 'Toggle caption' }).click();
+		await toolbar.getByRole('button', { name: 'Add caption' }).click();
 		await page.keyboard.type('Under the player');
 		await page.getByRole('button', { name: 'Centre caption' }).click();
 

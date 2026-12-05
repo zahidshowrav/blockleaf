@@ -1,3 +1,5 @@
+import type { Editor } from '@tiptap/core';
+
 import {
 	CaptionIcon,
 	DeleteTableIcon,
@@ -10,6 +12,7 @@ import {
 	SplitIcon
 } from './icons.js';
 import type { TableAction } from './types.js';
+import { FIGURE_NODE } from '../../core/constants.js';
 import { defaultLabels, type TableLabels } from '../../core/labels.js';
 import { TrashIcon } from '../drag-handle/icons.js';
 import { whenNodeExists } from '../schema-guard.js';
@@ -23,6 +26,18 @@ import { whenNodeExists } from '../schema-guard.js';
  * column" would eventually disagree.
  */
 /** The default row and column actions, built against a label set. */
+/** Whether the table holding the selection sits in a figure, with a caption. */
+const tableHasCaption = (editor: Editor): boolean => {
+	const { $from } = editor.state.selection;
+	for (let depth = $from.depth; depth > 0; depth--) {
+		const node = $from.node(depth);
+		if (node.type.name === 'table') {
+			return depth > 1 && $from.node(depth - 1).type.name === FIGURE_NODE;
+		}
+	}
+	return false;
+};
+
 export const createTableActions = (
 	labels: TableLabels = defaultLabels.table
 ): TableAction[] => [
@@ -129,12 +144,26 @@ export const createTableActions = (
 		run: (editor) => editor.chain().focus().deleteColumn().run()
 	},
 	{
-		id: 'toggle-caption',
-		title: labels.actions['toggle-caption'],
+		id: 'add-caption',
+		title: labels.actions['add-caption'],
 		axis: 'both',
 		icon: CaptionIcon,
-		isAvailable: whenNodeExists('figure', (editor) =>
-			editor.can().toggleTableCaption()
+		isAvailable: whenNodeExists(
+			'figure',
+			(editor) =>
+				!tableHasCaption(editor) && editor.can().toggleTableCaption()
+		),
+		run: (editor) => editor.chain().focus().toggleTableCaption().run()
+	},
+	{
+		id: 'remove-caption',
+		title: labels.actions['remove-caption'],
+		axis: 'both',
+		icon: CaptionIcon,
+		isAvailable: whenNodeExists(
+			'figure',
+			(editor) =>
+				tableHasCaption(editor) && editor.can().toggleTableCaption()
 		),
 		run: (editor) => editor.chain().focus().toggleTableCaption().run()
 	},

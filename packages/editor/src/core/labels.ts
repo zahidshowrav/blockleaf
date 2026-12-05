@@ -109,7 +109,8 @@ export type TableActionId =
 	| 'toggle-header-row'
 	| 'toggle-header-column'
 	| 'toggle-header-cell'
-	| 'toggle-caption'
+	| 'add-caption'
+	| 'remove-caption'
 	| 'merge-cells'
 	| 'split-cell'
 	| 'delete-row'
@@ -141,7 +142,8 @@ export type ImageLabels = {
 		| 'align-center'
 		| 'align-right'
 		| 'full-width'
-		| 'toggle-caption'
+		| 'add-caption'
+		| 'remove-caption'
 		| 'delete-image',
 		string
 	>;
@@ -176,7 +178,8 @@ export type MediaLabels = {
 		| 'align-center'
 		| 'align-right'
 		| 'full-width'
-		| 'toggle-caption'
+		| 'add-caption'
+		| 'remove-caption'
 		| 'delete',
 		string
 	>;
@@ -613,7 +616,8 @@ export const defaultLabels: ResolvedLabels = {
 			'toggle-header-row': 'Toggle header row',
 			'toggle-header-column': 'Toggle header column',
 			'toggle-header-cell': 'Toggle header cell',
-			'toggle-caption': 'Toggle caption',
+			'add-caption': 'Add caption',
+			'remove-caption': 'Remove caption',
 			'merge-cells': 'Merge cells',
 			'split-cell': 'Split cell',
 			'delete-row': 'Delete row',
@@ -627,7 +631,8 @@ export const defaultLabels: ResolvedLabels = {
 			'align-center': 'Align centre',
 			'align-right': 'Align right',
 			'full-width': 'Full width',
-			'toggle-caption': 'Toggle caption',
+			'add-caption': 'Add caption',
+			'remove-caption': 'Remove caption',
 			'delete-image': 'Delete image'
 		},
 		altText: 'Alt text',
@@ -653,7 +658,8 @@ export const defaultLabels: ResolvedLabels = {
 			'align-center': 'Align centre',
 			'align-right': 'Align right',
 			'full-width': 'Full width',
-			'toggle-caption': 'Toggle caption',
+			'add-caption': 'Add caption',
+			'remove-caption': 'Remove caption',
 			delete: 'Delete'
 		},
 		fileSize: formatFileSize,

@@ -85,7 +85,7 @@ test.describe('media blocks', () => {
 		await toolbar.getByRole('button', { name: 'Align centre' }).click();
 		await expect(video).toHaveAttribute('data-align', 'center');
 
-		await toolbar.getByRole('button', { name: 'Toggle caption' }).click();
+		await toolbar.getByRole('button', { name: 'Add caption' }).click();
 		await expect(page.locator(EDITOR)).toBeFocused();
 		await page.keyboard.type('Launch day');
 		await expect(page.locator(`${EDITOR} figure > figcaption`)).toHaveText(

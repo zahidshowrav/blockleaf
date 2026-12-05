@@ -340,10 +340,11 @@ for that axis.
 **Row menu:** insert above, insert below, toggle header row, merge cells,
 split cell, delete row, toggle caption, delete table.
 **Column menu:** insert left, insert right, toggle header column, merge cells,
-split cell, delete column, toggle caption, delete table.
+split cell, delete column, add or remove caption, delete table.
 
-**Toggle caption** puts a caption under the table and the caret in it, or
-takes it away. In the caption, Enter moves to a new paragraph below, and
+**Add caption** puts a caption under the table and the caret in it. Once
+the table has one, the item reads **Remove caption**, which takes the
+caption away with its text; undo brings it back. In the caption, Enter moves to a new paragraph below, and
 Backspace in an empty caption removes it. Deleting the table deletes its
 caption too. See [Captions](/docs/schema#captions) for how it is stored.
 
@@ -436,8 +437,9 @@ the stored document stays one node and the HTML round-trips.
 
 ### Caption
 
-**Toggle caption** puts a caption under the image and the caret in it, or
-takes it away. It works like a table's: Enter moves to a new paragraph below,
+**Add caption** puts a caption under the image and the caret in it. Once
+the image has one, the button reads **Remove caption**, which takes the
+caption away with its text; undo brings it back. It works like a table's: Enter moves to a new paragraph below,
 Backspace in an empty caption removes it and selects the image again, and
 deleting the image deletes its caption too.
 

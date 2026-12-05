@@ -115,7 +115,8 @@ describe('image menu actions (MC-04)', () => {
 			'align-center',
 			'align-right',
 			'full-width',
-			'toggle-caption',
+			'add-caption',
+			'remove-caption',
 			'delete-image'
 		]);
 	});
@@ -148,21 +149,25 @@ describe('image menu actions (MC-04)', () => {
 		expect(centre?.isActive(editor)).toBe(false);
 	});
 
-	it('adds a caption, and shows it pressed once the image is in a figure (PA-20)', () => {
+	it('offers Add caption, then Remove caption once the image has one (PA-20)', () => {
 		const editor = createImageEditor();
 		selectImage(editor);
-		const caption = defaultImageActions.find(
-			(entry) => entry.id === 'toggle-caption'
-		);
-		expect(caption?.isAvailable?.(editor)).toBe(true);
-		expect(caption?.isActive(editor)).toBe(false);
+		const find = (id: string) =>
+			defaultImageActions.find((entry) => entry.id === id);
+		const add = find('add-caption');
+		const remove = find('remove-caption');
+		expect(add?.title).toBe('Add caption');
+		expect(remove?.title).toBe('Remove caption');
+		expect(add?.isAvailable?.(editor)).toBe(true);
+		expect(remove?.isAvailable?.(editor)).toBe(false);
 
-		caption?.run(editor);
+		add?.run(editor);
 		expect(editor.state.doc.firstChild?.type.name).toBe('figure');
 
 		selectImage(editor);
-		expect(caption?.isActive(editor)).toBe(true);
-		caption?.run(editor);
+		expect(add?.isAvailable?.(editor)).toBe(false);
+		expect(remove?.isAvailable?.(editor)).toBe(true);
+		remove?.run(editor);
 		expect(editor.state.doc.firstChild?.type.name).toBe('image');
 	});
 

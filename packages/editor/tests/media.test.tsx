@@ -388,7 +388,8 @@ describe('the media toolbar', () => {
 
 		selectFirst(editor, AUDIO_NODE);
 		expect(action('align-right').isAvailable?.(editor)).toBe(false);
-		expect(action('toggle-caption').isAvailable?.(editor)).toBe(true);
+		expect(action('add-caption').isAvailable?.(editor)).toBe(true);
+		expect(action('remove-caption').isAvailable?.(editor)).toBe(false);
 	});
 
 	it('deletes the selected block', () => {

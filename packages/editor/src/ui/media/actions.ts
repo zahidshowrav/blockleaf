@@ -3,7 +3,7 @@ import type { Editor } from '@tiptap/core';
 import { EMBED_NODE, VIDEO_NODE } from '../../core/constants.js';
 import { defaultLabels, type MediaLabels } from '../../core/labels.js';
 import type { BubbleAction } from '../bubble-menu/types.js';
-import { createToggleCaptionAction } from '../caption/actions.js';
+import { createCaptionToggleActions } from '../caption/actions.js';
 import { TrashIcon } from '../drag-handle/icons.js';
 import { createFullWidthAction } from '../image/actions.js';
 import {
@@ -74,7 +74,10 @@ export const createMediaActions = (
 	align('center', labels.actions['align-center'], AlignCenterIcon),
 	align('right', labels.actions['align-right'], AlignRightIcon),
 	createFullWidthAction(labels.actions['full-width'], isAlignable),
-	createToggleCaptionAction(labels.actions['toggle-caption']),
+	...createCaptionToggleActions({
+		add: labels.actions['add-caption'],
+		remove: labels.actions['remove-caption']
+	}),
 	{
 		id: 'delete',
 		title: labels.actions.delete,

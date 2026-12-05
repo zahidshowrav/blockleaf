@@ -93,7 +93,7 @@ export {
 	captionMenuShouldShow,
 	createCaptionActions,
 	createCaptionMenu,
-	createToggleCaptionAction,
+	createCaptionToggleActions,
 	defaultCaptionActions,
 	type CaptionMenuOptions
 } from './ui/caption/index.js';

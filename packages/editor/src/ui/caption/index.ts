@@ -1,7 +1,7 @@
 export {
 	captionAlignment,
 	createCaptionActions,
-	createToggleCaptionAction,
+	createCaptionToggleActions,
 	defaultCaptionActions
 } from './actions.js';
 export {
