@@ -141,6 +141,59 @@ describe('the provider list', () => {
 		[
 			'https://codepen.io/chriscoyier/embed/01A2151D-24DB-751E-B43A-22C1800A9FD5',
 			'https://codepen.io/editor/chriscoyier/embed/01a2151d-24db-751e-b43a-22c1800a9fd5'
+		],
+		[
+			'https://stackblitz.com/edit/vitejs-vite-y8mdxg?file=index.html',
+			'https://stackblitz.com/edit/vitejs-vite-y8mdxg?embed=1&file=index.html'
+		],
+		[
+			'https://stackblitz.com/edit/angular',
+			'https://stackblitz.com/edit/angular?embed=1'
+		],
+		[
+			'https://codesandbox.io/s/new-abc12',
+			'https://codesandbox.io/embed/new-abc12'
+		],
+		[
+			'https://codesandbox.io/p/sandbox/abc12',
+			'https://codesandbox.io/embed/abc12'
+		],
+		[
+			'https://jsfiddle.net/zalun/NmudS/',
+			'https://jsfiddle.net/zalun/NmudS/embedded/'
+		],
+		[
+			'https://jsfiddle.net/zalun/NmudS/3/',
+			'https://jsfiddle.net/zalun/NmudS/embedded/'
+		],
+		['https://jsfiddle.net/NmudS/', 'https://jsfiddle.net/NmudS/embedded/'],
+		[
+			'https://jsfiddle.net/zalun/NmudS/embedded/result,js/',
+			'https://jsfiddle.net/zalun/NmudS/embedded/'
+		],
+		[
+			'https://www.figma.com/design/BAZsTPbh6W1r66Bdo/Example-design-file',
+			'https://embed.figma.com/design/BAZsTPbh6W1r66Bdo?embed-host=blockleaf'
+		],
+		[
+			'https://www.figma.com/file/BAZsTPbh6W1r66Bdo/Old-link',
+			'https://embed.figma.com/design/BAZsTPbh6W1r66Bdo?embed-host=blockleaf'
+		],
+		[
+			'https://www.figma.com/proto/AZBcScMePxSpiX9j/Proto?node-id=2654-15&t=x',
+			'https://embed.figma.com/proto/AZBcScMePxSpiX9j?node-id=2654-15&embed-host=blockleaf'
+		],
+		[
+			'https://stackblitz.com/edit/abc?file=<script>',
+			'https://stackblitz.com/edit/abc?embed=1'
+		],
+		[
+			'https://embed.figma.com/design/abc?embed-host=elsewhere',
+			'https://embed.figma.com/design/abc?embed-host=blockleaf'
+		],
+		[
+			'https://www.figma.com/board/BAZsTPbh6W1r66Bdo/Board',
+			'https://embed.figma.com/board/BAZsTPbh6W1r66Bdo?embed-host=blockleaf'
 		]
 	])('turns %s into its player address', (page, player) => {
 		expect(toEmbedSrc(page)).toBe(player);
@@ -161,6 +214,11 @@ describe('the provider list', () => {
 		'https://codepen.io/someone/collection/abc',
 		'https://codepen.io/someone/embed/abc-def',
 		'https://codepen.io/editor/someone/pen/abc',
+		'https://stackblitz.com/@someone',
+		'https://codesandbox.io/dashboard',
+		'https://jsfiddle.net/',
+		'https://jsfiddle.net/a/b/c/d/',
+		'https://www.figma.com/community/file/123',
 		'https://codepen.io/editor/team/codepen/pen/01a2151d-24db-751e-b43a-22c1800a9fd5',
 		'not a url',
 		''

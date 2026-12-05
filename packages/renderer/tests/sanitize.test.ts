@@ -138,6 +138,12 @@ describe('embedProviderOf agrees with the editor', () => {
 		'https://codepen.io/team/embed/PNaGbb',
 		'https://codepen.io/editor/someone/embed/01a2151d-24db-751e-b43a-22c1800a9fd5',
 		'https://codepen.io/editor/someone/embed/not-a-pen-id',
+		'https://stackblitz.com/edit/angular?embed=1',
+		'https://stackblitz.com/edit/angular',
+		'https://codesandbox.io/embed/abc12',
+		'https://jsfiddle.net/zalun/NmudS/embedded/',
+		'https://embed.figma.com/design/BAZsTPbh6W1r66Bdo?embed-host=blockleaf',
+		'https://embed.figma.com/design/BAZsTPbh6W1r66Bdo',
 		'javascript:alert(1)',
 		'https://evil.test',
 		''
@@ -156,7 +162,11 @@ describe('embedProviderOf agrees with the editor', () => {
 						loom: 'https://www.loom.com/embed/0123456789abcdef0123456789abcdef',
 						spotify:
 							'https://open.spotify.com/embed/show/4uLU6hMCjMI75M1A2tKUQC',
-						codepen: 'https://codepen.io/a/embed/b'
+						codepen: 'https://codepen.io/a/embed/b',
+						stackblitz: 'https://stackblitz.com/edit/a?embed=1',
+						codesandbox: 'https://codesandbox.io/embed/a',
+						jsfiddle: 'https://jsfiddle.net/a/b/embedded/',
+						figma: 'https://embed.figma.com/design/a?embed-host=blockleaf'
 					}[provider] ?? ''
 				)
 			)

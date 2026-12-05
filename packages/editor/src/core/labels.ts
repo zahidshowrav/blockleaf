@@ -673,7 +673,11 @@ export const defaultLabels: ResolvedLabels = {
 			vimeo: 'Vimeo video',
 			loom: 'Loom video',
 			spotify: 'Spotify player',
-			codepen: 'CodePen pen'
+			codepen: 'CodePen pen',
+			stackblitz: 'StackBlitz project',
+			codesandbox: 'CodeSandbox sandbox',
+			jsfiddle: 'JSFiddle fiddle',
+			figma: 'Figma file'
 		},
 		address: 'Embed address',
 		placeholder:

@@ -338,8 +338,8 @@ export interface AttachmentNode {
 
 /**
  * An embedded page (version 2). `src` is a player address from the
- * provider list — YouTube, Vimeo, Loom, Spotify or CodePen — and nothing
- * else; see `EMBED_PROVIDERS`.
+ * provider list — YouTube, Vimeo, Loom, Spotify, CodePen, StackBlitz,
+ * CodeSandbox, JSFiddle or Figma — and nothing else; see `EMBED_PROVIDERS`.
  */
 export interface EmbedNode {
 	type: 'embed';

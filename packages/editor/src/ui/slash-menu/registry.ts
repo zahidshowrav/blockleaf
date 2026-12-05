@@ -358,6 +358,12 @@ export const createSlashCommands = (
 			'loom',
 			'spotify',
 			'codepen',
+			'stackblitz',
+			'codesandbox',
+			'jsfiddle',
+			'figma',
+			'code',
+			'design',
 			'video',
 			'music'
 		],

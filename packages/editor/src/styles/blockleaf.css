@@ -315,6 +315,22 @@
 	height: 400px;
 }
 
+/* Code playgrounds show an editor beside the result, which needs room. */
+.blockleaf-editor__content
+	.blockleaf-embed:is(
+		[data-provider='stackblitz'],
+		[data-provider='codesandbox'],
+		[data-provider='jsfiddle']
+	) {
+	aspect-ratio: auto;
+	height: 500px;
+}
+
+.blockleaf-editor__content .blockleaf-embed[data-provider='figma'] {
+	aspect-ratio: auto;
+	height: 450px;
+}
+
 .blockleaf-editor__content .blockleaf-embed[data-align='center'] {
 	margin-inline: auto;
 }

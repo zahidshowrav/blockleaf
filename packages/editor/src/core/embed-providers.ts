@@ -18,7 +18,12 @@ export const EMBED_PROVIDERS = {
 	spotify:
 		/^https:\/\/open\.spotify\.com\/embed\/(track|album|playlist|episode|show)\/[A-Za-z\d]{22}$/,
 	codepen:
-		/^https:\/\/codepen\.io\/((team\/)?[\w-]+\/embed\/[A-Za-z\d]+|editor\/[\w-]+\/embed\/[\da-f]{8}-[\da-f]{4}-[\da-f]{4}-[\da-f]{4}-[\da-f]{12})$/
+		/^https:\/\/codepen\.io\/((team\/)?[\w-]+\/embed\/[A-Za-z\d]+|editor\/[\w-]+\/embed\/[\da-f]{8}-[\da-f]{4}-[\da-f]{4}-[\da-f]{4}-[\da-f]{12})$/,
+	stackblitz:
+		/^https:\/\/stackblitz\.com\/edit\/[\w-]+\?embed=1(&file=[\w./-]+)?$/,
+	codesandbox: /^https:\/\/codesandbox\.io\/embed\/[\w-]+$/,
+	jsfiddle: /^https:\/\/jsfiddle\.net\/([\w-]+\/)?[A-Za-z\d]+\/embedded\/$/,
+	figma: /^https:\/\/embed\.figma\.com\/(design|board|proto)\/[A-Za-z\d]+\?(node-id=\d+-\d+&)?embed-host=blockleaf$/
 } as const;
 
 export type EmbedProvider = keyof typeof EMBED_PROVIDERS;
@@ -103,6 +108,65 @@ const codepen = (path: string[]): string | null => {
 		: null;
 };
 
+/**
+ * A StackBlitz project, `stackblitz.com/edit/<id>`, in its embed view. The
+ * file it opens on is kept.
+ */
+const stackblitz = (url: URL, _host: string, path: string[]): string | null => {
+	if (path[0] !== 'edit' || !path[1]) return null;
+	const file = url.searchParams.get('file');
+	return `https://stackblitz.com/edit/${path[1]}?embed=1${
+		file && /^[\w./-]+$/.test(file) ? `&file=${file}` : ''
+	}`;
+};
+
+/** A sandbox, `codesandbox.io/s/<id>` or `/p/sandbox/<id>`, as its embed. */
+const codesandbox = (
+	_url: URL,
+	_host: string,
+	path: string[]
+): string | null => {
+	const id =
+		path[0] === 's' || path[0] === 'embed'
+			? path[1]
+			: path[0] === 'p' && path[1] === 'sandbox'
+				? path[2]
+				: undefined;
+	return id ? `https://codesandbox.io/embed/${id}` : null;
+};
+
+/**
+ * A fiddle, `jsfiddle.net/<user>/<id>/` or an anonymous `jsfiddle.net/<id>/`.
+ * A version number after the id is dropped: the embed shows the latest.
+ */
+const jsfiddle = (_url: URL, _host: string, path: string[]): string | null => {
+	const at = path.indexOf('embedded');
+	let parts = at === -1 ? path : path.slice(0, at);
+	if (parts.length > 1 && /^\d+$/.test(parts[parts.length - 1]!)) {
+		parts = parts.slice(0, -1);
+	}
+	if (parts.length < 1 || parts.length > 2) return null;
+	return `https://jsfiddle.net/${parts.join('/')}/embedded/`;
+};
+
+/** What Figma is told the embedding site is. It asks every embed for one. */
+const FIGMA_EMBED_HOST = 'blockleaf';
+
+/**
+ * A Figma design, FigJam board or prototype, on Figma's embed host. A
+ * prototype keeps the frame it starts on.
+ */
+const figma = (url: URL, _host: string, path: string[]): string | null => {
+	const kind = path[0] === 'file' ? 'design' : path[0];
+	if (!kind || !['design', 'board', 'proto'].includes(kind) || !path[1]) {
+		return null;
+	}
+	const node = url.searchParams.get('node-id')?.replace(':', '-');
+	return `https://embed.figma.com/${kind}/${path[1]}?${
+		node && /^\d+-\d+$/.test(node) ? `node-id=${node}&` : ''
+	}embed-host=${FIGMA_EMBED_HOST}`;
+};
+
 const HOSTS: Record<
 	string,
 	(url: URL, host: string, path: string[]) => string | null
@@ -125,13 +189,19 @@ const HOSTS: Record<
 			? `https://open.spotify.com/embed/${kind}/${id}`
 			: null;
 	},
-	'codepen.io': (_url, _host, path) => codepen(path)
+	'codepen.io': (_url, _host, path) => codepen(path),
+	'stackblitz.com': stackblitz,
+	'codesandbox.io': codesandbox,
+	'jsfiddle.net': jsfiddle,
+	'figma.com': figma,
+	'embed.figma.com': figma
 };
 
 /**
  * The player address for a page someone pasted or typed: a YouTube watch
  * page, a Vimeo video, a Loom share, a Spotify track, album, playlist,
- * episode or show, or a CodePen pen. A player address already on the list
+ * episode or show, a CodePen pen, a StackBlitz project, a CodeSandbox
+ * sandbox, a JSFiddle fiddle, or a Figma design, board or prototype. A player address already on the list
  * comes back as it is. Anything else is `null`, and is not embedded.
  */
 export const toEmbedSrc = (input: string): string | null => {

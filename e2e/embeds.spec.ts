@@ -47,6 +47,41 @@ const insertFromSlashMenu = async (page: Page, url: string) => {
 };
 
 test.describe('embeds', () => {
+	for (const [name, link, src, height] of [
+		[
+			'StackBlitz',
+			'https://stackblitz.com/edit/angular',
+			'https://stackblitz.com/edit/angular?embed=1',
+			500
+		],
+		[
+			'CodeSandbox',
+			'https://codesandbox.io/s/new',
+			'https://codesandbox.io/embed/new',
+			500
+		],
+		[
+			'JSFiddle',
+			'https://jsfiddle.net/zalun/NmudS/',
+			'https://jsfiddle.net/zalun/NmudS/embedded/',
+			500
+		],
+		[
+			'Figma',
+			'https://www.figma.com/design/BAZsTPbh6W1r66Bdo/Example',
+			'https://embed.figma.com/design/BAZsTPbh6W1r66Bdo?embed-host=blockleaf',
+			450
+		]
+	] as const) {
+		test(`a ${name} link becomes its embed`, async ({ page }) => {
+			await open(page);
+			await insertFromSlashMenu(page, link);
+			await expect(frame(page)).toHaveAttribute('src', src);
+			const box = await frame(page).boundingBox();
+			expect(Math.round(box!.height)).toBe(height);
+		});
+	}
+
 	test('the slash menu asks for an address and embeds the player', async ({
 		page
 	}) => {

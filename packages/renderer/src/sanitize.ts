@@ -106,6 +106,19 @@ const EMBEDS: [string, RegExp][] = [
 	[
 		'codepen',
 		/^https:\/\/codepen\.io\/((team\/)?[\w-]+\/embed\/[A-Za-z\d]+|editor\/[\w-]+\/embed\/[\da-f]{8}-[\da-f]{4}-[\da-f]{4}-[\da-f]{4}-[\da-f]{12})$/
+	],
+	[
+		'stackblitz',
+		/^https:\/\/stackblitz\.com\/edit\/[\w-]+\?embed=1(&file=[\w./-]+)?$/
+	],
+	['codesandbox', /^https:\/\/codesandbox\.io\/embed\/[\w-]+$/],
+	[
+		'jsfiddle',
+		/^https:\/\/jsfiddle\.net\/([\w-]+\/)?[A-Za-z\d]+\/embedded\/$/
+	],
+	[
+		'figma',
+		/^https:\/\/embed\.figma\.com\/(design|board|proto)\/[A-Za-z\d]+\?(node-id=\d+-\d+&)?embed-host=blockleaf$/
 	]
 ];
 

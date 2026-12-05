@@ -1,6 +1,6 @@
 ---
 title: Embeds
-description: YouTube, Vimeo, Loom, Spotify and CodePen in a frame, and link preview cards, from the opt-in embeds subpath.
+description: YouTube, Vimeo, Loom, Spotify, CodePen, StackBlitz, CodeSandbox, JSFiddle and Figma in a frame, and link preview cards, from the opt-in embeds subpath.
 icon: SquarePlay
 ---
 
@@ -20,13 +20,17 @@ keeps a stored one as a placeholder and saves it back unchanged.
 
 ## Which sites
 
-| Provider | Paste a link like                         |
-| -------- | ----------------------------------------- |
-| YouTube  | `youtube.com/watch?v=…`, `youtu.be/…`     |
-| Vimeo    | `vimeo.com/…`                             |
-| Loom     | `loom.com/share/…`                        |
-| Spotify  | a track, album, playlist, episode or show |
-| CodePen  | `codepen.io/someone/pen/…`, a team's pen  |
+| Provider    | Paste a link like                                  |
+| ----------- | -------------------------------------------------- |
+| YouTube     | `youtube.com/watch?v=…`, `youtu.be/…`              |
+| Vimeo       | `vimeo.com/…`                                      |
+| Loom        | `loom.com/share/…`                                 |
+| Spotify     | a track, album, playlist, episode or show          |
+| CodePen     | `codepen.io/someone/pen/…`, a team's pen           |
+| StackBlitz  | `stackblitz.com/edit/…`                            |
+| CodeSandbox | `codesandbox.io/s/…`, `codesandbox.io/p/sandbox/…` |
+| JSFiddle    | `jsfiddle.net/someone/…`                           |
+| Figma       | a design, FigJam board or prototype link           |
 
 Only these. A frame runs another site's page inside yours, so the list is
 part of the schema, like the rule for a link's address. A document cannot
@@ -34,6 +38,13 @@ point a frame anywhere else, whoever wrote it.
 
 A CodePen 2.0 link, `codepen.io/editor/someone/pen/…`, works too. It
 embeds CodePen 2.0's own player, which shows the code beside the preview.
+
+A StackBlitz project keeps the file in its link, such as
+`?file=index.html`. A JSFiddle link with a version number shows the latest
+version. A Figma prototype keeps the frame it starts on. Figma asks every
+embed to name the site it is shown on; Blockleaf sends `blockleaf`. A Figma
+file shows only to people allowed to see it, so share it with anyone who
+has the link if your readers are not in your Figma team.
 
 ## Links to media files
 
@@ -235,5 +246,7 @@ frame sources:
 
 ```text
 frame-src https://www.youtube-nocookie.com https://player.vimeo.com
-  https://www.loom.com https://open.spotify.com https://codepen.io;
+  https://www.loom.com https://open.spotify.com https://codepen.io
+  https://stackblitz.com https://codesandbox.io https://jsfiddle.net
+  https://embed.figma.com;
 ```
