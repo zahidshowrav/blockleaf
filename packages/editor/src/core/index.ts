@@ -120,6 +120,7 @@ export {
 	screenFiles,
 	type PendingUpload,
 	type UploadExtensionOptions,
+	type UploadFilesOptions,
 	type UploadFailure,
 	type UploadFailureReason,
 	type UploadScreening,

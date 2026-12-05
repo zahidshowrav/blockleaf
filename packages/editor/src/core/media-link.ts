@@ -1,6 +1,12 @@
 import type { Editor } from '@tiptap/core';
+import { NodeSelection } from '@tiptap/pm/state';
 
-import { ATTACHMENT_NODE, AUDIO_NODE, VIDEO_NODE } from './constants.js';
+import {
+	ATTACHMENT_NODE,
+	AUDIO_NODE,
+	EMBED_NODE,
+	VIDEO_NODE
+} from './constants.js';
 
 /** The blocks an address can be put into instead of being uploaded. */
 export const MEDIA_KINDS = ['image', 'video', 'audio', 'file'] as const;
@@ -119,4 +125,84 @@ export const insertMediaLink = (
 		case 'file':
 			return chain.setAttachment({ src, name: fileNameOf(src) }).run();
 	}
+};
+
+/** The kind of a media block, from its node's name. */
+export const mediaKindOfNode = (name: string): MediaKind | null =>
+	MEDIA_KINDS.find((kind) => MEDIA_KIND_NODE[kind] === name) ?? null;
+
+/** Why a new address was refused, or `null` once it is in place. */
+export type ReplaceLinkResult = 'invalid' | 'notAFile' | null;
+
+/**
+ * Puts a new address into the selected image, video, audio clip, file or
+ * embed. Its width, alignment and caption stay. What was written about it
+ * stays too, the alt text and the title, while a file's name follows the
+ * new file.
+ *
+ * A video or audio page, such as a YouTube link, turns a video or audio
+ * block into an embed, and a link to a file turns an embed into that
+ * file's block. An image or a file cannot show a page: `'notAFile'`.
+ */
+export const replaceMediaLink = (
+	editor: Editor,
+	input: string
+): ReplaceLinkResult => {
+	const { selection, schema } = editor.state;
+	if (!(selection instanceof NodeSelection)) return 'invalid';
+	const { node, from: pos } = selection;
+	const type = node.type.name;
+	const src = input.trim();
+	const kept = {
+		width: node.attrs.width ?? null,
+		align: node.attrs.align ?? null
+	};
+	// Swaps the block for another type at the same place, keeping it
+	// selected, so a figure around it and its caption stay.
+	const swap = (name: string, attrs: Record<string, unknown>) =>
+		editor
+			.chain()
+			.focus()
+			.command(({ tr }) => {
+				const created = schema.nodes[name]?.createAndFill(attrs);
+				if (!created) return false;
+				tr.replaceWith(pos, pos + node.nodeSize, created);
+				tr.setSelection(NodeSelection.create(tr.doc, pos));
+				return true;
+			});
+
+	if (editor.can().setEmbed?.({ src })) {
+		if (type === EMBED_NODE) {
+			editor.chain().focus().updateEmbed({ src }).run();
+			return null;
+		}
+		if (type !== VIDEO_NODE && type !== AUDIO_NODE) return 'notAFile';
+		// The page's player address comes from the embed's own command.
+		swap(EMBED_NODE, { ...kept, src: null })
+			.updateEmbed({ src })
+			.run();
+		return null;
+	}
+
+	if (!isHttpsAddress(src)) return 'invalid';
+	const kind = type === EMBED_NODE ? mediaKindOf(src) : mediaKindOfNode(type);
+	if (!kind || !schema.nodes[MEDIA_KIND_NODE[kind]]) return 'invalid';
+	const own =
+		kind === 'file'
+			? { name: fileNameOf(src), size: null, mime: null }
+			: {};
+	if (type === EMBED_NODE) {
+		swap(MEDIA_KIND_NODE[kind], { ...kept, ...own, src }).run();
+		return null;
+	}
+	editor
+		.chain()
+		.focus()
+		.command(({ tr }) => {
+			tr.setNodeMarkup(pos, undefined, { ...node.attrs, ...own, src });
+			tr.setSelection(NodeSelection.create(tr.doc, pos));
+			return true;
+		})
+		.run();
+	return null;
 };

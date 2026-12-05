@@ -45,28 +45,28 @@
 		"name": "table of contents subpath, standalone (shares the runtime in practice)",
 		"path": "dist/toc.js",
 		"import": "{ withTableOfContents }",
-		"limit": "60 kB",
+		"limit": "60.5 kB",
 		"ignore": ["react", "react-dom"]
 	},
 	{
 		"name": "media subpath, standalone (counts the bubble menu the editor already ships; 0.23 kB on top of it)",
 		"path": "dist/media.js",
 		"import": "{ withMedia }",
-		"limit": "90.5 kB",
+		"limit": "94 kB",
 		"ignore": ["react", "react-dom"]
 	},
 	{
 		"name": "embeds subpath, standalone (counts the toolbars the editor ships; 3.5 kB on top of the editor, 1.9 kB on top of media)",
 		"path": "dist/embeds.js",
 		"import": "{ withEmbeds }",
-		"limit": "92.5 kB",
+		"limit": "96.5 kB",
 		"ignore": ["react", "react-dom"]
 	},
 	{
 		"name": "layout subpath, standalone (shares the runtime in practice; 2.3 kB on top of the toc subpath's)",
 		"path": "dist/layout.js",
 		"import": "{ withLayout }",
-		"limit": "62.5 kB",
+		"limit": "63 kB",
 		"ignore": ["react", "react-dom"]
 	}
 ]

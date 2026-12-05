@@ -4,6 +4,7 @@ import { Plugin, PluginKey } from '@tiptap/pm/state';
 import { CAPTIONABLE_GROUP, EMBED_NODE } from '../constants.js';
 import {
 	embedFrameSrc,
+	embedHasFreeHeight,
 	embedProviderOf,
 	readEmbedHeight,
 	sanitizeEmbedSrc,
@@ -230,8 +231,11 @@ export const Embed = /* @__PURE__ */ Node.create<EmbedOptions>({
 					}
 					const player = toEmbedSrc(src);
 					if (player === null) return false;
+					// A video player keeps its shape, so a height set for a
+					// page before it does not apply.
 					return commands.updateAttributes(this.name, {
 						...attrs,
+						...(embedHasFreeHeight(player) ? {} : { height: null }),
 						src: player
 					});
 				}

@@ -102,6 +102,7 @@ export {
 	type UnrecognisedNode,
 	type UploadAdapter,
 	type UploadExtensionOptions,
+	type UploadFilesOptions,
 	type UploadFailure,
 	type UploadFailureReason,
 	type UploadScreening,

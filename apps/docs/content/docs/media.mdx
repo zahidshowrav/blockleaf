@@ -152,10 +152,37 @@ Select any of the three and a toolbar appears:
 | Full width     | video, audio and files |
 | Add caption    | video, audio and files |
 | Remove caption | video, audio and files |
+| Replace        | video, audio and files |
+| Rename         | audio and files        |
 | Delete         | video, audio and files |
 
 To select a video, click near its top, away from its controls; or arrow onto
 it from the line above, as for an image.
+
+## Replacing and renaming
+
+**Replace video**, **Replace audio** and **Replace file** in the toolbar,
+and **Replace image** in the image toolbar, open the same Upload and Embed
+tabs the slash menu does. The new file or address goes into the same
+block. **Its size, alignment and caption stay**, and so do its alt text and
+its title. A file's name, size and type follow the new file. One undo puts
+the old one back.
+
+Under Replace video or Replace audio, a video or music page such as a
+YouTube link turns the block into an embed, in the same place and with the
+same caption. An embed's own **Replace embed** takes an address only; a
+link to a media file there turns it into that file's block.
+
+```ts
+// Programmatically: upload into the selected block rather than beside it.
+editor.commands.openUploadPicker(['video/*'], { replace: true });
+editor.commands.uploadFiles(files, undefined, { replace: true });
+```
+
+**Rename** changes a file's name, which is also the name it downloads
+under, or an audio clip's title, which a screen reader reads as the
+player's name. A file must keep a name. An empty title gives the player its
+default name back.
 
 ## Resizing
 

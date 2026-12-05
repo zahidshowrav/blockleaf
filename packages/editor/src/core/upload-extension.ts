@@ -1,6 +1,6 @@
 import { Extension, type Editor, type JSONContent } from '@tiptap/core';
-import { type Schema } from '@tiptap/pm/model';
-import { Plugin, PluginKey } from '@tiptap/pm/state';
+import { type Node as ProseMirrorNode, type Schema } from '@tiptap/pm/model';
+import { NodeSelection, Plugin, PluginKey } from '@tiptap/pm/state';
 import { Decoration, DecorationSet } from '@tiptap/pm/view';
 
 import {
@@ -60,13 +60,16 @@ const acceptOf = (schema: Schema, accept: string[]): string[] =>
 const uploadedContent = (
 	schema: Schema,
 	file: File,
-	result: UploadResult
+	result: UploadResult,
+	as?: string
 ): JSONContent => {
 	const node =
+		as ??
 		MEDIA_ACCEPT.find(
 			([pattern, name]) =>
 				schema.nodes[name] && matchesAccept(file.type, pattern)
-		)?.[1] ?? 'image';
+		)?.[1] ??
+		'image';
 	switch (node) {
 		case VIDEO_NODE:
 			return {
@@ -210,6 +213,11 @@ export type PendingUpload = {
 	error: string | null;
 	/** Kept so a retry does not need the file handed to it again. */
 	file: File;
+	/**
+	 * Set when the file replaces the media block at `pos` rather than
+	 * landing beside it.
+	 */
+	replace?: boolean;
 };
 
 export type UploadState = {
@@ -217,7 +225,14 @@ export type UploadState = {
 };
 
 type UploadMeta =
-	| { type: 'start'; id: string; name: string; pos: number; file: File }
+	| {
+			type: 'start';
+			id: string;
+			name: string;
+			pos: number;
+			file: File;
+			replace?: boolean;
+	  }
 	| { type: 'progress'; id: string; progress: number }
 	| { type: 'fail'; id: string; message: string }
 	| { type: 'finish'; id: string };
@@ -231,17 +246,36 @@ export interface UploadExtensionOptions {
 	onError?: (failure: UploadFailure) => void;
 }
 
+export interface UploadFilesOptions {
+	/**
+	 * Put the file into the selected image, video, audio clip or file
+	 * rather than beside it. Only one file is taken.
+	 */
+	replace?: boolean;
+}
+
 declare module '@tiptap/core' {
 	interface Commands<ReturnType> {
 		blockleafUpload: {
-			/** Screens, uploads and inserts. `at` defaults to the selection. */
-			uploadFiles: (files: File[] | FileList, at?: number) => ReturnType;
+			/**
+			 * Screens, uploads and inserts. `at` defaults to the selection.
+			 * With `replace`, the first file goes into the media block at
+			 * `at` instead, which keeps its size, alignment and caption.
+			 */
+			uploadFiles: (
+				files: File[] | FileList,
+				at?: number,
+				options?: UploadFilesOptions
+			) => ReturnType;
 			/**
 			 * Opens the system file picker, then `uploadFiles`. `accept`
 			 * narrows the picker — `['video/*']` from the slash menu's Video
 			 * item — and never widens what the extension accepts.
 			 */
-			openUploadPicker: (accept?: string[]) => ReturnType;
+			openUploadPicker: (
+				accept?: string[],
+				options?: UploadFilesOptions
+			) => ReturnType;
 			/** Aborts an in-flight upload. */
 			cancelUpload: (id: string) => ReturnType;
 			/** Runs a failed upload again, at the position it still holds. */
@@ -402,6 +436,47 @@ const altFromFileName = (name: string): string => {
 	return base.length > 0 ? base : name;
 };
 
+/** The blocks a file can replace the source of. */
+const REPLACEABLE: ReadonlySet<string> = new Set([
+	'image',
+	VIDEO_NODE,
+	AUDIO_NODE,
+	ATTACHMENT_NODE
+]);
+
+/**
+ * Puts an uploaded file into the block at `pos`, which stays the same type.
+ * Its size, alignment and caption stay, and so do its alt text and title;
+ * a file's name, size and type follow the new file.
+ */
+const replaceWithUpload = (
+	editor: Editor,
+	pos: number,
+	target: ProseMirrorNode,
+	file: File,
+	result: UploadResult
+) => {
+	const name = target.type.name;
+	const uploaded =
+		uploadedContent(editor.schema, file, result, name).attrs ?? {};
+	const own =
+		name === ATTACHMENT_NODE
+			? { name: uploaded.name, size: uploaded.size, mime: uploaded.mime }
+			: {};
+	editor
+		.chain()
+		.command(({ tr }) => {
+			tr.setNodeMarkup(pos, undefined, {
+				...target.attrs,
+				...own,
+				src: result.src
+			});
+			tr.setSelection(NodeSelection.create(tr.doc, pos));
+			return true;
+		})
+		.run();
+};
+
 const pendingPosition = (editor: Editor, id: string, fallback: number) => {
 	const state = UPLOAD_PLUGIN_KEY.getState(editor.state);
 	return state?.pending.find((entry) => entry.id === id)?.pos ?? fallback;
@@ -442,7 +517,7 @@ export const UploadExtension = /* @__PURE__ */ Extension.create<
 			this.options.onError?.(failure);
 		};
 
-		const run = (files: File[], at: number) => {
+		const run = (files: File[], at: number, replace = false) => {
 			const { adapter, accept, maxBytes } = this.options;
 			const editor = this.editor;
 
@@ -464,7 +539,7 @@ export const UploadExtension = /* @__PURE__ */ Extension.create<
 			});
 			rejected.forEach(report);
 
-			for (const file of accepted) {
+			for (const file of replace ? accepted.slice(0, 1) : accepted) {
 				void uploadOne(
 					editor,
 					this.storage.controllers,
@@ -472,18 +547,24 @@ export const UploadExtension = /* @__PURE__ */ Extension.create<
 					file,
 					at,
 					report,
-					this.options.labels.upload
+					this.options.labels.upload,
+					undefined,
+					replace
 				);
 			}
 		};
 
 		return {
 			uploadFiles:
-				(files, at) =>
+				(files, at, options) =>
 				({ editor }) => {
 					const list = Array.from(files);
 					if (list.length === 0) return false;
-					run(list, at ?? editor.state.selection.from);
+					run(
+						list,
+						at ?? editor.state.selection.from,
+						options?.replace === true
+					);
 					return true;
 				},
 
@@ -521,7 +602,8 @@ export const UploadExtension = /* @__PURE__ */ Extension.create<
 						this.options.labels.upload,
 						// Same id, so the entry keeps the position it has been
 						// mapping all along.
-						id
+						id,
+						entry.replace
 					);
 					return true;
 				},
@@ -546,13 +628,16 @@ export const UploadExtension = /* @__PURE__ */ Extension.create<
 				},
 
 			openUploadPicker:
-				(accept) =>
+				(accept, options) =>
 				({ editor }) => {
 					if (typeof document === 'undefined') return false;
+					// Read now: by the time a file is chosen, the selection
+					// may have moved.
+					const at = editor.state.selection.from;
 
 					const input = document.createElement('input');
 					input.type = 'file';
-					input.multiple = true;
+					input.multiple = options?.replace !== true;
 					input.accept = (
 						accept ?? acceptOf(editor.schema, this.options.accept)
 					).join(',');
@@ -564,7 +649,7 @@ export const UploadExtension = /* @__PURE__ */ Extension.create<
 					input.addEventListener('change', () => {
 						const files = input.files;
 						if (files && files.length > 0) {
-							editor.commands.uploadFiles(files);
+							editor.commands.uploadFiles(files, at, options);
 						}
 						input.remove();
 					});
@@ -605,7 +690,8 @@ export const UploadExtension = /* @__PURE__ */ Extension.create<
 										pos: meta.pos,
 										progress: null,
 										error: null,
-										file: meta.file
+										file: meta.file,
+										replace: meta.replace
 									}
 								]
 							};
@@ -746,7 +832,8 @@ const uploadOne = async (
 	at: number,
 	report: (failure: UploadFailure) => void,
 	labels: UploadLabels,
-	existingId?: string
+	existingId?: string,
+	replace = false
 ): Promise<void> => {
 	const id = existingId ?? nextUploadId();
 	const controller = new AbortController();
@@ -764,7 +851,14 @@ const uploadOne = async (
 		// starting a new one wherever the selection happens to be now.
 		dispatch({ type: 'progress', id, progress: 0 });
 	} else {
-		dispatch({ type: 'start', id, name: file.name, pos: at, file });
+		dispatch({
+			type: 'start',
+			id,
+			name: file.name,
+			pos: at,
+			file,
+			replace
+		});
 	}
 
 	const finish = () => {
@@ -813,6 +907,12 @@ const uploadOne = async (
 		// insertion point.
 		const position = pendingPosition(editor, id, at);
 		finish();
+
+		const target = replace ? editor.state.doc.nodeAt(position) : null;
+		if (target && REPLACEABLE.has(target.type.name)) {
+			replaceWithUpload(editor, position, target, file, result);
+			return;
+		}
 
 		editor
 			.chain()

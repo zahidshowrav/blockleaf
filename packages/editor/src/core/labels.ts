@@ -193,6 +193,13 @@ export type MediaLabels = {
 	file: (name: string, size: string) => string;
 	/** The file block's download button, from what `file` returns. */
 	download: (file: string) => string;
+	/** The toolbar button that renames a file or titles an audio clip. */
+	rename: string;
+	/** Accessible names of the rename field, for a file and an audio clip. */
+	fileName: string;
+	audioTitle: string;
+	/** The button that saves the new name. */
+	applyRename: string;
 };
 
 export type EmbedLabels = {
@@ -232,6 +239,11 @@ export type MediaPickerLabels = {
 	invalid: string;
 	/** Shown for a video or music page, such as YouTube, under image or file. */
 	notAFile: string;
+	/**
+	 * The toolbar button that puts a new file or address into the selected
+	 * block, by kind, and for an embed.
+	 */
+	replace: Record<MediaKind | 'embed', string>;
 };
 
 export type LinkLabels = {
@@ -464,10 +476,11 @@ export type BlockleafLabels = {
 		frame?: Partial<EmbedLabels['frame']>;
 	};
 	mediaPicker?: Partial<
-		Omit<MediaPickerLabels, 'uploadButton' | 'embedButton'>
+		Omit<MediaPickerLabels, 'uploadButton' | 'embedButton' | 'replace'>
 	> & {
 		uploadButton?: Partial<MediaPickerLabels['uploadButton']>;
 		embedButton?: Partial<MediaPickerLabels['embedButton']>;
+		replace?: Partial<MediaPickerLabels['replace']>;
 	};
 	link?: Partial<LinkLabels>;
 	upload?: Partial<UploadLabels>;
@@ -670,7 +683,11 @@ export const defaultLabels: ResolvedLabels = {
 		audio: 'Audio',
 		video: 'Video',
 		file: (name, size) => (size ? `${name}, ${size}` : name),
-		download: (file) => `Download ${file}`
+		download: (file) => `Download ${file}`,
+		rename: 'Rename',
+		fileName: 'File name',
+		audioTitle: 'Audio title',
+		applyRename: 'Save name'
 	},
 	embeds: {
 		frame: {
@@ -720,7 +737,14 @@ export const defaultLabels: ResolvedLabels = {
 			file: 'Embed file'
 		},
 		invalid: 'Use a link that starts with https://.',
-		notAFile: 'This link is a page, not a file. Use /embed for it.'
+		notAFile: 'This link is a page, not a file. Use /embed for it.',
+		replace: {
+			image: 'Replace image',
+			video: 'Replace video',
+			audio: 'Replace audio',
+			file: 'Replace file',
+			embed: 'Replace embed'
+		}
 	},
 	link: {
 		address: 'Link address',
@@ -907,6 +931,10 @@ export const resolveLabels = (labels?: BlockleafLabels): ResolvedLabels => ({
 		embedButton: {
 			...defaultLabels.mediaPicker.embedButton,
 			...labels?.mediaPicker?.embedButton
+		},
+		replace: {
+			...defaultLabels.mediaPicker.replace,
+			...labels?.mediaPicker?.replace
 		}
 	},
 	link: { ...defaultLabels.link, ...labels?.link },

@@ -1,0 +1,235 @@
+import type { Editor } from '@tiptap/core';
+import { useEffect, useRef, useState, type FormEvent } from 'react';
+
+import { selectedMediaType } from './actions.js';
+import { MediaSource } from './media-source.js';
+import {
+	ATTACHMENT_NODE,
+	AUDIO_NODE,
+	EMBED_NODE,
+	UPLOAD_EXTENSION_NAME
+} from '../../core/constants.js';
+import { defaultLabels, type ResolvedLabels } from '../../core/labels.js';
+import {
+	mediaKindOfNode,
+	replaceMediaLink,
+	type MediaKind
+} from '../../core/media-link.js';
+import { CheckIcon } from '../bubble-menu/icons.js';
+import type {
+	BubbleMenuPanel,
+	BubbleMenuPanelProps
+} from '../bubble-menu/types.js';
+import type { IconProps } from '../slash-menu/icons.js';
+
+/** What the device's file picker offers for each kind. */
+const ACCEPT: Record<MediaKind, string[]> = {
+	image: ['image/*'],
+	video: ['video/*'],
+	audio: ['audio/*'],
+	file: ['*/*']
+};
+
+/** The selected block's kind, `'embed'`, or `null` for anything else. */
+const replaceKind = (editor: Editor): MediaKind | 'embed' | null => {
+	const type = selectedMediaType(editor);
+	if (type === EMBED_NODE) return 'embed';
+	return type ? mediaKindOfNode(type) : null;
+};
+
+/**
+ * Puts a new file or address into the selected block, from the same Upload
+ * and Embed tabs that added it. The block keeps its size, alignment and
+ * caption. An embed has the Embed tab only.
+ */
+const ReplacePanel = ({
+	editor,
+	labels = defaultLabels,
+	onClose
+}: BubbleMenuPanelProps) => {
+	const kind = replaceKind(editor);
+	if (!kind) return null;
+	const strings = labels.mediaPicker;
+	const canUpload =
+		kind !== 'embed' &&
+		editor.extensionManager.extensions.some(
+			(extension) => extension.name === UPLOAD_EXTENSION_NAME
+		)
+			? kind
+			: null;
+	return (
+		<MediaSource
+			name={strings.replace[kind]}
+			uploadTab={strings.upload}
+			embedTab={strings.embed}
+			uploadButton={
+				canUpload ? strings.uploadButton[canUpload] : undefined
+			}
+			onUpload={() => {
+				if (kind === 'embed') return;
+				editor
+					.chain()
+					.focus()
+					.openUploadPicker(ACCEPT[kind], { replace: true })
+					.run();
+				onClose();
+			}}
+			address={kind === 'embed' ? labels.embeds.address : strings.address}
+			placeholder={
+				kind === 'embed'
+					? labels.embeds.placeholder
+					: strings.placeholder
+			}
+			submit={strings.replace[kind]}
+			onSubmit={(url) => {
+				const result = replaceMediaLink(editor, url);
+				if (result === null) {
+					onClose();
+					return null;
+				}
+				if (result === 'notAFile') return strings.notAFile;
+				return kind === 'embed'
+					? labels.embeds.unsupported
+					: strings.invalid;
+			}}
+			onCancel={onClose}
+		/>
+	);
+};
+
+/** The name a file shows, or an audio clip's title, and its field's name. */
+const nameOf = (editor: Editor) => {
+	const type = selectedMediaType(editor);
+	if (type !== ATTACHMENT_NODE && type !== AUDIO_NODE) return null;
+	const attribute = type === ATTACHMENT_NODE ? 'name' : 'title';
+	const value: unknown = editor.getAttributes(type)[attribute];
+	return { type, attribute, value: typeof value === 'string' ? value : '' };
+};
+
+/**
+ * A new name for the selected file, which is also the name it downloads
+ * under, or a title for the selected audio clip, which is its player's
+ * name for a screen reader. A file must keep a name; an empty title goes
+ * back to the player's default name.
+ */
+const RenamePanel = ({
+	editor,
+	labels = defaultLabels,
+	onClose
+}: BubbleMenuPanelProps) => {
+	const current = nameOf(editor);
+	const [value, setValue] = useState(current?.value ?? '');
+	const input = useRef<HTMLInputElement>(null);
+
+	useEffect(() => {
+		input.current?.focus();
+		input.current?.select();
+	}, []);
+
+	if (!current) return null;
+	const isFile = current.type === ATTACHMENT_NODE;
+	const label = isFile ? labels.media.fileName : labels.media.audioTitle;
+
+	const save = (event: FormEvent) => {
+		event.preventDefault();
+		const name = value.trim();
+		if (isFile && !name) return;
+		editor
+			.chain()
+			.focus()
+			.updateAttributes(current.type, {
+				[current.attribute]: name || null
+			})
+			.run();
+		onClose();
+	};
+
+	return (
+		<form
+			className="blockleaf-bubble-menu__panel"
+			onSubmit={save}
+			onKeyDown={(event) => {
+				if (event.key === 'Escape') {
+					event.preventDefault();
+					event.stopPropagation();
+					onClose();
+				}
+			}}
+		>
+			<input
+				ref={input}
+				type="text"
+				className="blockleaf-bubble-menu__panel-input"
+				aria-label={label}
+				placeholder={label}
+				required={isFile}
+				value={value}
+				onChange={(event) => setValue(event.target.value)}
+			/>
+			<button
+				type="submit"
+				className="blockleaf-bubble-menu__button"
+				title={labels.media.applyRename}
+				aria-label={labels.media.applyRename}
+			>
+				<CheckIcon aria-hidden="true" />
+			</button>
+		</form>
+	);
+};
+
+const strokeProps = {
+	viewBox: '0 0 24 24',
+	width: '16',
+	height: '16',
+	fill: 'none',
+	stroke: 'currentColor',
+	strokeWidth: '2',
+	strokeLinecap: 'round',
+	strokeLinejoin: 'round'
+} as const;
+
+/** Two arrows chasing each other: swap this for another. */
+const ReplaceIcon = (props: IconProps) => (
+	<svg
+		{...strokeProps}
+		{...props}
+	>
+		<path d="M4 9a8 8 0 0 1 14-4l2 2M20 3v4h-4M20 15a8 8 0 0 1-14 4l-2-2M4 21v-4h4" />
+	</svg>
+);
+
+/** A text cursor in a field. */
+const RenameIcon = (props: IconProps) => (
+	<svg
+		{...strokeProps}
+		{...props}
+	>
+		<path d="M4 7h11M4 17h11M4 7v10M15 7v10M19 5v14M17 5h4M17 19h4" />
+	</svg>
+);
+
+/** The Replace button and panel, for an image, video, audio, file or embed. */
+export const createReplacePanel = (
+	labels: ResolvedLabels = defaultLabels
+): BubbleMenuPanel => ({
+	id: 'replace',
+	label: (editor) => {
+		const kind = replaceKind(editor);
+		return kind ? labels.mediaPicker.replace[kind] : '';
+	},
+	icon: ReplaceIcon,
+	isAvailable: (editor) => replaceKind(editor) !== null,
+	component: ReplacePanel
+});
+
+/** The Rename button and panel, for a file or an audio clip. */
+export const createRenamePanel = (
+	labels: ResolvedLabels = defaultLabels
+): BubbleMenuPanel => ({
+	id: 'rename',
+	label: () => labels.media.rename,
+	icon: RenameIcon,
+	isAvailable: (editor) => nameOf(editor) !== null,
+	component: RenamePanel
+});

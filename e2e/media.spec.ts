@@ -165,6 +165,175 @@ test.describe('media blocks', () => {
 		);
 	});
 
+	test('Replace video puts a new address in, keeping the size, alignment and caption', async ({
+		page
+	}) => {
+		await page.route(/youtube-nocookie\.com/, (route) =>
+			route.fulfill({ contentType: 'text/html', body: '<html></html>' })
+		);
+		await open(page, '/?media&embeds');
+		await dropFile(page, 'launch.mp4', 'start', 'video/mp4');
+		const video = page.locator(`${EDITOR} video`);
+		await expect(video).toBeVisible({ timeout: 10000 });
+		await video.click({ position: { x: 150, y: 16 } });
+		const toolbar = page.getByRole('toolbar', { name: 'Media' });
+		await toolbar.getByRole('button', { name: 'Align centre' }).click();
+		await toolbar.getByRole('button', { name: 'Add caption' }).click();
+		await page.keyboard.type('Launch day');
+		await video.click({ position: { x: 150, y: 16 } });
+
+		await toolbar.getByRole('button', { name: 'Replace video' }).click();
+		const tabs = page.locator('.blockleaf-bubble-menu [role="tab"]');
+		await expect(tabs).toHaveText(['Upload', 'Embed']);
+		await expect(
+			page.getByRole('button', { name: 'Upload video' })
+		).toBeFocused();
+		const results = await new AxeBuilder({ page })
+			.include('.blockleaf-bubble-menu')
+			.analyze();
+		expect(results.violations).toEqual([]);
+
+		await page.getByRole('tab', { name: 'Embed' }).click();
+		const field = page.getByRole('textbox', { name: 'Media address' });
+		await field.fill('http://cdn.test/b.mp4');
+		await field.press('Enter');
+		await expect(page.getByRole('alert')).toContainText('https://');
+		await field.fill('https://cdn.test/b.mp4');
+		await field.press('Enter');
+		await expect(video).toHaveAttribute('src', 'https://cdn.test/b.mp4');
+		await expect(video).toHaveAttribute('data-align', 'center');
+		await expect(page.locator(`${EDITOR} figcaption`)).toHaveText(
+			'Launch day'
+		);
+
+		// A video page turns the block into an embed, in the same place.
+		await expect(toolbar).toBeVisible();
+		await toolbar.getByRole('button', { name: 'Replace video' }).click();
+		await page.getByRole('tab', { name: 'Embed' }).click();
+		await field.fill('https://youtu.be/dQw4w9WgXcQ');
+		await field.press('Enter');
+		const frame = page.locator(`${EDITOR} figure iframe.blockleaf-embed`);
+		await expect(frame).toHaveAttribute('data-align', 'center');
+		await expect(page.locator(`${EDITOR} video`)).toHaveCount(0);
+		await expect(page.locator(`${EDITOR} figcaption`)).toHaveText(
+			'Launch day'
+		);
+
+		// An embed's Replace takes an address only.
+		await expect(toolbar).toBeVisible();
+		await toolbar.getByRole('button', { name: 'Replace embed' }).click();
+		await expect(
+			page.locator('.blockleaf-bubble-menu [role="tab"]')
+		).toHaveText(['Embed']);
+		const address = page.getByRole('textbox', { name: 'Embed address' });
+		await expect(address).toBeFocused();
+		await address.fill('https://example.com/nothing');
+		await address.press('Enter');
+		await expect(page.getByRole('alert')).toContainText(
+			'cannot be embedded'
+		);
+		await address.press('Escape');
+		await expect(toolbar).toBeVisible();
+	});
+
+	test('Replace video uploads a new file into the same block', async ({
+		page
+	}) => {
+		await open(page);
+		await dropFile(page, 'old.mp4', 'start', 'video/mp4');
+		const video = page.locator(`${EDITOR} video`);
+		await expect(video).toHaveAttribute('src', '/media/old.mp4', {
+			timeout: 10000
+		});
+		await video.click({ position: { x: 150, y: 16 } });
+		const toolbar = page.getByRole('toolbar', { name: 'Media' });
+		await toolbar.getByRole('button', { name: 'Align right' }).click();
+		const [chooser] = await Promise.all([
+			page.waitForEvent('filechooser'),
+			(async () => {
+				await toolbar
+					.getByRole('button', { name: 'Replace video' })
+					.click();
+				await page
+					.getByRole('button', { name: 'Upload video' })
+					.click();
+			})()
+		]);
+		expect(chooser.isMultiple()).toBe(false);
+		await chooser.setFiles({
+			name: 'new.mp4',
+			mimeType: 'video/mp4',
+			buffer: Buffer.from([0, 0, 0, 24])
+		});
+		await expect(video).toHaveAttribute('src', '/media/new.mp4', {
+			timeout: 10000
+		});
+		await expect(video).toHaveAttribute('data-align', 'right');
+		await expect(page.locator(`${EDITOR} video`)).toHaveCount(1);
+	});
+
+	test('the image toolbar offers Replace image, with the same tabs', async ({
+		page
+	}) => {
+		await open(page, '/?media&embeds');
+		await dropFile(page, 'old.png', 'start', 'image/png');
+		const image = page.locator(`${EDITOR} img`);
+		await expect(image).toBeVisible({ timeout: 10000 });
+		await image.click();
+		const toolbar = page.getByRole('toolbar', { name: 'Image' });
+		await toolbar.getByRole('button', { name: 'Replace image' }).click();
+		await expect(
+			page.locator('.blockleaf-bubble-menu [role="tab"]')
+		).toHaveText(['Upload', 'Embed']);
+		await page.getByRole('tab', { name: 'Embed' }).click();
+		const field = page.getByRole('textbox', { name: 'Media address' });
+		await field.fill('https://youtu.be/dQw4w9WgXcQ');
+		await field.press('Enter');
+		await expect(page.getByRole('alert')).toContainText('not a file');
+		await field.fill('https://cdn.test/new.png');
+		await field.press('Enter');
+		await expect(image).toHaveAttribute('src', 'https://cdn.test/new.png');
+		await expect(page.locator(`${EDITOR} img`)).toHaveCount(1);
+	});
+
+	test('a file and an audio clip can be renamed from the toolbar', async ({
+		page
+	}) => {
+		await open(page);
+		await dropFile(page, 'report.pdf', 'start', 'application/pdf');
+		const file = page.locator(`${EDITOR} .blockleaf-attachment`);
+		await expect(file).toBeVisible({ timeout: 10000 });
+		await file.locator('.blockleaf-attachment__name').click();
+		const toolbar = page.getByRole('toolbar', { name: 'Media' });
+		await toolbar.getByRole('button', { name: 'Rename' }).click();
+		const field = page.getByRole('textbox', { name: 'File name' });
+		await expect(field).toBeFocused();
+		await expect(field).toHaveValue('report.pdf');
+		await field.fill('Annual report.pdf');
+		await field.press('Enter');
+		await expect(file).toContainText('Annual report.pdf');
+		await expect(
+			file.locator('.blockleaf-attachment__download')
+		).toHaveAttribute('download', 'Annual report.pdf');
+
+		await dropFile(page, 'voice_memo.m4a', 'end', 'audio/mp4');
+		const audio = page.locator(`${EDITOR} audio`);
+		await expect(audio).toBeAttached({ timeout: 10000 });
+		await audio.click({ position: { x: 4, y: 4 } });
+		await toolbar.getByRole('button', { name: 'Rename' }).click();
+		const title = page.getByRole('textbox', { name: 'Audio title' });
+		await title.fill('Interview, part one');
+		await title.press('Enter');
+		await expect(audio).toHaveAttribute(
+			'aria-label',
+			'Interview, part one'
+		);
+
+		await expect(json(page)).toContainText(
+			'"title": "Interview, part one"'
+		);
+	});
+
 	test('the slash menu offers video, audio and file', async ({ page }) => {
 		await open(page);
 		await page.keyboard.type('/');
