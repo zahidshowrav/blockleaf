@@ -103,7 +103,10 @@ const EMBEDS: [string, RegExp][] = [
 		'spotify',
 		/^https:\/\/open\.spotify\.com\/embed\/(track|album|playlist|episode|show)\/[A-Za-z\d]{22}$/
 	],
-	['codepen', /^https:\/\/codepen\.io\/(team\/)?[\w-]+\/embed\/[A-Za-z\d]+$/]
+	[
+		'codepen',
+		/^https:\/\/codepen\.io\/((team\/)?[\w-]+\/embed\/[A-Za-z\d]+|editor\/[\w-]+\/embed\/[\da-f]{8}-[\da-f]{4}-[\da-f]{4}-[\da-f]{4}-[\da-f]{12})$/
+	]
 ];
 
 /** The provider a player address belongs to, or `null` when it is not on the list. */

@@ -131,8 +131,16 @@ describe('the provider list', () => {
 			'https://codepen.io/team/codepen/embed/PNaGbb'
 		],
 		[
+			'https://codepen.io/editor/chriscoyier/pen/01a2151d-24db-751e-b43a-22c1800a9fd5',
+			'https://codepen.io/editor/chriscoyier/embed/01a2151d-24db-751e-b43a-22c1800a9fd5'
+		],
+		[
 			'https://codepen.io/editor/someone/pen/019d657e-d7bc-746a-9bc3-4df2244c97cc/24ac30a5aad27b2b927702d3557c6e70',
-			'https://codepen.io/someone/embed/24ac30a5aad27b2b927702d3557c6e70'
+			'https://codepen.io/editor/someone/embed/019d657e-d7bc-746a-9bc3-4df2244c97cc'
+		],
+		[
+			'https://codepen.io/chriscoyier/embed/01A2151D-24DB-751E-B43A-22C1800A9FD5',
+			'https://codepen.io/editor/chriscoyier/embed/01a2151d-24db-751e-b43a-22c1800a9fd5'
 		]
 	])('turns %s into its player address', (page, player) => {
 		expect(toEmbedSrc(page)).toBe(player);
@@ -152,6 +160,8 @@ describe('the provider list', () => {
 		'https://codepen.io/team/pen/abc',
 		'https://codepen.io/someone/collection/abc',
 		'https://codepen.io/someone/embed/abc-def',
+		'https://codepen.io/editor/someone/pen/abc',
+		'https://codepen.io/editor/team/codepen/pen/01a2151d-24db-751e-b43a-22c1800a9fd5',
 		'not a url',
 		''
 	])('refuses %s', (input) => {

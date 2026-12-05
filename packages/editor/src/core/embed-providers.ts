@@ -17,7 +17,8 @@ export const EMBED_PROVIDERS = {
 	loom: /^https:\/\/www\.loom\.com\/embed\/[\da-f]{32}$/,
 	spotify:
 		/^https:\/\/open\.spotify\.com\/embed\/(track|album|playlist|episode|show)\/[A-Za-z\d]{22}$/,
-	codepen: /^https:\/\/codepen\.io\/(team\/)?[\w-]+\/embed\/[A-Za-z\d]+$/
+	codepen:
+		/^https:\/\/codepen\.io\/((team\/)?[\w-]+\/embed\/[A-Za-z\d]+|editor\/[\w-]+\/embed\/[\da-f]{8}-[\da-f]{4}-[\da-f]{4}-[\da-f]{4}-[\da-f]{12})$/
 } as const;
 
 export type EmbedProvider = keyof typeof EMBED_PROVIDERS;
@@ -76,23 +77,28 @@ const vimeo = (url: URL, host: string, path: string[]): string | null => {
 /** The ways CodePen shows one pen: its page, full screen, details, or embedded. */
 const PEN_VIEWS = new Set(['pen', 'full', 'details', 'embed']);
 
+/** A CodePen 2.0 pen's id: a UUID, in lower case. */
+const PEN_2_ID = /^[\da-f]{8}-[\da-f]{4}-[\da-f]{4}-[\da-f]{4}-[\da-f]{12}$/i;
+
 const codepen = (path: string[]): string | null => {
-	let parts = path;
-	// A pen in CodePen 2.0's editor: `editor/<user>/pen/<editor id>/<slug>`.
-	// The slug at the end is the pen's id everywhere else; the long editor
-	// id in front of it is not, so a link without the slug is refused.
-	if (parts[0] === 'editor') {
-		const [, user, view, , slug] = parts;
-		parts = user && view && slug ? [user, view, slug] : [];
+	// A pen in CodePen 2.0's editor: `editor/<user>/pen/<id>`, sometimes
+	// with a short hash after the id. Its embed is
+	// `editor/<user>/embed/<id>`, which shows the code beside the preview.
+	// A 2.0 id under a classic `<user>/embed/` path is the same pen.
+	const editor = path[0] === 'editor' ? path.slice(1) : path;
+	const [user, view, id] = editor;
+	if (user && view && PEN_VIEWS.has(view) && id && PEN_2_ID.test(id)) {
+		return `https://codepen.io/editor/${user}/embed/${id.toLowerCase()}`;
 	}
+	if (path[0] === 'editor') return null;
 	// A team's pen has `team/<name>` where a person's has `<user>`.
-	const owner = parts[0] === 'team' ? `team/${parts[1] ?? ''}` : parts[0];
-	let rest = parts.slice(parts[0] === 'team' ? 2 : 1);
+	const owner = path[0] === 'team' ? `team/${path[1] ?? ''}` : path[0];
+	let rest = path.slice(path[0] === 'team' ? 2 : 1);
 	// The embed's own `embed/preview/<slug>`, which starts on the result.
 	if (rest[0] === 'embed' && rest[1] === 'preview')
 		rest = ['embed', rest[2] ?? ''];
-	const [view, slug] = rest;
-	return owner && view && PEN_VIEWS.has(view) && slug
+	const [classicView, slug] = rest;
+	return owner && classicView && PEN_VIEWS.has(classicView) && slug
 		? `https://codepen.io/${owner}/embed/${slug}`
 		: null;
 };

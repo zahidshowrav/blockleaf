@@ -3,4 +3,4 @@
 '@blockleaf/renderer': patch
 ---
 
-Embeds: CodePen links to a team's pen, a full-page or details view, and CodePen 2.0 editor links with the pen's short id now embed.
+Embeds: CodePen links to a team's pen, a full-page or details view, and CodePen 2.0 editor links now embed. A 2.0 pen shows its code beside the preview.

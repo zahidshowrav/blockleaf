@@ -136,6 +136,8 @@ describe('embedProviderOf agrees with the editor', () => {
 		'https://codepen.io/someone/pen/abcDEF1',
 		'https://codepen.io/team/codepen/embed/PNaGbb',
 		'https://codepen.io/team/embed/PNaGbb',
+		'https://codepen.io/editor/someone/embed/01a2151d-24db-751e-b43a-22c1800a9fd5',
+		'https://codepen.io/editor/someone/embed/not-a-pen-id',
 		'javascript:alert(1)',
 		'https://evil.test',
 		''
