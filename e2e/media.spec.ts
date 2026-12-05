@@ -91,7 +91,7 @@ test.describe('media blocks', () => {
 			await dropFile(page, file, 'start', type);
 			const block = page.locator(`${EDITOR} ${selector}`);
 			await expect(block).toBeAttached({ timeout: 10000 });
-			await block.click({ position: { x: 4, y: 4 } });
+			await block.click({ position: { x: 4, y: 4 }, force: true });
 			const toolbar = page.getByRole('toolbar', { name: 'Media' });
 			await expect(toolbar).toBeVisible();
 
@@ -145,7 +145,7 @@ test.describe('media blocks', () => {
 
 		// Near the top middle: the controls are along the bottom, and the
 		// drag handle sits over the top-left corner when there is no gutter.
-		await video.click({ position: { x: 150, y: 16 } });
+		await video.click({ position: { x: 150, y: 16 }, force: true });
 		const toolbar = page.getByRole('toolbar', { name: 'Media' });
 		await expect(toolbar).toBeVisible();
 
@@ -175,12 +175,12 @@ test.describe('media blocks', () => {
 		await dropFile(page, 'launch.mp4', 'start', 'video/mp4');
 		const video = page.locator(`${EDITOR} video`);
 		await expect(video).toBeVisible({ timeout: 10000 });
-		await video.click({ position: { x: 150, y: 16 } });
+		await video.click({ position: { x: 150, y: 16 }, force: true });
 		const toolbar = page.getByRole('toolbar', { name: 'Media' });
 		await toolbar.getByRole('button', { name: 'Align centre' }).click();
 		await toolbar.getByRole('button', { name: 'Add caption' }).click();
 		await page.keyboard.type('Launch day');
-		await video.click({ position: { x: 150, y: 16 } });
+		await video.click({ position: { x: 150, y: 16 }, force: true });
 
 		await toolbar.getByRole('button', { name: 'Replace video' }).click();
 		const tabs = page.locator('.blockleaf-bubble-menu [role="tab"]');
@@ -245,7 +245,7 @@ test.describe('media blocks', () => {
 		await expect(video).toHaveAttribute('src', '/media/old.mp4', {
 			timeout: 10000
 		});
-		await video.click({ position: { x: 150, y: 16 } });
+		await video.click({ position: { x: 150, y: 16 }, force: true });
 		const toolbar = page.getByRole('toolbar', { name: 'Media' });
 		await toolbar.getByRole('button', { name: 'Align right' }).click();
 		const [chooser] = await Promise.all([
@@ -319,7 +319,7 @@ test.describe('media blocks', () => {
 		await dropFile(page, 'voice_memo.m4a', 'end', 'audio/mp4');
 		const audio = page.locator(`${EDITOR} audio`);
 		await expect(audio).toBeAttached({ timeout: 10000 });
-		await audio.click({ position: { x: 4, y: 4 } });
+		await audio.click({ position: { x: 4, y: 4 }, force: true });
 		await toolbar.getByRole('button', { name: 'Rename' }).click();
 		const title = page.getByRole('textbox', { name: 'Audio title' });
 		await title.fill('Interview, part one');
@@ -332,6 +332,31 @@ test.describe('media blocks', () => {
 		await expect(json(page)).toContainText(
 			'"title": "Interview, part one"'
 		);
+	});
+
+	test('a click on a player selects its block again later', async ({
+		page
+	}) => {
+		await open(page);
+		await dropFile(page, 'launch.mp4', 'start', 'video/mp4');
+		await dropFile(page, 'voice_memo.m4a', 'end', 'audio/mp4');
+		const toolbar = page.getByRole('toolbar', { name: 'Media' });
+		for (const selector of ['audio', 'video']) {
+			const player = page.locator(`${EDITOR} ${selector}`);
+			await expect(player).toBeAttached({ timeout: 10000 });
+			// Elsewhere first, so the block has lost the selection.
+			await page.locator(`${EDITOR} p`).last().click();
+			await expect(player).not.toHaveClass(/ProseMirror-selectednode/);
+			// On the controls, along the bottom of the player.
+			const box = (await player.boundingBox())!;
+			await page.mouse.click(
+				box.x + box.width / 2,
+				box.y + box.height - 8
+			);
+			await expect(player).toHaveClass(/ProseMirror-selectednode/);
+			await expect(toolbar).toBeVisible();
+			await expect(page.locator('.blockleaf-resize')).toBeVisible();
+		}
 	});
 
 	test('the slash menu offers video, audio and file', async ({ page }) => {

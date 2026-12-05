@@ -16,6 +16,7 @@ import {
 	renderMediaWidth,
 	type MediaWidth
 } from '../media-width.js';
+import { playerPressPlugin } from '../player-press.js';
 import { type ImageAlign } from './image.js';
 
 export interface EmbedAttributes {
@@ -245,42 +246,15 @@ export const Embed = /* @__PURE__ */ Node.create<EmbedOptions>({
 	addProseMirrorPlugins() {
 		const { editor, options } = this;
 		return [
+			// A click on an unselected frame selects the block.
+			playerPressPlugin(
+				editor,
+				'blockleafEmbedPress',
+				'iframe.blockleaf-embed'
+			),
 			new Plugin({
 				key: new PluginKey('blockleafEmbed'),
 				props: {
-					handleDOMEvents: {
-						// While editing, an unselected frame lets clicks through
-						// (see the stylesheet), so the press lands on the editor,
-						// which would place a caret beside the block. Select the
-						// block whose frame is under the pointer instead.
-						mousedown: (view, event) => {
-							if (!view.editable || event.button !== 0)
-								return false;
-							const frames =
-								view.dom.querySelectorAll<HTMLElement>(
-									'iframe.blockleaf-embed:not(.ProseMirror-selectednode)'
-								);
-							for (const frame of frames) {
-								const box = frame.getBoundingClientRect();
-								if (
-									event.clientX < box.left ||
-									event.clientX > box.right ||
-									event.clientY < box.top ||
-									event.clientY > box.bottom
-								) {
-									continue;
-								}
-								event.preventDefault();
-								editor
-									.chain()
-									.focus()
-									.setNodeSelection(view.posAtDOM(frame, 0))
-									.run();
-								return true;
-							}
-							return false;
-						}
-					},
 					handlePaste: (view, event) => {
 						if (!options.pasteToEmbed) return false;
 						const text =

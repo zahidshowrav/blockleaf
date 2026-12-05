@@ -376,10 +376,13 @@
 	margin-inline: auto 0;
 }
 
-/* While editing, a click on a frame selects the block rather than reaching
-   the other site's page. Once selected, the player can be used. */
+/* While editing, a click on a frame or a player selects the block rather
+   than reaching the other site's page or the player's controls, which keep
+   it from the editor. Once selected, the player can be used. */
 .blockleaf-editor__content[contenteditable='true']
-	.blockleaf-embed:not(.ProseMirror-selectednode) {
+	:is(.blockleaf-embed, .blockleaf-video, .blockleaf-audio):not(
+		.ProseMirror-selectednode
+	) {
 	pointer-events: none;
 }
 

@@ -4,6 +4,7 @@ import { AUDIO_NODE, CAPTIONABLE_GROUP } from '../constants.js';
 import { defaultLabels, type ResolvedLabels } from '../labels.js';
 import { sanitizeMediaSrc } from '../media-src.js';
 import { boxSizeAttributes, type MediaWidth } from '../media-width.js';
+import { playerPressPlugin } from '../player-press.js';
 
 export interface AudioAttributes {
 	src: string;
@@ -110,6 +111,16 @@ export const Audio = /* @__PURE__ */ Node.create<AudioOptions>({
 
 	renderText() {
 		return '';
+	},
+
+	addProseMirrorPlugins() {
+		return [
+			playerPressPlugin(
+				this.editor,
+				'blockleafAudioPress',
+				'audio.blockleaf-audio'
+			)
+		];
 	},
 
 	addCommands() {
