@@ -4,6 +4,7 @@ import { type Node as ProseMirrorNode } from '@tiptap/pm/model';
 import { ATTACHMENT_NODE, CAPTIONABLE_GROUP } from '../constants.js';
 import { defaultLabels, type ResolvedLabels } from '../labels.js';
 import { sanitizeMediaSrc } from '../media-src.js';
+import { boxSizeAttributes, type MediaWidth } from '../media-width.js';
 
 export interface AttachmentAttributes {
 	src: string;
@@ -13,6 +14,9 @@ export interface AttachmentAttributes {
 	size?: number | null;
 	/** The MIME type, if known — `application/pdf`. */
 	mime?: string | null;
+	/** Pixels, or `'full'` for the width of the page. */
+	width?: MediaWidth | null;
+	align?: 'left' | 'center' | 'right' | null;
 }
 
 export interface AttachmentOptions {
@@ -37,6 +41,12 @@ const parseSize = (value: string | null): number | null => {
 	return Number.isInteger(parsed) && parsed >= 0 ? parsed : null;
 };
 
+/** The file's address: the block's own `href`, or its download link's. */
+const hrefOf = (element: HTMLElement): string | null =>
+	element.getAttribute('href') ??
+	element.querySelector(`.${CLASS_NAME}__download`)?.getAttribute('href') ??
+	null;
+
 /** The name, falling back to the last part of the address. */
 const nameOf = (element: HTMLElement): string => {
 	const stored =
@@ -44,15 +54,22 @@ const nameOf = (element: HTMLElement): string => {
 		element.querySelector(`.${CLASS_NAME}__name`)?.textContent ??
 		'';
 	if (stored.trim()) return stored.trim();
-	const href = element.getAttribute('href') ?? '';
+	const href = hrefOf(element) ?? '';
 	return (
 		decodeURIComponent(href.split(/[?#]/)[0]?.split('/').pop() ?? '') ||
 		href
 	);
 };
 
-/** The anchor's attributes, name and size text, for `renderHTML` and the node view alike. */
-const anchorOf = (
+/**
+ * The block's attributes, its name and size text, and its download link's
+ * attributes, for `renderHTML` and the node view alike.
+ *
+ * The block is a box, not a link: only the button at its end downloads. A
+ * file on another site may open in a tab instead, since browsers ignore a
+ * download name across sites, so the link never replaces the page.
+ */
+const partsOf = (
 	node: ProseMirrorNode,
 	options: AttachmentOptions,
 	HTMLAttributes: Record<string, unknown>
@@ -72,11 +89,17 @@ const anchorOf = (
 		size,
 		attributes: mergeAttributes(options.HTMLAttributes, HTMLAttributes, {
 			'data-type': ATTACHMENT_NODE,
-			class: CLASS_NAME,
+			class: CLASS_NAME
+		}),
+		link: {
+			class: `${CLASS_NAME}__download`,
 			...(src ? { href: src } : {}),
 			download: name,
-			'aria-label': labels.media.file(name, size)
-		})
+			target: '_blank',
+			rel: 'noopener noreferrer',
+			'aria-label': labels.media.download(labels.media.file(name, size)),
+			title: labels.media.download(name)
+		}
 	};
 };
 
@@ -106,10 +129,10 @@ export const Attachment = /* @__PURE__ */ Node.create<AttachmentOptions>({
 			src: {
 				default: null,
 				parseHTML: (element) => {
-					const src = element.getAttribute('href');
+					const src = hrefOf(element);
 					return src ? sanitizeMediaSrc(src) : null;
 				},
-				// Written by `renderHTML` below, as `href`.
+				// Written by `renderHTML` below, as the download link's `href`.
 				renderHTML: () => ({})
 			},
 			name: {
@@ -133,19 +156,23 @@ export const Attachment = /* @__PURE__ */ Node.create<AttachmentOptions>({
 					typeof attributes.mime === 'string' && attributes.mime
 						? { 'data-mime': attributes.mime }
 						: {}
-			}
+			},
+			// Pixels or `'full'`, and an alignment, as on a video.
+			...boxSizeAttributes()
 		};
 	},
 
 	parseHTML() {
 		return [
 			{
-				tag: `a[data-type="${ATTACHMENT_NODE}"]`,
+				// The block as it is written now, and the single link it was
+				// written as before.
+				tag: `[data-type="${ATTACHMENT_NODE}"]`,
 				// Above the default 50: ProseMirror tries mark rules first,
 				// and the link mark's `a[href]` would read the block as a link.
 				priority: 60,
 				getAttrs: (element) => {
-					const href = element.getAttribute('href');
+					const href = hrefOf(element);
 					return href !== null && sanitizeMediaSrc(href) !== null
 						? null
 						: false;
@@ -155,16 +182,17 @@ export const Attachment = /* @__PURE__ */ Node.create<AttachmentOptions>({
 	},
 
 	renderHTML({ node, HTMLAttributes }) {
-		const { attributes, name, size } = anchorOf(
+		const { attributes, name, size, link } = partsOf(
 			node,
 			this.options,
 			HTMLAttributes
 		);
 		return [
-			'a',
+			'div',
 			attributes,
 			['span', { class: `${CLASS_NAME}__name` }, name],
-			['span', { class: `${CLASS_NAME}__size` }, size]
+			['span', { class: `${CLASS_NAME}__size` }, size],
+			['a', link]
 		];
 	},
 
@@ -174,29 +202,43 @@ export const Attachment = /* @__PURE__ */ Node.create<AttachmentOptions>({
 
 	addNodeView() {
 		return ({ node, HTMLAttributes }) => {
-			const { attributes, name, size } = anchorOf(
+			const { attributes, name, size, link } = partsOf(
 				node,
 				this.options,
 				HTMLAttributes
 			);
 			// Built by hand rather than through `DOMSerializer`, to keep that
-			// import out of the bundle for one anchor and two spans.
+			// import out of the bundle for one box, two spans and a link.
 			const document_ = globalThis.document;
-			const dom = document_.createElement('a');
-			for (const [key, value] of Object.entries(attributes)) {
-				if (value !== undefined && value !== null) {
-					dom.setAttribute(key, String(value));
+			const element = (
+				tag: string,
+				attrs: Record<string, unknown>,
+				text?: string
+			) => {
+				const created = document_.createElement(tag);
+				for (const [key, value] of Object.entries(attrs)) {
+					if (value !== undefined && value !== null) {
+						created.setAttribute(key, String(value));
+					}
 				}
-			}
-			const nameElement = document_.createElement('span');
-			nameElement.className = `${CLASS_NAME}__name`;
-			nameElement.textContent = name;
-			const sizeElement = document_.createElement('span');
-			sizeElement.className = `${CLASS_NAME}__size`;
-			sizeElement.textContent = size;
-			dom.append(nameElement, sizeElement);
-			dom.addEventListener('click', (event) => event.preventDefault());
-			return { dom };
+				if (text !== undefined) created.textContent = text;
+				return created;
+			};
+			const dom = element('div', attributes);
+			const download = element('a', link);
+			dom.append(
+				element('span', { class: `${CLASS_NAME}__name` }, name),
+				element('span', { class: `${CLASS_NAME}__size` }, size),
+				download
+			);
+			return {
+				dom,
+				// The download button downloads; anywhere else on the block
+				// selects it, as for any other block.
+				stopEvent: (event: Event) =>
+					event.target instanceof globalThis.Node &&
+					download.contains(event.target)
+			};
 		};
 	},
 

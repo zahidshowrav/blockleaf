@@ -11,6 +11,7 @@ import {
 	headingLevel,
 	attachmentAttributes,
 	audioAttributes,
+	boxWidthProps,
 	embedAttributes,
 	linkPreviewAttributes,
 	imageAttributes,
@@ -523,6 +524,8 @@ export const mediaRenderers = (
 				data-id={blockId(node)}
 				src={attrs.src}
 				title={attrs.title}
+				{...boxWidthProps(attrs.width)}
+				data-align={attrs.align}
 				className="blockleaf-audio"
 				controls
 				preload="metadata"
@@ -572,19 +575,28 @@ export const mediaRenderers = (
 		const size =
 			attrs.size === undefined ? '' : labels.fileSize(attrs.size);
 		return (
-			<a
+			// A box, not a link: only the button at its end downloads.
+			<div
 				data-id={blockId(node)}
 				data-type="attachment"
-				className="blockleaf-attachment"
-				href={attrs.src}
-				download={attrs.name}
 				data-size={attrs.size}
 				data-mime={attrs.mime}
-				aria-label={labels.file(attrs.name, size)}
+				{...boxWidthProps(attrs.width)}
+				data-align={attrs.align}
+				className="blockleaf-attachment"
 			>
 				<span className="blockleaf-attachment__name">{attrs.name}</span>
 				<span className="blockleaf-attachment__size">{size}</span>
-			</a>
+				<a
+					className="blockleaf-attachment__download"
+					href={attrs.src}
+					download={attrs.name}
+					target="_blank"
+					rel="noopener noreferrer"
+					aria-label={labels.download(labels.file(attrs.name, size))}
+					title={labels.download(attrs.name)}
+				/>
+			</div>
 		);
 	}
 });

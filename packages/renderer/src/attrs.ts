@@ -102,6 +102,30 @@ export const widthAttributes = (
 			? {}
 			: { width };
 
+/**
+ * The width of an audio player or a file card, which the browser does not
+ * size from a `width` attribute: an inline style for pixels, as the editor
+ * writes it, and `data-width` for full width.
+ */
+export const boxWidthAttributes = (
+	width: number | 'full' | undefined
+): { style?: string; 'data-width'?: 'full' } =>
+	width === 'full'
+		? { 'data-width': 'full' }
+		: width === undefined
+			? {}
+			: { style: `width: ${width}px` };
+
+/** `boxWidthAttributes` as React props: the style as an object. */
+export const boxWidthProps = (
+	width: number | 'full' | undefined
+): { style?: { width: number }; 'data-width'?: 'full' } =>
+	width === 'full'
+		? { 'data-width': 'full' }
+		: width === undefined
+			? {}
+			: { style: { width } };
+
 export interface ImageAttributes {
 	src: string;
 	alt: string;
@@ -178,6 +202,8 @@ export const videoAttributes = (
 export interface AudioAttributes {
 	src: string;
 	title: string | undefined;
+	width: number | 'full' | undefined;
+	align: 'left' | 'center' | 'right' | undefined;
 }
 
 /** An audio clip's attributes, or `null` for an unsafe source. */
@@ -185,7 +211,14 @@ export const audioAttributes = (
 	node: RenderableNode
 ): AudioAttributes | null => {
 	const src = mediaSrc(node);
-	return src ? { src, title: optionalString(node.attrs?.title) } : null;
+	return src
+		? {
+				src,
+				title: optionalString(node.attrs?.title),
+				width: mediaWidth(node.attrs?.width),
+				align: mediaAlign(node.attrs?.align)
+			}
+		: null;
 };
 
 export interface AttachmentAttributes {
@@ -193,6 +226,8 @@ export interface AttachmentAttributes {
 	name: string;
 	size: number | undefined;
 	mime: string | undefined;
+	width: number | 'full' | undefined;
+	align: 'left' | 'center' | 'right' | undefined;
 }
 
 /** A file's attributes, or `null` for an unsafe source. */
@@ -209,7 +244,9 @@ export const attachmentAttributes = (
 			typeof size === 'number' && Number.isInteger(size) && size >= 0
 				? size
 				: undefined,
-		mime: optionalString(node.attrs?.mime)
+		mime: optionalString(node.attrs?.mime),
+		width: mediaWidth(node.attrs?.width),
+		align: mediaAlign(node.attrs?.align)
 	};
 };
 

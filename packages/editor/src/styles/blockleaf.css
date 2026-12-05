@@ -279,11 +279,21 @@
 	background: var(--bl-color-code-bg);
 }
 
-.blockleaf-editor__content .blockleaf-video[data-align='center'] {
+.blockleaf-editor__content
+	:is(
+		.blockleaf-video,
+		.blockleaf-audio,
+		.blockleaf-attachment
+	)[data-align='center'] {
 	margin-inline: auto;
 }
 
-.blockleaf-editor__content .blockleaf-video[data-align='right'] {
+.blockleaf-editor__content
+	:is(
+		.blockleaf-video,
+		.blockleaf-audio,
+		.blockleaf-attachment
+	)[data-align='right'] {
 	margin-inline: auto 0;
 }
 
@@ -417,14 +427,24 @@
 	border-radius: var(--bl-radius);
 }
 
+/* An audio player and a file card line up like a video: their own size by
+   default, a stored pixel width (an inline style), or full width. */
 .blockleaf-editor__content .blockleaf-audio {
 	display: block;
-	width: 100%;
+	box-sizing: border-box;
+	width: 360px;
+	max-width: 100%;
+	margin-inline: 0 auto;
 }
 
 /* A file to download (PA-14): a card with its name and size. */
 .blockleaf-editor__content .blockleaf-attachment {
 	display: flex;
+	box-sizing: border-box;
+	width: fit-content;
+	min-width: min(200px, 100%);
+	max-width: 100%;
+	margin-inline: 0 auto;
 	align-items: baseline;
 	gap: 0.75em;
 	padding: 0.625em 0.875em;
@@ -457,10 +477,39 @@
 	font-size: 0.875em;
 }
 
-/* A border, not a background: the muted size text keeps its 4.5:1 only on
-   the page's own background. */
-.blockleaf-editor__content a.blockleaf-attachment:hover {
-	border-color: var(--bl-color-accent);
+/* The download button, at the end of the file card. The block itself is
+   not a link: only this downloads. The arrow is drawn here, not in the
+   markup, so the editor and the renderer write the same HTML. */
+.blockleaf-editor__content .blockleaf-attachment__download {
+	display: inline-flex;
+	flex: none;
+	align-self: center;
+	align-items: center;
+	justify-content: center;
+	width: 1.75em;
+	height: 1.75em;
+	margin-block: -0.25em;
+	border-radius: var(--bl-radius);
+	color: var(--bl-color-muted);
+}
+
+.blockleaf-editor__content .blockleaf-attachment__download::before {
+	content: '';
+	width: 1em;
+	height: 1em;
+	background: currentColor;
+	mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='black' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M8 2v8M4.5 6.5 8 10l3.5-3.5M3 13h10'/%3E%3C/svg%3E")
+		center / contain no-repeat;
+}
+
+.blockleaf-editor__content .blockleaf-attachment__download:hover {
+	background: var(--bl-color-code-bg);
+	color: var(--bl-color-accent);
+}
+
+.blockleaf-editor__content .blockleaf-attachment__download:focus-visible {
+	outline: 2px solid var(--bl-color-accent);
+	outline-offset: 1px;
 }
 
 /* A selected media block needs an outline of its own, as an image does. */
@@ -477,6 +526,8 @@
    whatever page the document is shown on. The height follows the picture. */
 .blockleaf-editor__content .blockleaf-image[data-width='full'],
 .blockleaf-editor__content .blockleaf-video[data-width='full'],
+.blockleaf-editor__content .blockleaf-audio[data-width='full'],
+.blockleaf-editor__content .blockleaf-attachment[data-width='full'],
 .blockleaf-editor__content .blockleaf-embed[data-width='full'] {
 	width: 100%;
 }
@@ -749,6 +800,8 @@
 	.blockleaf-figure:has(
 		> .blockleaf-image,
 		> .blockleaf-video,
+		> .blockleaf-audio,
+		> .blockleaf-attachment,
 		> .blockleaf-embed
 	) {
 	width: fit-content;
@@ -767,6 +820,8 @@
 	.blockleaf-figure:has(
 		> .blockleaf-image,
 		> .blockleaf-video,
+		> .blockleaf-audio,
+		> .blockleaf-attachment,
 		> .blockleaf-embed
 	)
 	> .blockleaf-caption {

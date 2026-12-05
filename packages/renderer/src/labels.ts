@@ -20,6 +20,8 @@ export interface RendererLabels {
 	fileSize: (bytes: number) => string;
 	/** Accessible name of a file block: its name and size, if known. */
 	file: (name: string, size: string) => string;
+	/** A file's download button, from what `file` returns. */
+	download: (file: string) => string;
 	/** Accessible name of an embed's frame, from its provider. */
 	embed: (provider: string) => string;
 }
@@ -58,6 +60,7 @@ export const defaultRendererLabels: RendererLabels = {
 	audio: 'Audio',
 	fileSize,
 	file: (name, size) => (size ? `${name}, ${size}` : name),
+	download: (file) => `Download ${file}`,
 	embed: (provider) => EMBED_NAMES[provider] ?? provider
 };
 

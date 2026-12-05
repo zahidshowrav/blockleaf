@@ -59,7 +59,7 @@
 		"name": "embeds subpath, standalone (counts the toolbars the editor ships; 3.5 kB on top of the editor, 1.9 kB on top of media)",
 		"path": "dist/embeds.js",
 		"import": "{ withEmbeds }",
-		"limit": "92 kB",
+		"limit": "92.5 kB",
 		"ignore": ["react", "react-dom"]
 	},
 	{

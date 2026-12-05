@@ -5,8 +5,8 @@ icon: Film
 ---
 
 `@blockleaf/editor/media` adds three blocks — **video**, **audio** and a
-**file** to download — a toolbar for each, **resizing** for images and
-videos, and the **caption toolbar**.
+**file** to download — a toolbar for each, **resizing** for images,
+videos, audio, files and embeds, and the **caption toolbar**.
 
 ```ts
 import { presets } from '@blockleaf/editor/extensions';
@@ -102,8 +102,8 @@ editor.commands.setAttachment({
 
 ```json
 { "type": "video", "attrs": { "id": "…", "src": "https://cdn.test/launch.mp4", "poster": null, "width": "full", "align": "center" } }
-{ "type": "audio", "attrs": { "id": "…", "src": "https://cdn.test/talk.mp3", "title": "The talk" } }
-{ "type": "attachment", "attrs": { "id": "…", "src": "https://cdn.test/report.pdf", "name": "report.pdf", "size": 1572864, "mime": "application/pdf" } }
+{ "type": "audio", "attrs": { "id": "…", "src": "https://cdn.test/talk.mp3", "title": "The talk", "width": null, "align": null } }
+{ "type": "attachment", "attrs": { "id": "…", "src": "https://cdn.test/report.pdf", "name": "report.pdf", "size": 1572864, "mime": "application/pdf", "width": 320, "align": "center" } }
 ```
 
 - **Video** is stored like an image: a source, a width (pixels, or `"full"`;
@@ -113,6 +113,9 @@ editor.commands.setAttachment({
   with three players does not announce "audio" three times.
 - **A file** stores its `name`, its `size` in bytes and its `mime` type, so
   the block can say what it is before anyone downloads it.
+- **Audio and files** also store a `width` and an `align`, as a video does.
+  With no width, a player is 360 pixels wide and a file card is as wide as
+  its name.
 
 ### Sources are sanitised by the schema
 
@@ -129,22 +132,24 @@ rule, data URLs included, and an unsafe one is dropped while the video stays.
 
 ## In the editor
 
-Video and audio play in the browser's own players. A video lines up left,
-centre or right like an image; audio fills the line.
+Video and audio play in the browser's own players. Video, audio and files
+line up left, centre or right, like an image.
 
-A file is a card with its name and size. **A click selects it; it does not
-open the file.** The editor is for writing, and a stray click must not leave
-the page. Published through [the renderer](./rendering.mdx), it is an
-ordinary link with `download`.
+A file is a card with its name, its size, and a **download button** at the
+far end. **A click on the card selects it; only the button downloads.** The
+editor is for writing, and a stray click must not leave the page. The button
+opens in a new tab, so it never replaces the page either: a browser ignores
+the download name of a file on another site, and may show such a file
+instead of saving it. The browser's own download bar shows the progress.
 
 Select any of the three and a toolbar appears:
 
 | Button         | For                    |
 | -------------- | ---------------------- |
-| Align left     | video                  |
-| Align centre   | video                  |
-| Align right    | video                  |
-| Full width     | video                  |
+| Align left     | video, audio and files |
+| Align centre   | video, audio and files |
+| Align right    | video, audio and files |
+| Full width     | video, audio and files |
 | Add caption    | video, audio and files |
 | Remove caption | video, audio and files |
 | Delete         | video, audio and files |
@@ -154,7 +159,8 @@ it from the line above, as for an image.
 
 ## Resizing
 
-Select an image or a video and a handle appears on each side. Drag one to
+Select an image, a video, an audio player, a file or an embed and a handle
+appears on each side. Drag one to
 make it narrower or wider. **Only the width changes**: the height follows
 the picture's own shape, so nothing is ever stretched or squashed, and there
 is no handle on the top or bottom edge. A centred picture grows on both
@@ -163,9 +169,10 @@ sides at once, so the handle stays under your pointer.
 The width is stored when you let go, as a number of pixels in `width`. One
 drag is one undo step. A width is never drawn wider than the page, so a
 picture sized on a wide screen still fits on a phone, and never narrower
-than 64 pixels.
+than 64 pixels. An audio player stops at 240 pixels and a file card at 200,
+so their controls and names still fit.
 
-**Full width** in the image or video toolbar makes it as wide as the page.
+**Full width** in the toolbar makes the block as wide as the page.
 It is stored as `"width": "full"`, a name rather than a number: a width
 measured on your screen would be wrong on everyone else's. Press it again
 to go back to the file's own size.
@@ -254,8 +261,9 @@ blocks are always added. Their strings are under `labels.media` and
 ## Rendering
 
 [`@blockleaf/renderer`](./rendering.mdx) renders all three, on both targets,
-with no setup: `<video controls>`, `<audio controls>`, and an `<a download>`
-holding the name and size. Its `labels` name the players and write the file
+with no setup: `<video controls>`, `<audio controls>`, and a file card
+holding the name, the size and an `<a download>` button. Widths and
+alignment come through as the editor shows them. Its `labels` name the players and write the file
 size.
 
 ## What it costs

@@ -43,30 +43,97 @@ test.describe('media blocks', () => {
 		await expect(json(page)).toContainText('"type": "audio"');
 	});
 
-	test('any other file becomes a file block, and a click does not leave the page', async ({
+	test('any other file becomes a file block, with its download button at the end', async ({
 		page
 	}) => {
 		await open(page);
 		await dropFile(page, 'report.pdf', 'start', 'application/pdf');
 
-		const file = page.locator(`${EDITOR} a.blockleaf-attachment`);
+		const file = page.locator(`${EDITOR} .blockleaf-attachment`);
 		await expect(file).toBeVisible({ timeout: 10000 });
 		await expect(file).toContainText('report.pdf');
-		await expect(file).toContainText('4 B');
+		const size = file.locator('.blockleaf-attachment__size');
+		await expect(size).toHaveText('4 B');
+		const download = file.getByRole('link', {
+			name: 'Download report.pdf, 4 B'
+		});
+		await expect(download).toHaveAttribute('href', '/media/report.pdf');
+		await expect(download).toHaveAttribute('download', 'report.pdf');
 
+		// The button sits at the card's far end, with the size just before it.
+		const card = (await file.boundingBox())!;
+		const button = (await download.boundingBox())!;
+		const label = (await size.boundingBox())!;
+		expect(card.x + card.width - (button.x + button.width)).toBeLessThan(
+			16
+		);
+		expect(label.x + label.width).toBeLessThanOrEqual(button.x);
+
+		// A click on the card selects it; only the button downloads.
 		const url = page.url();
-		await file.click();
+		await file.locator('.blockleaf-attachment__name').click();
 		expect(page.url()).toBe(url);
-		await expect(
-			page.locator(
-				`${EDITOR} a.blockleaf-attachment.ProseMirror-selectednode`
-			)
-		).toBeVisible();
+		await expect(file).toHaveClass(/ProseMirror-selectednode/);
 		await expect(
 			page.getByRole('toolbar', { name: 'Media' })
 		).toBeVisible();
 		await expect(json(page)).toContainText('"mime": "application/pdf"');
 	});
+
+	for (const [name, file, type, selector] of [
+		['a file', 'report.pdf', 'application/pdf', '.blockleaf-attachment'],
+		['audio', 'voice_memo.m4a', 'audio/mp4', 'audio.blockleaf-audio']
+	] as const) {
+		test(`${name} can be resized, aligned and set to full width`, async ({
+			page
+		}) => {
+			await open(page);
+			await dropFile(page, file, 'start', type);
+			const block = page.locator(`${EDITOR} ${selector}`);
+			await expect(block).toBeAttached({ timeout: 10000 });
+			await block.click({ position: { x: 4, y: 4 } });
+			const toolbar = page.getByRole('toolbar', { name: 'Media' });
+			await expect(toolbar).toBeVisible();
+
+			await toolbar.getByRole('button', { name: 'Align right' }).click();
+			await expect(block).toHaveAttribute('data-align', 'right');
+			const content = (await page.locator(EDITOR).boundingBox())!;
+			const right = (await block.boundingBox())!;
+			expect(right.x + right.width).toBeGreaterThan(
+				content.x + content.width - 80
+			);
+
+			await toolbar.getByRole('button', { name: 'Full width' }).click();
+			await expect(block).toHaveAttribute('data-width', 'full');
+			await toolbar.getByRole('button', { name: 'Full width' }).click();
+			await expect(block).not.toHaveAttribute('data-width', 'full');
+
+			const before = (await block.boundingBox())!.width;
+			const handle = page.locator(
+				'.blockleaf-resize__handle[data-side="left"]'
+			);
+			await expect(handle).toBeVisible();
+			const box = (await handle.boundingBox())!;
+			await page.mouse.move(
+				box.x + box.width / 2,
+				box.y + box.height / 2
+			);
+			await page.mouse.down();
+			await page.mouse.move(box.x - 120, box.y + box.height / 2, {
+				steps: 5
+			});
+			await page.mouse.up();
+			await expect(json(page)).toContainText(/"width": \d+/);
+			await expect
+				.poll(async () => (await block.boundingBox())!.width)
+				.toBeGreaterThan(before + 100);
+
+			await toolbar.getByRole('button', { name: 'Add caption' }).click();
+			await expect(
+				page.locator(`${EDITOR} figure ${selector}`)
+			).toBeAttached();
+		});
+	}
 
 	test('a selected video can be aligned and captioned from its toolbar', async ({
 		page

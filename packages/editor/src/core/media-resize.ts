@@ -10,17 +10,21 @@ import {
 import { type EditorView } from '@tiptap/pm/view';
 
 import {
+	ATTACHMENT_NODE,
+	AUDIO_NODE,
 	EMBED_NODE,
 	MEDIA_RESIZE_EXTENSION_NAME,
 	VIDEO_NODE
 } from './constants.js';
 import { FULL_WIDTH, readMediaWidth, type MediaWidth } from './media-width.js';
 
-/** The blocks a resize applies to: pictures that have a shape. */
+/** The blocks a resize applies to. */
 const RESIZABLE: ReadonlySet<string> = new Set([
 	'image',
 	VIDEO_NODE,
-	EMBED_NODE
+	EMBED_NODE,
+	AUDIO_NODE,
+	ATTACHMENT_NODE
 ]);
 
 /** Narrower than this and a picture stops being one. */
@@ -33,18 +37,18 @@ declare module '@tiptap/core' {
 	interface Commands<ReturnType> {
 		mediaResize: {
 			/**
-			 * Sets the selected image's or video's width: pixels, `'full'`,
-			 * or `null` for the file's own size. Pixels are kept
-			 * to at least 64.
+			 * Sets the selected media block's width: pixels, `'full'`,
+			 * or `null` for its own size. Pixels are kept to at least
+			 * 64, or more for audio and files.
 			 */
 			setMediaWidth: (width: MediaWidth | null) => ReturnType;
-			/** Full width on the selected image or video, or back off it. */
+			/** Full width on the selected media block, or back off it. */
 			toggleMediaFullWidth: () => ReturnType;
 		};
 	}
 }
 
-/** The selected image or video, and where it is. */
+/** The selected resizable block, and where it is. */
 const selectedMedia = (
 	state: EditorState
 ): { node: ProseMirrorNode; pos: number } | null => {
@@ -66,8 +70,19 @@ const pageWidth = (view: EditorView): number => {
 	return Math.max(MIN_MEDIA_WIDTH, view.dom.clientWidth - padding);
 };
 
-const clamp = (width: number, max: number) =>
-	Math.round(Math.min(Math.max(width, MIN_MEDIA_WIDTH), max));
+/**
+ * The narrowest each block may be. A player's controls and a file's name
+ * stop fitting well before a picture stops being one.
+ */
+const MIN_WIDTH: Readonly<Record<string, number>> = {
+	[AUDIO_NODE]: 240,
+	[ATTACHMENT_NODE]: 200
+};
+
+const minWidthOf = (type: string) => MIN_WIDTH[type] ?? MIN_MEDIA_WIDTH;
+
+const clamp = (width: number, max: number, min = MIN_MEDIA_WIDTH) =>
+	Math.round(Math.min(Math.max(width, min), max));
 
 /**
  * The handles drawn over a selected image or video: one on each side edge,
@@ -91,6 +106,8 @@ class ResizeView implements PluginView {
 		direction: number;
 		/** 2 for a centred picture, which grows on both sides at once. */
 		factor: number;
+		/** The narrowest this block may be. */
+		min: number;
 		width: number;
 	} | null = null;
 
@@ -165,6 +182,7 @@ class ResizeView implements PluginView {
 			startWidth: width,
 			direction,
 			factor: target.node.attrs.align === 'center' ? 2 : 1,
+			min: minWidthOf(target.node.type.name),
 			width
 		};
 		this.element.dataset.resizing = 'true';
@@ -179,7 +197,8 @@ class ResizeView implements PluginView {
 		const moved = (event.clientX - drag.startX) * drag.direction;
 		drag.width = clamp(
 			drag.startWidth + moved * drag.factor,
-			pageWidth(this.view)
+			pageWidth(this.view),
+			drag.min
 		);
 		// Shown straight away, stored once on release: one undo step and one
 		// `onChange` per drag, not one per pixel.
@@ -219,7 +238,7 @@ class ResizeView implements PluginView {
 }
 
 /**
- * Resizing for images, videos and embeds, from
+ * Resizing for images, videos, audio, files and embeds, from
  * `@blockleaf/editor/media`: a handle on each side of a selected one, the
  * width only, with the height following the picture's own shape. And full
  * width, a named value rather than a pixel count.
@@ -240,7 +259,12 @@ export const MediaResize = /* @__PURE__ */ Extension.create({
 					const value =
 						width === null || width === FULL_WIDTH
 							? width
-							: readMediaWidth(Math.max(width, MIN_MEDIA_WIDTH));
+							: readMediaWidth(
+									Math.max(
+										width,
+										minWidthOf(media.node.type.name)
+									)
+								);
 					if (width !== null && value === null) return false;
 					if (dispatch) {
 						tr.setNodeAttribute(media.pos, 'width', value);

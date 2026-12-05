@@ -56,6 +56,21 @@ describe('media blocks (PA-12 to PA-14)', () => {
 		[
 			'a full width embed',
 			{ ...embed, attrs: { ...embed.attrs, width: 'full', align: null } }
+		],
+		[
+			'a sized, centred file',
+			{
+				...attachment,
+				attrs: { ...attachment.attrs, width: 320, align: 'center' }
+			}
+		],
+		[
+			'a sized, right-aligned audio clip',
+			{ ...audio, attrs: { ...audio.attrs, width: 400, align: 'right' } }
+		],
+		[
+			'a full width audio clip',
+			{ ...audio, attrs: { ...audio.attrs, width: 'full' } }
 		]
 	])('renders %s exactly as the editor writes it', (_, node) => {
 		const doc = docOf(node);

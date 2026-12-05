@@ -191,6 +191,8 @@ export type MediaLabels = {
 	video: string;
 	/** Accessible name of a file block: its name and size, if known. */
 	file: (name: string, size: string) => string;
+	/** The file block's download button, from what `file` returns. */
+	download: (file: string) => string;
 };
 
 export type EmbedLabels = {
@@ -667,7 +669,8 @@ export const defaultLabels: ResolvedLabels = {
 		fileSize: formatFileSize,
 		audio: 'Audio',
 		video: 'Video',
-		file: (name, size) => (size ? `${name}, ${size}` : name)
+		file: (name, size) => (size ? `${name}, ${size}` : name),
+		download: (file) => `Download ${file}`
 	},
 	embeds: {
 		frame: {
