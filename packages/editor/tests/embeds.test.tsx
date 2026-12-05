@@ -194,6 +194,94 @@ describe('the provider list', () => {
 		[
 			'https://www.figma.com/board/BAZsTPbh6W1r66Bdo/Board',
 			'https://embed.figma.com/board/BAZsTPbh6W1r66Bdo?embed-host=blockleaf'
+		],
+		[
+			'https://docs.google.com/document/d/1BxiMVs0XRA5nFMdKvBdBZjgmUUqptlbs74OgvE2upms/edit?usp=sharing',
+			'https://docs.google.com/document/d/1BxiMVs0XRA5nFMdKvBdBZjgmUUqptlbs74OgvE2upms/preview'
+		],
+		[
+			'https://docs.google.com/document/u/0/d/1BxiMVs0XRA5nFMdKvBdBZjgmUUqptlbs74OgvE2upms/view',
+			'https://docs.google.com/document/d/1BxiMVs0XRA5nFMdKvBdBZjgmUUqptlbs74OgvE2upms/preview'
+		],
+		[
+			'https://docs.google.com/document/d/e/2PACX-1vQabc_DEF-123/pub',
+			'https://docs.google.com/document/d/e/2PACX-1vQabc_DEF-123/pub?embedded=true'
+		],
+		[
+			'https://docs.google.com/spreadsheets/d/1BxiMVs0XRA5nFMdKvBdBZjgmUUqptlbs74OgvE2upms/edit#gid=42',
+			'https://docs.google.com/spreadsheets/d/1BxiMVs0XRA5nFMdKvBdBZjgmUUqptlbs74OgvE2upms/preview#gid=42'
+		],
+		[
+			'https://docs.google.com/spreadsheets/d/e/2PACX-1vQabc/pubhtml?gid=7&single=true',
+			'https://docs.google.com/spreadsheets/d/e/2PACX-1vQabc/pubhtml?gid=7&single=true&widget=true&headers=false'
+		],
+		[
+			'https://docs.google.com/presentation/d/1BxiMVs0XRA5nFMdKvBdBZjgmUUqptlbs74OgvE2upms/edit#slide=id.p',
+			'https://docs.google.com/presentation/d/1BxiMVs0XRA5nFMdKvBdBZjgmUUqptlbs74OgvE2upms/embed?start=false&loop=false&delayms=3000'
+		],
+		[
+			'https://docs.google.com/presentation/d/e/2PACX-1vQabc/pub?start=true',
+			'https://docs.google.com/presentation/d/e/2PACX-1vQabc/embed?start=false&loop=false&delayms=3000'
+		],
+		[
+			'https://miro.com/app/board/o9J_kkQxX78=/?share_link_id=1',
+			'https://miro.com/app/live-embed/o9J_kkQxX78=/'
+		],
+		[
+			'https://miro.com/app/board/uXjVOabc12Q%3D/',
+			'https://miro.com/app/live-embed/uXjVOabc12Q=/'
+		],
+		[
+			'https://soundcloud.com/forss/flickermood',
+			'https://w.soundcloud.com/player/?url=https%3A%2F%2Fsoundcloud.com%2Fforss%2Fflickermood'
+		],
+		[
+			'https://soundcloud.com/forss/sets/soulhack',
+			'https://w.soundcloud.com/player/?url=https%3A%2F%2Fsoundcloud.com%2Fforss%2Fsets%2Fsoulhack'
+		],
+		[
+			'https://w.soundcloud.com/player/?url=https%3A//api.soundcloud.com/tracks/293&color=%23ff5500&auto_play=true',
+			'https://w.soundcloud.com/player/?url=https%3A%2F%2Fapi.soundcloud.com%2Ftracks%2F293'
+		],
+		[
+			'https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d2624.9!2d2.29!3d48.85!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!5e0!3m2!1sen!2sfr!4v1',
+			'https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d2624.9!2d2.29!3d48.85!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!5e0!3m2!1sen!2sfr!4v1'
+		],
+		[
+			'https://www.google.com/maps/place/Eiffel+Tower/@48.8583701,2.2944813,17z/data=!3m1',
+			'https://www.google.com/maps/embed?origin=mfe&pb=!1m3!2m1!1sEiffel%20Tower!6i17'
+		],
+		[
+			'https://www.google.com/maps?q=Big+Ben',
+			'https://www.google.com/maps/embed?origin=mfe&pb=!1m2!2m1!1sBig%20Ben'
+		],
+		[
+			'https://www.twitch.tv/Monstercat',
+			'https://player.twitch.tv/?channel=monstercat'
+		],
+		[
+			'https://www.twitch.tv/videos/1234567',
+			'https://player.twitch.tv/?video=v1234567'
+		],
+		[
+			'https://www.twitch.tv/monstercat/clip/Funny-Clip_abc',
+			'https://clips.twitch.tv/embed?clip=Funny-Clip_abc'
+		],
+		[
+			'https://player.twitch.tv/?channel=monstercat&parent=example.com',
+			'https://player.twitch.tv/?channel=monstercat'
+		],
+		[
+			'https://drawsql.app/teams/templates/diagrams/koel',
+			'https://drawsql.app/teams/templates/diagrams/koel/embed'
+		],
+		[
+			'https://github.com/octocat/Hello-World',
+			'https://stackblitz.com/github/octocat/Hello-World?embed=1&ctl=1&view=editor'
+		],
+		[
+			'https://github.com/vitejs/vite/blob/main/packages/vite/src/node/index.ts',
+			'https://stackblitz.com/github/vitejs/vite/tree/main?embed=1&ctl=1&view=editor&file=packages/vite/src/node/index.ts'
 		]
 	])('turns %s into its player address', (page, player) => {
 		expect(toEmbedSrc(page)).toBe(player);
@@ -220,6 +308,15 @@ describe('the provider list', () => {
 		'https://jsfiddle.net/a/b/c/d/',
 		'https://www.figma.com/community/file/123',
 		'https://codepen.io/editor/team/codepen/pen/01a2151d-24db-751e-b43a-22c1800a9fd5',
+		'https://docs.google.com/document/d/short/edit',
+		'https://docs.google.com/forms/d/1BxiMVs0XRA5nFMdKvBdBZjgmUUqptlbs74OgvE2upms/edit',
+		'https://miro.com/app/dashboard/',
+		'https://soundcloud.com/forss',
+		'https://www.google.com/search?q=maps',
+		'https://www.twitch.tv/directory/game/x',
+		'https://drawsql.app/teams/acme',
+		'https://github.com/octocat',
+		'https://w.soundcloud.com/player/?url=https%3A%2F%2Fevil.test%2Fa%2Fb',
 		'not a url',
 		''
 	])('refuses %s', (input) => {
@@ -436,6 +533,32 @@ describe('the toolbar and resizing', () => {
 			'<iframe src="https://codepen.io/someone/embed/abcDEF1" style="height: 640px"></iframe>'
 		);
 		expect(first(editor)?.attrs?.height).toBe(640);
+	});
+
+	it('names the sites a Twitch player may play on, and never stores them', () => {
+		const twitch: JSONContent = {
+			type: EMBED_NODE,
+			attrs: { src: 'https://player.twitch.tv/?channel=monstercat' }
+		};
+		// By default, the page's own host.
+		const here = open([twitch]);
+		expect(here.getHTML()).toContain(
+			`src="https://player.twitch.tv/?channel=monstercat&amp;parent=${location.hostname}"`
+		);
+		const named = open(
+			[twitch],
+			createEmbeds({
+				mediaMenu: false,
+				captionMenu: false,
+				hosts: ['example.com', 'www.example.com', 'bad host/']
+			})
+		);
+		expect(named.getHTML()).toContain(
+			'channel=monstercat&amp;parent=example.com&amp;parent=www.example.com"'
+		);
+		expect(first(open(named.getHTML()))?.attrs?.src).toBe(
+			'https://player.twitch.tv/?channel=monstercat'
+		);
 	});
 
 	it('keeps a video player in its shape', () => {

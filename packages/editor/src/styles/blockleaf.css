@@ -341,6 +341,33 @@
 	height: 450px;
 }
 
+/* Documents, boards, maps and diagrams: a page of their own to scroll. */
+.blockleaf-editor__content
+	.blockleaf-embed:is(
+		[data-provider='googledocs'],
+		[data-provider='googlesheets'],
+		[data-provider='miro'],
+		[data-provider='googlemaps'],
+		[data-provider='drawsql']
+	) {
+	aspect-ratio: auto;
+	height: 500px;
+}
+
+/* SoundCloud's player is one bar for a track, with its list below it for a
+   playlist. */
+.blockleaf-editor__content .blockleaf-embed[data-provider='soundcloud'] {
+	aspect-ratio: auto;
+	height: 166px;
+}
+
+.blockleaf-editor__content
+	.blockleaf-embed[data-provider='soundcloud'][src*='%2Fsets%2F'],
+.blockleaf-editor__content
+	.blockleaf-embed[data-provider='soundcloud'][src*='%2Fplaylists%2F'] {
+	height: 450px;
+}
+
 .blockleaf-editor__content .blockleaf-embed[data-align='center'] {
 	margin-inline: auto;
 }

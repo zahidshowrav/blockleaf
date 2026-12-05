@@ -51,7 +51,8 @@ export type HtmlNodeRenderer = NodeRender<string>;
  * renderer hard-coding English would be the odd one out.
  */
 export const createHtmlNodes = (
-	labels: RendererLabels = defaultRendererLabels
+	labels: RendererLabels = defaultRendererLabels,
+	hosts: readonly string[] = []
 ): Record<string, HtmlNodeRenderer> => ({
 	doc: ({ children }) => children,
 
@@ -280,7 +281,7 @@ export const createHtmlNodes = (
 	},
 
 	embed: ({ node }) => {
-		const attrs = embedAttributes(node);
+		const attrs = embedAttributes(node, hosts);
 		if (!attrs) return '';
 		return element(
 			'iframe',

@@ -477,7 +477,8 @@ const FRAME = {
  * A factory, because each puts a translatable name in its output.
  */
 export const mediaRenderers = (
-	labels: RendererLabels = defaultRendererLabels
+	labels: RendererLabels = defaultRendererLabels,
+	hosts: readonly string[] = []
 ): Record<
 	'video' | 'audio' | 'attachment' | 'embed' | 'linkPreview',
 	NodeRenderer
@@ -500,7 +501,7 @@ export const mediaRenderers = (
 		);
 	},
 	embed: ({ node }) => {
-		const attrs = embedAttributes(node);
+		const attrs = embedAttributes(node, hosts);
 		if (!attrs) return null;
 		return (
 			<iframe

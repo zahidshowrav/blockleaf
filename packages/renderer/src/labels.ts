@@ -35,7 +35,15 @@ const EMBED_NAMES: Record<string, string> = {
 	stackblitz: 'StackBlitz project',
 	codesandbox: 'CodeSandbox sandbox',
 	jsfiddle: 'JSFiddle fiddle',
-	figma: 'Figma file'
+	figma: 'Figma file',
+	googledocs: 'Google Docs document',
+	googlesheets: 'Google Sheets spreadsheet',
+	googleslides: 'Google Slides presentation',
+	miro: 'Miro board',
+	soundcloud: 'SoundCloud player',
+	googlemaps: 'Google Maps map',
+	twitch: 'Twitch player',
+	drawsql: 'DrawSQL diagram'
 };
 
 /**

@@ -109,7 +109,7 @@ const EMBEDS: [string, RegExp][] = [
 	],
 	[
 		'stackblitz',
-		/^https:\/\/stackblitz\.com\/edit\/[\w-]+\?embed=1(&file=[\w./-]+)?$/
+		/^https:\/\/stackblitz\.com\/(edit\/[\w-]+\?embed=1|github\/[\w.-]+\/[\w.-]+(\/tree\/[\w.-]+)?\?embed=1&ctl=1&view=editor)(&file=[\w./-]+)?$/
 	],
 	['codesandbox', /^https:\/\/codesandbox\.io\/embed\/[\w-]+$/],
 	[
@@ -119,6 +119,35 @@ const EMBEDS: [string, RegExp][] = [
 	[
 		'figma',
 		/^https:\/\/embed\.figma\.com\/(design|board|proto)\/[A-Za-z\d]+\?(node-id=\d+-\d+&)?embed-host=blockleaf$/
+	],
+	[
+		'googledocs',
+		/^https:\/\/docs\.google\.com\/document\/d\/([\w-]{25,}\/preview|e\/2PACX-[\w-]+\/pub\?embedded=true)$/
+	],
+	[
+		'googlesheets',
+		/^https:\/\/docs\.google\.com\/spreadsheets\/d\/([\w-]{25,}\/preview(#gid=\d+)?|e\/2PACX-[\w-]+\/pubhtml\?(gid=\d+&single=true&)?widget=true&headers=false)$/
+	],
+	[
+		'googleslides',
+		/^https:\/\/docs\.google\.com\/presentation\/d\/(e\/2PACX-[\w-]+|[\w-]{25,})\/embed\?start=false&loop=false&delayms=3000$/
+	],
+	['miro', /^https:\/\/miro\.com\/app\/live-embed\/[\w-]+=\/$/],
+	[
+		'soundcloud',
+		/^https:\/\/w\.soundcloud\.com\/player\/\?url=https%3A%2F%2F(soundcloud\.com(%2F[\w-]+){2,4}|api\.soundcloud\.com%2F(tracks|playlists)%2F\d+)$/
+	],
+	[
+		'googlemaps',
+		/^https:\/\/www\.google\.com\/maps\/embed\?(origin=mfe&)?pb=[\w!.%+,:-]+$/
+	],
+	[
+		'twitch',
+		/^https:\/\/(player\.twitch\.tv\/\?(channel=\w{1,25}|video=v\d+)|clips\.twitch\.tv\/embed\?clip=[\w-]+)$/
+	],
+	[
+		'drawsql',
+		/^https:\/\/drawsql\.app\/teams\/[\w-]+\/diagrams\/[\w-]+\/embed$/
 	]
 ];
 

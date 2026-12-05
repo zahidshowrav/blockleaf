@@ -1,6 +1,6 @@
 ---
 title: Embeds
-description: YouTube, Vimeo, Loom, Spotify, CodePen, StackBlitz, CodeSandbox, JSFiddle and Figma in a frame, and link preview cards, from the opt-in embeds subpath.
+description: Videos, music, code, designs, documents, boards and maps from a fixed list of sites in a frame, and link preview cards, from the opt-in embeds subpath.
 icon: SquarePlay
 ---
 
@@ -20,17 +20,26 @@ keeps a stored one as a placeholder and saves it back unchanged.
 
 ## Which sites
 
-| Provider    | Paste a link like                                  |
-| ----------- | -------------------------------------------------- |
-| YouTube     | `youtube.com/watch?v=…`, `youtu.be/…`              |
-| Vimeo       | `vimeo.com/…`                                      |
-| Loom        | `loom.com/share/…`                                 |
-| Spotify     | a track, album, playlist, episode or show          |
-| CodePen     | `codepen.io/someone/pen/…`, a team's pen           |
-| StackBlitz  | `stackblitz.com/edit/…`                            |
-| CodeSandbox | `codesandbox.io/s/…`, `codesandbox.io/p/sandbox/…` |
-| JSFiddle    | `jsfiddle.net/someone/…`                           |
-| Figma       | a design, FigJam board or prototype link           |
+| Provider      | Paste a link like                                  |
+| ------------- | -------------------------------------------------- |
+| YouTube       | `youtube.com/watch?v=…`, `youtu.be/…`              |
+| Vimeo         | `vimeo.com/…`                                      |
+| Loom          | `loom.com/share/…`                                 |
+| Spotify       | a track, album, playlist, episode or show          |
+| CodePen       | `codepen.io/someone/pen/…`, a team's pen           |
+| StackBlitz    | `stackblitz.com/edit/…`                            |
+| CodeSandbox   | `codesandbox.io/s/…`, `codesandbox.io/p/sandbox/…` |
+| JSFiddle      | `jsfiddle.net/someone/…`                           |
+| Figma         | a design, FigJam board or prototype link           |
+| GitHub        | a public repository or file, opened in StackBlitz  |
+| Google Docs   | a shared or published document                     |
+| Google Sheets | a shared or published spreadsheet                  |
+| Google Slides | a shared or published presentation                 |
+| Google Maps   | a place, search or map link, or a map's embed code |
+| Miro          | `miro.com/app/board/…`                             |
+| SoundCloud    | a track or playlist                                |
+| Twitch        | a channel, a video or a clip                       |
+| DrawSQL       | `drawsql.app/teams/…/diagrams/…`                   |
 
 Only these. A frame runs another site's page inside yours, so the list is
 part of the schema, like the rule for a link's address. A document cannot
@@ -45,6 +54,38 @@ version. A Figma prototype keeps the frame it starts on. Figma asks every
 embed to name the site it is shown on; Blockleaf sends `blockleaf`. A Figma
 file shows only to people allowed to see it, so share it with anyone who
 has the link if your readers are not in your Figma team.
+
+**GitHub.** GitHub does not let its pages be shown in a frame, so a link to
+a public repository, or to one file in it, opens in StackBlitz's editor. A
+file link opens on that file. The project only loads when the reader
+presses StackBlitz's button, because it runs the whole repository in the
+browser.
+
+**Google Docs, Sheets and Slides.** A link works when the file is shared
+with **anyone who has the link**, or published with **File → Share →
+Publish to web**. A private file shows Google's sign-in refusal instead. A
+sheet keeps the tab it was on.
+
+**Google Maps.** A link to a place, a search or a point becomes a map of
+it. For an exact view, use **Share → Embed a map** in Google Maps and paste
+the embed code or its address. No API key is needed. A short
+`maps.app.goo.gl` link cannot be read without opening it, so it is not
+accepted: open it and copy the full address.
+
+**Miro and DrawSQL.** The board or diagram must be public, or shared with
+the people reading it. DrawSQL only embeds public diagrams.
+
+**SoundCloud.** A private track's link keeps its secret part, so it plays.
+A short `on.soundcloud.com` link is not accepted, for the same reason as
+Google's.
+
+**Twitch.** A Twitch player only plays on the sites named in its address,
+and the same document can be shown on many sites. So the document stores
+only the channel, video or clip, and the site's name is added when the
+player is drawn. By default that is the page's own host. Name your sites
+with the `hosts` option in the editor and `embedHosts` in the renderer,
+which on a server has no page to read the host from. Twitch only plays on
+`https:` pages, and on `localhost` while you develop.
 
 ## Links to media files
 
@@ -156,6 +197,7 @@ An embed takes a caption, stored as a `figure` holding the embed and a
 ```ts
 withEmbeds(presets.standard(), {
 	pasteToEmbed: false, // a pasted link stays a link
+	hosts: ['example.com', 'www.example.com'], // where a Twitch player may play
 	resize: false,
 	mediaMenu: false,
 	captionMenu: false
@@ -177,6 +219,17 @@ it checks the stored address against its own copy of the list and renders
 nothing for anything else; `labels.embed` names each frame from its
 provider. A link card is an `<a>` holding its text and picture, and renders
 nothing unless its address is `https:`.
+
+Pass `embedHosts` to name the sites a Twitch player is shown on. On a
+server it is needed, since there is no page to read the host from:
+
+```tsx
+<RenderDocument
+	doc={doc}
+	embedHosts={['example.com']}
+/>;
+renderToHTML(doc, { embedHosts: ['example.com'] });
+```
 
 ## Link previews
 
@@ -265,5 +318,7 @@ frame sources:
 frame-src https://www.youtube-nocookie.com https://player.vimeo.com
   https://www.loom.com https://open.spotify.com https://codepen.io
   https://stackblitz.com https://codesandbox.io https://jsfiddle.net
-  https://embed.figma.com;
+  https://embed.figma.com https://docs.google.com https://miro.com
+  https://w.soundcloud.com https://www.google.com https://player.twitch.tv
+  https://clips.twitch.tv https://drawsql.app;
 ```

@@ -3,6 +3,7 @@ import { Plugin, PluginKey } from '@tiptap/pm/state';
 
 import { CAPTIONABLE_GROUP, EMBED_NODE } from '../constants.js';
 import {
+	embedFrameSrc,
 	embedProviderOf,
 	readEmbedHeight,
 	sanitizeEmbedSrc,
@@ -41,6 +42,12 @@ export interface EmbedOptions {
 	 * `false` leaves it a link.
 	 */
 	pasteToEmbed: boolean;
+	/**
+	 * The names of the sites the editor runs on, such as `example.com`.
+	 * A Twitch player plays only on the sites its address names. Empty by
+	 * default, which names the page's own host.
+	 */
+	hosts: string[];
 }
 
 declare module '@tiptap/core' {
@@ -67,8 +74,8 @@ const SINGLE_URL = /^https?:\/\/\S+$/;
 const NEW_EMBED_WIDTH = 640;
 
 /**
- * An embedded page from a fixed list of providers: YouTube, Vimeo, Loom,
- * Spotify and CodePen. Stored as the provider's player address, which the
+ * An embedded page from a fixed list of providers; see
+ * `EMBED_PROVIDERS`. Stored as the provider's player address, which the
  * schema checks against that list, so a document can never point a frame
  * at any other site. Captionable, and resized like a video.
  *
@@ -85,7 +92,8 @@ export const Embed = /* @__PURE__ */ Node.create<EmbedOptions>({
 		return {
 			HTMLAttributes: {},
 			labels: defaultLabels,
-			pasteToEmbed: true
+			pasteToEmbed: true,
+			hosts: []
 		};
 	},
 
@@ -161,9 +169,19 @@ export const Embed = /* @__PURE__ */ Node.create<EmbedOptions>({
 			typeof node.attrs.src === 'string'
 				? embedProviderOf(node.attrs.src)
 				: null;
+		const { hosts } = this.options;
+		const page = globalThis.location?.hostname;
 		return [
 			'iframe',
 			mergeAttributes(this.options.HTMLAttributes, HTMLAttributes, {
+				...(provider && typeof HTMLAttributes.src === 'string'
+					? {
+							src: embedFrameSrc(
+								HTMLAttributes.src,
+								hosts.length || !page ? hosts : [page]
+							)
+						}
+					: {}),
 				class: 'blockleaf-embed',
 				...(provider
 					? {

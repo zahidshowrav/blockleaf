@@ -536,14 +536,26 @@ const embedHeight = (value: unknown): number | undefined =>
  * on the provider list and nothing should render.
  */
 export const embedAttributes = (
-	node: RenderableNode
+	node: RenderableNode,
+	hosts: readonly string[] = []
 ): EmbedAttributes | null => {
 	const src = node.attrs?.src;
 	const provider = typeof src === 'string' ? embedProviderOf(src) : null;
 	if (!provider) return null;
 	const align = node.attrs?.align;
+	// A Twitch player plays only on the sites its address names, so the
+	// sites showing it are added here, as the editor does; never stored.
+	const page = globalThis.location?.hostname;
+	const parents = hosts.length || !page ? hosts : [page];
 	return {
-		src: src as string,
+		src:
+			provider === 'twitch'
+				? (src as string) +
+					parents
+						.filter((host) => /^[\w.-]+$/.test(host))
+						.map((host) => `&parent=${host}`)
+						.join('')
+				: (src as string),
 		provider,
 		width: mediaWidth(node.attrs?.width),
 		height: embedHeight(node.attrs?.height),

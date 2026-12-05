@@ -12,8 +12,10 @@ const PLAYER = 'https://www.youtube-nocookie.com/embed/dQw4w9WgXcQ';
 
 const open = async (page: Page) => {
 	// The tests never reach the real provider: every frame gets an empty page.
-	await page.route(/youtube-nocookie\.com|player\.vimeo\.com/, (route) =>
-		route.fulfill({ contentType: 'text/html', body: '<html></html>' })
+	await page.route(
+		/youtube-nocookie\.com|player\.vimeo\.com|stackblitz\.com|codesandbox\.io|jsfiddle\.net|figma\.com|docs\.google\.com|miro\.com|soundcloud\.com|drawsql\.app|twitch\.tv/,
+		(route) =>
+			route.fulfill({ contentType: 'text/html', body: '<html></html>' })
 	);
 	await page.goto('/?embeds');
 	await page.locator(EDITOR).click();
@@ -71,6 +73,36 @@ test.describe('embeds', () => {
 			'https://www.figma.com/design/BAZsTPbh6W1r66Bdo/Example',
 			'https://embed.figma.com/design/BAZsTPbh6W1r66Bdo?embed-host=blockleaf',
 			450
+		],
+		[
+			'Google Docs',
+			'https://docs.google.com/document/d/1BxiMVs0XRA5nFMdKvBdBZjgmUUqptlbs74OgvE2upms/edit',
+			'https://docs.google.com/document/d/1BxiMVs0XRA5nFMdKvBdBZjgmUUqptlbs74OgvE2upms/preview',
+			500
+		],
+		[
+			'Miro',
+			'https://miro.com/app/board/o9J_kkQxX78=/',
+			'https://miro.com/app/live-embed/o9J_kkQxX78=/',
+			500
+		],
+		[
+			'SoundCloud',
+			'https://soundcloud.com/forss/flickermood',
+			'https://w.soundcloud.com/player/?url=https%3A%2F%2Fsoundcloud.com%2Fforss%2Fflickermood',
+			166
+		],
+		[
+			'DrawSQL',
+			'https://drawsql.app/teams/templates/diagrams/koel',
+			'https://drawsql.app/teams/templates/diagrams/koel/embed',
+			500
+		],
+		[
+			'GitHub',
+			'https://github.com/octocat/Hello-World',
+			'https://stackblitz.com/github/octocat/Hello-World?embed=1&ctl=1&view=editor',
+			500
 		]
 	] as const) {
 		test(`a ${name} link becomes its embed`, async ({ page }) => {
@@ -81,6 +113,18 @@ test.describe('embeds', () => {
 			expect(Math.round(box!.height)).toBe(height);
 		});
 	}
+
+	test('a Twitch player names the page it plays on', async ({ page }) => {
+		await open(page);
+		await insertFromSlashMenu(page, 'https://www.twitch.tv/monstercat');
+		await expect(frame(page)).toHaveAttribute(
+			'src',
+			'https://player.twitch.tv/?channel=monstercat&parent=localhost'
+		);
+		await expect(json(page)).toContainText(
+			'"src": "https://player.twitch.tv/?channel=monstercat"'
+		);
+	});
 
 	test('the slash menu asks for an address and embeds the player', async ({
 		page
@@ -129,6 +173,7 @@ test.describe('embeds', () => {
 		await expect(field).toHaveAttribute('placeholder', 'Paste a link');
 		const help = page.locator('.blockleaf-url-picker__help');
 		await expect(help).toContainText('StackBlitz');
+		await expect(help).toContainText('Google Docs');
 		await expect(help).toContainText('video, audio and other files');
 		await expect(field).toHaveAccessibleDescription(/Works with YouTube/);
 		const box = await page.locator('.blockleaf-slash-menu').boundingBox();

@@ -144,6 +144,22 @@ describe('embedProviderOf agrees with the editor', () => {
 		'https://jsfiddle.net/zalun/NmudS/embedded/',
 		'https://embed.figma.com/design/BAZsTPbh6W1r66Bdo?embed-host=blockleaf',
 		'https://embed.figma.com/design/BAZsTPbh6W1r66Bdo',
+		'https://stackblitz.com/github/octocat/Hello-World?embed=1&ctl=1&view=editor',
+		'https://stackblitz.com/github/a/b/tree/main?embed=1&ctl=1&view=editor&file=src/a.ts',
+		'https://docs.google.com/document/d/1BxiMVs0XRA5nFMdKvBdBZjgmUUqptlbs74OgvE2upms/preview',
+		'https://docs.google.com/document/d/short/preview',
+		'https://docs.google.com/spreadsheets/d/e/2PACX-1vQabc/pubhtml?widget=true&headers=false',
+		'https://docs.google.com/presentation/d/e/2PACX-1vQabc/embed?start=false&loop=false&delayms=3000',
+		'https://miro.com/app/live-embed/o9J_kkQxX78=/',
+		'https://miro.com/app/board/o9J_kkQxX78=/',
+		'https://w.soundcloud.com/player/?url=https%3A%2F%2Fsoundcloud.com%2Fforss%2Fflickermood',
+		'https://w.soundcloud.com/player/?url=https%3A%2F%2Fevil.test%2Fa%2Fb',
+		'https://www.google.com/maps/embed?origin=mfe&pb=!1m2!2m1!1sBig%20Ben',
+		'https://www.google.com/maps/embed?pb=x"onload="alert(1)',
+		'https://player.twitch.tv/?channel=monstercat',
+		'https://player.twitch.tv/?channel=monstercat&parent=evil.test',
+		'https://clips.twitch.tv/embed?clip=Funny-Clip_abc',
+		'https://drawsql.app/teams/templates/diagrams/koel/embed',
 		'javascript:alert(1)',
 		'https://evil.test',
 		''
@@ -166,7 +182,19 @@ describe('embedProviderOf agrees with the editor', () => {
 						stackblitz: 'https://stackblitz.com/edit/a?embed=1',
 						codesandbox: 'https://codesandbox.io/embed/a',
 						jsfiddle: 'https://jsfiddle.net/a/b/embedded/',
-						figma: 'https://embed.figma.com/design/a?embed-host=blockleaf'
+						figma: 'https://embed.figma.com/design/a?embed-host=blockleaf',
+						googledocs:
+							'https://docs.google.com/document/d/e/2PACX-a/pub?embedded=true',
+						googlesheets:
+							'https://docs.google.com/spreadsheets/d/e/2PACX-a/pubhtml?widget=true&headers=false',
+						googleslides:
+							'https://docs.google.com/presentation/d/e/2PACX-a/embed?start=false&loop=false&delayms=3000',
+						miro: 'https://miro.com/app/live-embed/a=/',
+						soundcloud:
+							'https://w.soundcloud.com/player/?url=https%3A%2F%2Fapi.soundcloud.com%2Ftracks%2F1',
+						googlemaps: 'https://www.google.com/maps/embed?pb=!1m2',
+						twitch: 'https://player.twitch.tv/?channel=a',
+						drawsql: 'https://drawsql.app/teams/a/diagrams/b/embed'
 					}[provider] ?? ''
 				)
 			)

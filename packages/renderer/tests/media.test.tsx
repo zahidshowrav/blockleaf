@@ -210,6 +210,23 @@ describe('embeds', () => {
 		for (const html of both(doc)) expect(html).toBe('');
 	});
 
+	it('names the sites a Twitch player may play on, as the editor does', () => {
+		const doc = docOf({
+			type: 'embed',
+			attrs: {
+				id: 't',
+				src: 'https://player.twitch.tv/?channel=monstercat'
+			}
+		});
+		const editor = canonical(editorHTML(doc));
+		expect(editor).toContain(`parent=${location.hostname}`);
+		for (const html of both(doc)) expect(html).toBe(editor);
+		const named = '&parent=example.com&parent=blog.example.com"';
+		const embedHosts = ['example.com', 'blog.example.com'];
+		expect(canonical(stringHTML(doc, { embedHosts }))).toContain(named);
+		expect(canonical(reactHTML(doc, { embedHosts }))).toContain(named);
+	});
+
 	it('names the frame from the labels', () => {
 		const doc = docOf(embed);
 		const labels = { embed: (provider: string) => `Lecteur ${provider}` };
