@@ -318,6 +318,9 @@ export interface AudioNode {
 		id: string;
 		src: string;
 		title?: string | null;
+		/** Pixels, or `'full'`. */
+		width?: number | 'full' | null;
+		align?: 'left' | 'center' | 'right' | null;
 	};
 }
 
@@ -333,6 +336,9 @@ export interface AttachmentNode {
 		name: string;
 		size?: number | null;
 		mime?: string | null;
+		/** Pixels, or `'full'`. */
+		width?: number | 'full' | null;
+		align?: 'left' | 'center' | 'right' | null;
 	};
 }
 

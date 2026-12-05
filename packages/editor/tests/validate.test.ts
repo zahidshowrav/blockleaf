@@ -433,3 +433,50 @@ describe('a captioned table (HD-10)', () => {
 		).toBe(false);
 	});
 });
+
+describe('media sizes', () => {
+	const doc = (block: Record<string, unknown>) => ({
+		type: 'doc',
+		attrs: { schemaVersion: SCHEMA_VERSION },
+		content: [block]
+	});
+
+	it('takes a width and an alignment on audio and files', () => {
+		for (const block of [
+			{
+				type: 'audio',
+				attrs: { id: 'a', src: '/a.mp3', width: 400, align: 'right' }
+			},
+			{
+				type: 'attachment',
+				attrs: { id: 'f', src: '/a.pdf', name: 'a.pdf', width: 'full' }
+			}
+		]) {
+			expect(safeValidateDocument(doc(block)).success).toBe(true);
+		}
+	});
+
+	it('refuses a width or alignment it does not know', () => {
+		expect(
+			safeValidateDocument(
+				doc({
+					type: 'audio',
+					attrs: { id: 'a', src: '/a.mp3', width: 'wide' }
+				})
+			).success
+		).toBe(false);
+		expect(
+			safeValidateDocument(
+				doc({
+					type: 'attachment',
+					attrs: {
+						id: 'f',
+						src: '/a.pdf',
+						name: 'a.pdf',
+						align: 'up'
+					}
+				})
+			).success
+		).toBe(false);
+	});
+});

@@ -392,7 +392,9 @@ export const audioNodeSchema: z.ZodType<AudioNode> = z.object({
 	attrs: z.object({
 		id: z.string(),
 		src: z.string(),
-		title: z.string().nullable().optional()
+		title: z.string().nullable().optional(),
+		width: mediaWidthSchema,
+		align: mediaAlignSchema
 	})
 });
 
@@ -404,7 +406,9 @@ export const attachmentNodeSchema: z.ZodType<AttachmentNode> = z.object({
 		src: z.string(),
 		name: z.string(),
 		size: z.number().int().nonnegative().nullable().optional(),
-		mime: z.string().nullable().optional()
+		mime: z.string().nullable().optional(),
+		width: mediaWidthSchema,
+		align: mediaAlignSchema
 	})
 });
 
