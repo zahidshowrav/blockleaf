@@ -110,9 +110,9 @@ const useActionSignature = (
 			panels
 				.map(
 					(panel) =>
-						`${panel.id}:${panel.isActive?.(editor) ? '1' : '0'}:${panel.label(
-							editor
-						)}`
+						`${panel.id}:${panel.isActive?.(editor) ? '1' : '0'}:${
+							panel.isAvailable?.(editor) === false ? '0' : '1'
+						}:${panel.label(editor)}`
 				)
 				.join('|'),
 		[editor, actions, panels]
@@ -150,7 +150,7 @@ export const BubbleMenu = ({
 		if (hasFont) resolved.push(fontPanel(labels));
 		if (hasTextColor) resolved.push(colorPanel(labels));
 		if (link) resolved.push(LINK_PANEL);
-		if (panel) resolved.push(panel);
+		if (panel) resolved.push(...(Array.isArray(panel) ? panel : [panel]));
 		return resolved;
 	}, [hasFont, hasTextColor, labels, link, panel]);
 
@@ -161,7 +161,10 @@ export const BubbleMenu = ({
 	const visibleActions = actions.filter(
 		(action) => action.isAvailable?.(editor) !== false
 	);
-	const buttonCount = visibleActions.length + panels.length;
+	const visiblePanels = panels.filter(
+		(entry) => entry.isAvailable?.(editor) !== false
+	);
+	const buttonCount = visibleActions.length + visiblePanels.length;
 	// Clamped during render rather than corrected in an effect: an action can
 	// disappear mid-selection, and a cascading re-render to fix the index
 	// would be a frame of focus pointing at nothing.
@@ -272,7 +275,7 @@ export const BubbleMenu = ({
 				</button>
 			))}
 
-			{panels.map((entry, offset) => {
+			{visiblePanels.map((entry, offset) => {
 				const index = visibleActions.length + offset;
 				const entryLabel = entry.label(editor);
 				return (

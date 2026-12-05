@@ -1,6 +1,6 @@
 ---
 title: Embeds
-description: YouTube, Vimeo, Loom, Spotify and CodePen in a frame, and link preview cards, from the opt-in embeds subpath.
+description: Videos, music, code, designs, documents, boards and maps from a fixed list of sites in a frame, and link preview cards, from the opt-in embeds subpath.
 icon: SquarePlay
 ---
 
@@ -20,17 +20,88 @@ keeps a stored one as a placeholder and saves it back unchanged.
 
 ## Which sites
 
-| Provider | Paste a link like                         |
-| -------- | ----------------------------------------- |
-| YouTube  | `youtube.com/watch?v=…`, `youtu.be/…`     |
-| Vimeo    | `vimeo.com/…`                             |
-| Loom     | `loom.com/share/…`                        |
-| Spotify  | a track, album, playlist, episode or show |
-| CodePen  | `codepen.io/someone/pen/…`                |
+| Provider      | Paste a link like                                  |
+| ------------- | -------------------------------------------------- |
+| YouTube       | `youtube.com/watch?v=…`, `youtu.be/…`              |
+| Vimeo         | `vimeo.com/…`                                      |
+| Loom          | `loom.com/share/…`                                 |
+| Spotify       | a track, album, playlist, episode or show          |
+| CodePen       | `codepen.io/someone/pen/…`, a team's pen           |
+| StackBlitz    | `stackblitz.com/edit/…`                            |
+| CodeSandbox   | `codesandbox.io/s/…`, `codesandbox.io/p/sandbox/…` |
+| JSFiddle      | `jsfiddle.net/someone/…`                           |
+| Figma         | a design, FigJam board or prototype link           |
+| GitHub        | a public repository or file, opened in StackBlitz  |
+| Google Docs   | a shared or published document                     |
+| Google Sheets | a shared or published spreadsheet                  |
+| Google Slides | a shared or published presentation                 |
+| Google Maps   | a place, search or map link, or a map's embed code |
+| Miro          | `miro.com/app/board/…`                             |
+| SoundCloud    | a track or playlist                                |
+| Twitch        | a channel, a video or a clip                       |
+| DrawSQL       | `drawsql.app/teams/…/diagrams/…`                   |
 
 Only these. A frame runs another site's page inside yours, so the list is
 part of the schema, like the rule for a link's address. A document cannot
 point a frame anywhere else, whoever wrote it.
+
+A CodePen 2.0 link, `codepen.io/editor/someone/pen/…`, works too. It
+embeds CodePen 2.0's own player, which shows the code beside the preview.
+
+A StackBlitz project keeps the file in its link, such as
+`?file=index.html`. A JSFiddle link with a version number shows the latest
+version. A Figma prototype keeps the frame it starts on. Figma asks every
+embed to name the site it is shown on; Blockleaf sends `blockleaf`. A Figma
+file shows only to people allowed to see it, so share it with anyone who
+has the link if your readers are not in your Figma team.
+
+**GitHub.** GitHub does not let its pages be shown in a frame, so a link to
+a public repository, or to one file in it, opens in StackBlitz's editor. A
+file link opens on that file. The project only loads when the reader
+presses StackBlitz's button, because it runs the whole repository in the
+browser.
+
+**Google Docs, Sheets and Slides.** A link works when the file is shared
+with **anyone who has the link**, or published with **File → Share →
+Publish to web**. A private file shows Google's sign-in refusal instead. A
+sheet keeps the tab it was on.
+
+**Google Maps.** A link to a place, a search or a point becomes a map of
+it. For an exact view, use **Share → Embed a map** in Google Maps and paste
+the embed code or its address. No API key is needed. A short
+`maps.app.goo.gl` link cannot be read without opening it, so it is not
+accepted: open it and copy the full address.
+
+**Miro and DrawSQL.** The board or diagram must be public, or shared with
+the people reading it. DrawSQL only embeds public diagrams.
+
+**SoundCloud.** A private track's link keeps its secret part, so it plays.
+A short `on.soundcloud.com` link is not accepted, for the same reason as
+Google's.
+
+**Twitch.** A Twitch player only plays on the sites named in its address,
+and the same document can be shown on many sites. So the document stores
+only the channel, video or clip, and the site's name is added when the
+player is drawn. By default that is the page's own host. Name your sites
+with the `hosts` option in the editor and `embedHosts` in the renderer,
+which on a server has no page to read the host from. Twitch only plays on
+`https:` pages, and on `localhost` while you develop.
+
+## Links to media files
+
+`/embed` also takes a link to an image, video, audio clip or file, such as
+`https://cdn.example.com/talk.mp4`. It does not go in a frame. It becomes
+the matching block: an image, a video, an audio clip or a file, as if it
+came from the [media popup](./media.mdx#getting-a-file-in)'s Embed tab.
+Those blocks use `<img>`, `<video>`, `<audio>` and a download link, which
+show the file without running the other site's code. A link to any other
+page is still refused.
+
+What a link holds is read from its file ending, such as `.png` or `.mp4`.
+A video, audio or file link needs
+[`@blockleaf/editor/media`](./media.mdx); without it only image links work.
+Pasting a link on an empty line does not do this: a pasted media link stays
+a link.
 
 YouTube plays from `youtube-nocookie.com`, which sets no cookies until
 someone presses play. A start time in the link, such as `?t=90` or
@@ -40,9 +111,11 @@ someone presses play. A start time in the link, such as `?t=90` or
 
 - **Paste a link on an empty line.** A supported link pasted alone on a
   line of its own becomes an embed. Pasted into a sentence, it stays a link.
-- **Type `/embed`.** The slash menu asks for the link. Press `Enter` to
-  embed it, or `Escape` to go back to the list. A link it cannot embed gets
-  a message saying so, and nothing changes.
+- **Type `/embed`.** The slash menu asks for the link, with a line under
+  the field listing the sites and files it takes. Press `Enter` to embed
+  it, or `Escape` to go back to the list. A link it cannot embed gets a
+  message saying so, and nothing changes. The line is the `embeds.help`
+  label, so you can shorten it or translate it.
 
 Or with a command, from host code or your own chrome:
 
@@ -86,19 +159,34 @@ it, the validator rejects it, and the renderer renders nothing.
 `width` and `align` work as they do for a video: pixels or `"full"`, and
 `left`, `center` or `right`. With no `width`, an embed fills the line.
 
+`height` is optional: whole pixels, from 120 to 2000. Without it, the
+embed has its provider's own height. A video player (YouTube, Vimeo, Loom)
+keeps its shape and never stores one.
+
 ## In the editor
 
 **A click selects an embed; it does not start the player.** Once it is
 selected, the player works, so a second click plays it. Select it and the
-media toolbar appears, with alignment, **Full width**, **Toggle caption** and
-**Delete**.
+media toolbar appears, with alignment, **Full width**, **Add caption** (or
+**Remove caption**) and **Delete**.
 
 A new embed starts **640px wide**, so a video player does not fill the
 screen. On a narrower page it shrinks to fit.
 
-An embed resizes like a video: a handle on each side, the width only, and
+An embed resizes like a video: a handle on each side for the width, and
 `Alt`+`Shift`+`←` or `→` from the keyboard. Video players keep a 16:9
-shape. Spotify and CodePen have a fixed height instead.
+shape.
+
+Every other embed — Spotify, CodePen, a code playground, a design — has a
+set height, and **its height can change too**. Drag the handle on its
+bottom edge, or press `Alt`+`Shift`+`↑` or `↓` to make it 50 pixels
+shorter or taller. Double-click the bottom handle to go back to the
+provider's own height.
+
+```ts
+editor.commands.setMediaHeight(640); // pixels, 120 to 2000
+editor.commands.setMediaHeight(null); // the provider's own height
+```
 
 An embed takes a caption, stored as a `figure` holding the embed and a
 `caption`, like any other captioned block. See
@@ -109,6 +197,7 @@ An embed takes a caption, stored as a `figure` holding the embed and a
 ```ts
 withEmbeds(presets.standard(), {
 	pasteToEmbed: false, // a pasted link stays a link
+	hosts: ['example.com', 'www.example.com'], // where a Twitch player may play
 	resize: false,
 	mediaMenu: false,
 	captionMenu: false
@@ -130,6 +219,17 @@ it checks the stored address against its own copy of the list and renders
 nothing for anything else; `labels.embed` names each frame from its
 provider. A link card is an `<a>` holding its text and picture, and renders
 nothing unless its address is `https:`.
+
+Pass `embedHosts` to name the sites a Twitch player is shown on. On a
+server it is needed, since there is no page to read the host from:
+
+```tsx
+<RenderDocument
+	doc={doc}
+	embedHosts={['example.com']}
+/>;
+renderToHTML(doc, { embedHosts: ['example.com'] });
+```
 
 ## Link previews
 
@@ -198,7 +298,8 @@ in the renderer. Whitespace is collapsed and long text is cut: a title to
 `https:`; `image` follows the image rule, and an unsafe one is dropped.
 
 In the editor, a click selects the card; it does not follow the link.
-Select it for the media toolbar, with **Toggle caption** and **Delete**.
+Select it for the media toolbar, with **Add caption** (or **Remove caption**)
+and **Delete**.
 Published, it is an ordinary link.
 
 ## What it costs
@@ -215,5 +316,9 @@ frame sources:
 
 ```text
 frame-src https://www.youtube-nocookie.com https://player.vimeo.com
-  https://www.loom.com https://open.spotify.com https://codepen.io;
+  https://www.loom.com https://open.spotify.com https://codepen.io
+  https://stackblitz.com https://codesandbox.io https://jsfiddle.net
+  https://embed.figma.com https://docs.google.com https://miro.com
+  https://w.soundcloud.com https://www.google.com https://player.twitch.tv
+  https://clips.twitch.tv https://drawsql.app;
 ```

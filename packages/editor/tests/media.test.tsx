@@ -194,15 +194,47 @@ describe('audio (PA-13)', () => {
 });
 
 describe('file (PA-14)', () => {
-	it('is a link to the file, with its name and size', () => {
+	it('shows its name and size, with a download button at the end', () => {
 		const editor = open([attachment]);
 		const html = editor.getHTML();
-		expect(html).toContain('data-type="attachment"');
+		expect(html).toMatch(/^<div[^>]*data-type="attachment"/);
 		expect(html).toContain('href="https://cdn.test/report.pdf"');
 		expect(html).toContain('download="report.pdf"');
-		expect(html).toContain('aria-label="report.pdf, 1.5 MB"');
+		expect(html).toContain('aria-label="Download report.pdf, 1.5 MB"');
 		expect(html).toContain('>report.pdf</span>');
 		expect(html).toContain('>1.5 MB</span>');
+		expect(html).toMatch(
+			/1\.5 MB<\/span><a [^>]*blockleaf-attachment__download/
+		);
+	});
+
+	it('still reads a file stored as one link', () => {
+		const editor = open(
+			'<a data-type="attachment" href="/a.pdf" data-name="a.pdf" data-size="10">a.pdf</a>'
+		);
+		expect(editor.getJSON().content?.[0]).toMatchObject({
+			type: ATTACHMENT_NODE,
+			attrs: { src: '/a.pdf', name: 'a.pdf', size: 10 }
+		});
+	});
+
+	it('keeps a width and an alignment, for audio too', () => {
+		const sized = {
+			...attachment,
+			attrs: { ...attachment.attrs, width: 320, align: 'center' }
+		};
+		const wide = { ...audio, attrs: { ...audio.attrs, width: 'full' } };
+		const editor = open([sized, wide]);
+		const html = editor.getHTML();
+		expect(html).toContain('style="width: 320px;"');
+		expect(html).toContain('data-align="center"');
+		expect(html).toContain('data-width="full"');
+		const again = open(html).getJSON().content;
+		expect(again?.[0]?.attrs).toMatchObject({
+			width: 320,
+			align: 'center'
+		});
+		expect(again?.[1]?.attrs).toMatchObject({ width: 'full' });
 	});
 
 	it('round-trips through its own HTML', () => {
@@ -234,7 +266,7 @@ describe('file (PA-14)', () => {
 		expect(editor.getText()).toContain('report.pdf');
 	});
 
-	it('does not navigate when clicked in the editor', () => {
+	it('lets the download button through, and nothing else navigates', () => {
 		const container = document.createElement('div');
 		document.body.append(container);
 		containers.push(container);
@@ -244,13 +276,9 @@ describe('file (PA-14)', () => {
 			content: { type: 'doc', content: [attachment] }
 		});
 		editors.push(editor);
-		const link = container.querySelector('a.blockleaf-attachment');
-		const click = new MouseEvent('click', {
-			bubbles: true,
-			cancelable: true
-		});
-		link?.dispatchEvent(click);
-		expect(click.defaultPrevented).toBe(true);
+		const link = container.querySelector('.blockleaf-attachment__download');
+		expect(link?.getAttribute('href')).toBe('https://cdn.test/report.pdf');
+		expect(container.querySelector('a.blockleaf-attachment')).toBeNull();
 	});
 });
 
@@ -379,16 +407,21 @@ describe('the media toolbar', () => {
 		expect(shows()).toBe(false);
 	});
 
-	it('aligns a video, and offers no alignment for audio or a file', () => {
-		const editor = open([video, audio]);
+	it('aligns a video, audio and a file', () => {
+		const editor = open([video, audio, attachment]);
 		selectFirst(editor, VIDEO_NODE);
 		expect(action('align-right').isAvailable?.(editor)).toBe(true);
 		action('align-right').run(editor);
 		expect(editor.getJSON().content?.[0]?.attrs?.align).toBe('right');
 
 		selectFirst(editor, AUDIO_NODE);
-		expect(action('align-right').isAvailable?.(editor)).toBe(false);
-		expect(action('toggle-caption').isAvailable?.(editor)).toBe(true);
+		expect(action('align-right').isAvailable?.(editor)).toBe(true);
+		selectFirst(editor, ATTACHMENT_NODE);
+		action('align-center').run(editor);
+		expect(editor.getJSON().content?.[2]?.attrs?.align).toBe('center');
+		selectFirst(editor, AUDIO_NODE);
+		expect(action('add-caption').isAvailable?.(editor)).toBe(true);
+		expect(action('remove-caption').isAvailable?.(editor)).toBe(false);
 	});
 
 	it('deletes the selected block', () => {
@@ -406,7 +439,7 @@ describe('slash menu items', () => {
 		return found;
 	};
 
-	it('offers video, audio and file only with the blocks and an adapter', () => {
+	it('offers video, audio and file wherever the blocks are, adapter or not', () => {
 		const bare = open([{ type: 'paragraph' }], []);
 		const noAdapter = open([{ type: 'paragraph' }]);
 		const full = open(
@@ -415,8 +448,9 @@ describe('slash menu items', () => {
 		);
 		for (const id of ['video', 'audio', 'file']) {
 			expect(item(id).isAvailable?.(bare)).toBe(false);
-			expect(item(id).isAvailable?.(noAdapter)).toBe(false);
+			expect(item(id).isAvailable?.(noAdapter)).toBe(true);
 			expect(item(id).isAvailable?.(full)).toBe(true);
+			expect(item(id).picker).toBeDefined();
 		}
 	});
 });

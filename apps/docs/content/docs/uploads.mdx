@@ -203,14 +203,26 @@ mutation boundary with [`@blockleaf/editor/validate`](./schema.mdx).
 
 Three ways in, all of them the same pipeline:
 
-| How        | What triggers it                                      |
-| ---------- | ----------------------------------------------------- |
-| **Drop**   | Files dropped anywhere on the editor.                 |
-| **Paste**  | Files on the clipboard — a screenshot, a copied file. |
-| **Picker** | `editor.commands.openUploadPicker(accept?)`.          |
+| How        | What triggers it                                       |
+| ---------- | ------------------------------------------------------ |
+| **Drop**   | Files dropped anywhere on the editor.                  |
+| **Paste**  | Files on the clipboard — a screenshot, a copied file.  |
+| **Picker** | `editor.commands.openUploadPicker(accept?, options?)`. |
+
+The slash menu's **Image** item opens a small popup with two tabs.
+**Upload** has a button that opens the device's file picker. **Embed** takes
+an `https://` link and shows the image from there, with no upload. Without
+an adapter the popup has only the Embed tab. The **Video**, **Audio** and
+**File** items from [`@blockleaf/editor/media`](./media.mdx) work the same
+way.
 
 A drop lands the image where the pointer was, not where the caret was. A
 paste lands it at the caret.
+
+With `{ replace: true }`, `openUploadPicker` and `uploadFiles` put one file
+into the selected image, video, audio clip or file instead of adding a new
+block. That is what the toolbars' **Replace** buttons do; see
+[media](./media.mdx#replacing-and-renaming).
 
 ### Options
 

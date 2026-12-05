@@ -48,6 +48,13 @@ export {
 	VIDEO_NODE
 } from './core/constants.js';
 export { formatFileSize, sanitizeMediaSrc } from './core/media-src.js';
+export {
+	MEDIA_KINDS,
+	fileNameOf,
+	insertMediaLink,
+	mediaKindOf,
+	type MediaKind
+} from './core/media-link.js';
 export { MIN_MEDIA_WIDTH, MediaResize } from './core/media-resize.js';
 export {
 	FULL_WIDTH,
@@ -86,7 +93,7 @@ export {
 	captionMenuShouldShow,
 	createCaptionActions,
 	createCaptionMenu,
-	createToggleCaptionAction,
+	createCaptionToggleActions,
 	defaultCaptionActions,
 	type CaptionMenuOptions
 } from './ui/caption/index.js';

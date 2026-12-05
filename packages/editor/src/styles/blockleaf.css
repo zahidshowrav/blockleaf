@@ -279,11 +279,21 @@
 	background: var(--bl-color-code-bg);
 }
 
-.blockleaf-editor__content .blockleaf-video[data-align='center'] {
+.blockleaf-editor__content
+	:is(
+		.blockleaf-video,
+		.blockleaf-audio,
+		.blockleaf-attachment
+	)[data-align='center'] {
 	margin-inline: auto;
 }
 
-.blockleaf-editor__content .blockleaf-video[data-align='right'] {
+.blockleaf-editor__content
+	:is(
+		.blockleaf-video,
+		.blockleaf-audio,
+		.blockleaf-attachment
+	)[data-align='right'] {
 	margin-inline: auto 0;
 }
 
@@ -315,6 +325,49 @@
 	height: 400px;
 }
 
+/* Code playgrounds show an editor beside the result, which needs room. */
+.blockleaf-editor__content
+	.blockleaf-embed:is(
+		[data-provider='stackblitz'],
+		[data-provider='codesandbox'],
+		[data-provider='jsfiddle']
+	) {
+	aspect-ratio: auto;
+	height: 500px;
+}
+
+.blockleaf-editor__content .blockleaf-embed[data-provider='figma'] {
+	aspect-ratio: auto;
+	height: 450px;
+}
+
+/* Documents, boards, maps and diagrams: a page of their own to scroll. */
+.blockleaf-editor__content
+	.blockleaf-embed:is(
+		[data-provider='googledocs'],
+		[data-provider='googlesheets'],
+		[data-provider='miro'],
+		[data-provider='googlemaps'],
+		[data-provider='drawsql']
+	) {
+	aspect-ratio: auto;
+	height: 500px;
+}
+
+/* SoundCloud's player is one bar for a track, with its list below it for a
+   playlist. */
+.blockleaf-editor__content .blockleaf-embed[data-provider='soundcloud'] {
+	aspect-ratio: auto;
+	height: 166px;
+}
+
+.blockleaf-editor__content
+	.blockleaf-embed[data-provider='soundcloud'][src*='%2Fsets%2F'],
+.blockleaf-editor__content
+	.blockleaf-embed[data-provider='soundcloud'][src*='%2Fplaylists%2F'] {
+	height: 450px;
+}
+
 .blockleaf-editor__content .blockleaf-embed[data-align='center'] {
 	margin-inline: auto;
 }
@@ -323,10 +376,13 @@
 	margin-inline: auto 0;
 }
 
-/* While editing, a click on a frame selects the block rather than reaching
-   the other site's page. Once selected, the player can be used. */
+/* While editing, a click on a frame or a player selects the block rather
+   than reaching the other site's page or the player's controls, which keep
+   it from the editor. Once selected, the player can be used. */
 .blockleaf-editor__content[contenteditable='true']
-	.blockleaf-embed:not(.ProseMirror-selectednode) {
+	:is(.blockleaf-embed, .blockleaf-video, .blockleaf-audio):not(
+		.ProseMirror-selectednode
+	) {
 	pointer-events: none;
 }
 
@@ -401,14 +457,24 @@
 	border-radius: var(--bl-radius);
 }
 
+/* An audio player and a file card line up like a video: their own size by
+   default, a stored pixel width (an inline style), or full width. */
 .blockleaf-editor__content .blockleaf-audio {
 	display: block;
-	width: 100%;
+	box-sizing: border-box;
+	width: 360px;
+	max-width: 100%;
+	margin-inline: 0 auto;
 }
 
 /* A file to download (PA-14): a card with its name and size. */
 .blockleaf-editor__content .blockleaf-attachment {
 	display: flex;
+	box-sizing: border-box;
+	width: fit-content;
+	min-width: min(200px, 100%);
+	max-width: 100%;
+	margin-inline: 0 auto;
 	align-items: baseline;
 	gap: 0.75em;
 	padding: 0.625em 0.875em;
@@ -441,10 +507,39 @@
 	font-size: 0.875em;
 }
 
-/* A border, not a background: the muted size text keeps its 4.5:1 only on
-   the page's own background. */
-.blockleaf-editor__content a.blockleaf-attachment:hover {
-	border-color: var(--bl-color-accent);
+/* The download button, at the end of the file card. The block itself is
+   not a link: only this downloads. The arrow is drawn here, not in the
+   markup, so the editor and the renderer write the same HTML. */
+.blockleaf-editor__content .blockleaf-attachment__download {
+	display: inline-flex;
+	flex: none;
+	align-self: center;
+	align-items: center;
+	justify-content: center;
+	width: 1.75em;
+	height: 1.75em;
+	margin-block: -0.25em;
+	border-radius: var(--bl-radius);
+	color: var(--bl-color-muted);
+}
+
+.blockleaf-editor__content .blockleaf-attachment__download::before {
+	content: '';
+	width: 1em;
+	height: 1em;
+	background: currentColor;
+	mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='black' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M8 2v8M4.5 6.5 8 10l3.5-3.5M3 13h10'/%3E%3C/svg%3E")
+		center / contain no-repeat;
+}
+
+.blockleaf-editor__content .blockleaf-attachment__download:hover {
+	background: var(--bl-color-code-bg);
+	color: var(--bl-color-accent);
+}
+
+.blockleaf-editor__content .blockleaf-attachment__download:focus-visible {
+	outline: 2px solid var(--bl-color-accent);
+	outline-offset: 1px;
 }
 
 /* A selected media block needs an outline of its own, as an image does. */
@@ -461,12 +556,14 @@
    whatever page the document is shown on. The height follows the picture. */
 .blockleaf-editor__content .blockleaf-image[data-width='full'],
 .blockleaf-editor__content .blockleaf-video[data-width='full'],
+.blockleaf-editor__content .blockleaf-audio[data-width='full'],
+.blockleaf-editor__content .blockleaf-attachment[data-width='full'],
 .blockleaf-editor__content .blockleaf-embed[data-width='full'] {
 	width: 100%;
 }
 
-/* The resize handles over a selected image or video (PA-24). One on each
-   side edge and none on the top or bottom: only the width changes. */
+/* The resize handles over a selected media block (PA-24). One on each side
+   edge for the width; an embed may also have one on its bottom edge. */
 .blockleaf-resize {
 	position: absolute;
 	z-index: 1;
@@ -500,6 +597,24 @@
 	right: -4px;
 }
 
+/* An embed that is not a video player also takes a height, from a handle
+   on its bottom edge. A video keeps its shape, so it has none. */
+.blockleaf-resize__handle[data-side='bottom'] {
+	top: auto;
+	bottom: -4px;
+	left: 50%;
+	width: max(2rem, 25%);
+	max-width: 4rem;
+	height: 8px;
+	transform: translateX(-50%);
+	cursor: ns-resize;
+}
+
+.blockleaf-resize:not([data-height])
+	.blockleaf-resize__handle[data-side='bottom'] {
+	display: none;
+}
+
 /* A finger needs more than eight pixels to land on. */
 @media (pointer: coarse) {
 	.blockleaf-resize__handle {
@@ -512,6 +627,12 @@
 
 	.blockleaf-resize__handle[data-side='right'] {
 		right: -7px;
+	}
+
+	.blockleaf-resize__handle[data-side='bottom'] {
+		bottom: -7px;
+		width: max(2rem, 25%);
+		height: 14px;
 	}
 }
 
@@ -733,6 +854,8 @@
 	.blockleaf-figure:has(
 		> .blockleaf-image,
 		> .blockleaf-video,
+		> .blockleaf-audio,
+		> .blockleaf-attachment,
 		> .blockleaf-embed
 	) {
 	width: fit-content;
@@ -751,6 +874,8 @@
 	.blockleaf-figure:has(
 		> .blockleaf-image,
 		> .blockleaf-video,
+		> .blockleaf-audio,
+		> .blockleaf-attachment,
 		> .blockleaf-embed
 	)
 	> .blockleaf-caption {
@@ -2154,6 +2279,23 @@
 	cursor: pointer;
 }
 
+/* With a line saying what it takes, the picker is wider, so a pasted link
+   and the list both have room. */
+.blockleaf-slash-menu:has(> .blockleaf-url-picker--with-help) {
+	width: 420px;
+	max-width: calc(100vw - 16px);
+}
+
+.blockleaf-url-picker__help {
+	flex: 1 0 100%;
+	margin: 0;
+	padding: 2px 2px 0;
+	color: var(--bl-slash-muted);
+	font-size: 0.75rem;
+	line-height: 1.4;
+	white-space: normal;
+}
+
 .blockleaf-url-picker__error {
 	flex: 1 0 100%;
 	margin: 0;
@@ -2161,6 +2303,86 @@
 	color: var(--bl-color-danger, #b91c1c);
 	font-size: 0.75rem;
 	white-space: normal;
+}
+
+/*
+ * Upload and Embed popup, for an image, video, audio clip or file
+ */
+
+.blockleaf-slash-menu:has(> .blockleaf-media-picker) {
+	width: auto;
+	padding: 0;
+}
+
+.blockleaf-media-picker {
+	box-sizing: border-box;
+	width: 360px;
+	max-width: calc(100vw - 16px);
+}
+
+.blockleaf-media-picker__tabs {
+	display: flex;
+	border-block-end: 1px solid var(--bl-slash-border);
+}
+
+.blockleaf-media-picker__tab {
+	padding: 8px 16px;
+	border: 0;
+	border-block-end: 2px solid transparent;
+	margin-block-end: -1px;
+	background: transparent;
+	color: inherit;
+	font: inherit;
+	cursor: pointer;
+}
+
+.blockleaf-media-picker__tab[aria-selected='true'] {
+	border-block-end-color: currentColor;
+	font-weight: 600;
+}
+
+.blockleaf-media-picker__panel {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 8px;
+	padding: 8px;
+}
+
+.blockleaf-media-picker__input,
+.blockleaf-media-picker__button--wide {
+	box-sizing: border-box;
+}
+
+.blockleaf-media-picker__input {
+	flex: 1 0 100%;
+	padding: 6px 8px;
+}
+
+.blockleaf-media-picker__button {
+	margin-inline: auto;
+	padding: 6px 24px;
+	border: 1px solid var(--bl-slash-border);
+	border-radius: calc(var(--bl-radius, 6px) - 2px);
+	background: transparent;
+	color: inherit;
+	font: inherit;
+	cursor: pointer;
+}
+
+.blockleaf-media-picker__button--wide {
+	flex: 1 0 100%;
+	font-weight: 600;
+}
+
+.blockleaf-media-picker__button:hover,
+.blockleaf-media-picker__tab:hover {
+	background: var(--bl-slash-selected);
+}
+
+.blockleaf-media-picker__tab:focus-visible,
+.blockleaf-media-picker__button:focus-visible {
+	outline: 2px solid var(--bl-slash-selected-fg);
+	outline-offset: -2px;
 }
 
 /*

@@ -51,6 +51,8 @@ export type BubbleMenuPanel = {
 	shortcut?: string;
 	/** Drives `aria-pressed` on the button that opens it. */
 	isActive?: (editor: Editor) => boolean;
+	/** Hides the button when the panel does not apply to the selection. */
+	isAvailable?: (editor: Editor) => boolean;
 	component: ComponentType<BubbleMenuPanelProps>;
 };
 
@@ -71,8 +73,8 @@ export type BubbleMenuOptions = {
 	actions?: BubbleAction[] | ((defaults: BubbleAction[]) => BubbleAction[]);
 	/** Whether the link editor is reachable from the toolbar. Defaults to `true`. */
 	link?: boolean;
-	/** An extra panel offered beside the actions, after the link button. */
-	panel?: BubbleMenuPanel;
+	/** Extra panels offered beside the actions, after the link button. */
+	panel?: BubbleMenuPanel | BubbleMenuPanel[];
 	/** `aria-label` for the toolbar. Defaults to `Text formatting`. */
 	label?: string;
 	pluginKey?: PluginKey | string;
@@ -87,7 +89,7 @@ export type BubbleMenuProps = {
 	labels?: ResolvedLabels;
 	actions: BubbleAction[];
 	link: boolean;
-	panel?: BubbleMenuPanel;
+	panel?: BubbleMenuPanel | BubbleMenuPanel[];
 	label?: string;
 	/**
 	 * Incremented by the extension's `Mod-K` shortcut. A counter rather than a

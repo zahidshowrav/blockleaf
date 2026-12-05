@@ -78,6 +78,12 @@ export type EmbedsOptions = {
 	 */
 	pasteToEmbed?: boolean;
 	/**
+	 * The names of the sites the editor runs on, such as `example.com`.
+	 * A Twitch player plays only on the sites its address names. By
+	 * default, the page's own host.
+	 */
+	hosts?: string[];
+	/**
 	 * Fetches the title, description, site name and picture for a link
 	 * card added without them. Without it, a card shows its address.
 	 */
@@ -104,8 +110,11 @@ const NAMES: ReadonlySet<string> = new Set([
  * adds.
  */
 export const createEmbeds = (options: EmbedsOptions = {}): Extensions => [
-	options.pasteToEmbed === false
-		? Embed.configure({ pasteToEmbed: false })
+	options.pasteToEmbed === false || options.hosts
+		? Embed.configure({
+				pasteToEmbed: options.pasteToEmbed !== false,
+				hosts: options.hosts ?? []
+			})
 		: Embed,
 	options.fetchLinkPreview
 		? LinkPreview.configure({ fetchLinkPreview: options.fetchLinkPreview })

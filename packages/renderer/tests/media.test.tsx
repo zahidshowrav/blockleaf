@@ -56,6 +56,32 @@ describe('media blocks (PA-12 to PA-14)', () => {
 		[
 			'a full width embed',
 			{ ...embed, attrs: { ...embed.attrs, width: 'full', align: null } }
+		],
+		[
+			'a taller CodePen',
+			{
+				type: 'embed',
+				attrs: {
+					id: 'p',
+					src: 'https://codepen.io/someone/embed/abcDEF1',
+					height: 640
+				}
+			}
+		],
+		[
+			'a sized, centred file',
+			{
+				...attachment,
+				attrs: { ...attachment.attrs, width: 320, align: 'center' }
+			}
+		],
+		[
+			'a sized, right-aligned audio clip',
+			{ ...audio, attrs: { ...audio.attrs, width: 400, align: 'right' } }
+		],
+		[
+			'a full width audio clip',
+			{ ...audio, attrs: { ...audio.attrs, width: 'full' } }
 		]
 	])('renders %s exactly as the editor writes it', (_, node) => {
 		const doc = docOf(node);
@@ -182,6 +208,23 @@ describe('embeds', () => {
 	])('renders nothing for %s', (_, src) => {
 		const doc = docOf({ type: 'embed', attrs: { src } });
 		for (const html of both(doc)) expect(html).toBe('');
+	});
+
+	it('names the sites a Twitch player may play on, as the editor does', () => {
+		const doc = docOf({
+			type: 'embed',
+			attrs: {
+				id: 't',
+				src: 'https://player.twitch.tv/?channel=monstercat'
+			}
+		});
+		const editor = canonical(editorHTML(doc));
+		expect(editor).toContain(`parent=${location.hostname}`);
+		for (const html of both(doc)) expect(html).toBe(editor);
+		const named = '&parent=example.com&parent=blog.example.com"';
+		const embedHosts = ['example.com', 'blog.example.com'];
+		expect(canonical(stringHTML(doc, { embedHosts }))).toContain(named);
+		expect(canonical(reactHTML(doc, { embedHosts }))).toContain(named);
 	});
 
 	it('names the frame from the labels', () => {

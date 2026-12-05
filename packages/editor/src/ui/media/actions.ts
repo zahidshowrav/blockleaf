@@ -1,9 +1,14 @@
 import type { Editor } from '@tiptap/core';
 
-import { EMBED_NODE, VIDEO_NODE } from '../../core/constants.js';
+import {
+	ATTACHMENT_NODE,
+	AUDIO_NODE,
+	EMBED_NODE,
+	VIDEO_NODE
+} from '../../core/constants.js';
 import { defaultLabels, type MediaLabels } from '../../core/labels.js';
 import type { BubbleAction } from '../bubble-menu/types.js';
-import { createToggleCaptionAction } from '../caption/actions.js';
+import { createCaptionToggleActions } from '../caption/actions.js';
 import { TrashIcon } from '../drag-handle/icons.js';
 import { createFullWidthAction } from '../image/actions.js';
 import {
@@ -22,8 +27,13 @@ export const selectedMediaType = (editor: Editor): string | null => {
 	return node?.type.name ?? null;
 };
 
-/** The blocks that line up like an image: a video and an embed. */
-const ALIGNABLE: ReadonlySet<string> = new Set([VIDEO_NODE, EMBED_NODE]);
+/** The blocks that line up like an image. A link card fills the line. */
+const ALIGNABLE: ReadonlySet<string> = new Set([
+	VIDEO_NODE,
+	EMBED_NODE,
+	AUDIO_NODE,
+	ATTACHMENT_NODE
+]);
 
 const isAlignable = (editor: Editor) =>
 	ALIGNABLE.has(selectedMediaType(editor) ?? '');
@@ -49,7 +59,6 @@ const align = (
 			? current === null || current === 'left'
 			: current === value;
 	},
-	// Audio and files fill the line.
 	isAvailable: isAlignable,
 	run: (editor) => {
 		const type = selectedMediaType(editor);
@@ -64,8 +73,8 @@ const align = (
 });
 
 /**
- * The toolbar for a selected video, audio clip, file or embed.
- * Alignment and full width show for a video and an embed.
+ * The toolbar for a selected video, audio clip, file, embed or link card.
+ * Alignment and full width show for all but the link card.
  */
 export const createMediaActions = (
 	labels: MediaLabels = defaultLabels.media
@@ -74,7 +83,10 @@ export const createMediaActions = (
 	align('center', labels.actions['align-center'], AlignCenterIcon),
 	align('right', labels.actions['align-right'], AlignRightIcon),
 	createFullWidthAction(labels.actions['full-width'], isAlignable),
-	createToggleCaptionAction(labels.actions['toggle-caption']),
+	...createCaptionToggleActions({
+		add: labels.actions['add-caption'],
+		remove: labels.actions['remove-caption']
+	}),
 	{
 		id: 'delete',
 		title: labels.actions.delete,

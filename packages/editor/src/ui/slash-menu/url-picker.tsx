@@ -22,6 +22,8 @@ export type UrlPickerStrings = {
 	insert: string;
 	/** Shown when `canInsert` refuses the address. */
 	invalid: string;
+	/** A line under the field saying what it takes. Optional. */
+	help?: string;
 };
 
 export type UrlPickerConfig = {
@@ -54,6 +56,7 @@ export const createUrlPicker = (
 			const [invalid, setInvalid] = useState(false);
 			const input = useRef<HTMLInputElement>(null);
 			const errorId = useId();
+			const helpId = useId();
 
 			const cancel = () => {
 				onCancel();
@@ -85,7 +88,14 @@ export const createUrlPicker = (
 
 			return (
 				<form
-					className="blockleaf-url-picker"
+					className={
+						strings.help
+							? 'blockleaf-url-picker blockleaf-url-picker--with-help'
+							: 'blockleaf-url-picker'
+					}
+					// The message below says what is wrong, in the editor's
+					// own words, rather than the browser's.
+					noValidate
 					onSubmit={submit}
 					onKeyDown={(event) => {
 						if (event.key === 'Escape') {
@@ -103,7 +113,11 @@ export const createUrlPicker = (
 						placeholder={strings.placeholder}
 						aria-label={strings.address}
 						aria-invalid={invalid || undefined}
-						aria-describedby={invalid ? errorId : undefined}
+						aria-describedby={
+							[invalid ? errorId : '', strings.help ? helpId : '']
+								.filter(Boolean)
+								.join(' ') || undefined
+						}
 						onChange={(event) => {
 							setValue(event.target.value);
 							setInvalid(false);
@@ -122,6 +136,14 @@ export const createUrlPicker = (
 							role="alert"
 						>
 							{strings.invalid}
+						</p>
+					) : null}
+					{strings.help ? (
+						<p
+							id={helpId}
+							className="blockleaf-url-picker__help"
+						>
+							{strings.help}
 						</p>
 					) : null}
 				</form>

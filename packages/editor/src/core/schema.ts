@@ -318,6 +318,9 @@ export interface AudioNode {
 		id: string;
 		src: string;
 		title?: string | null;
+		/** Pixels, or `'full'`. */
+		width?: number | 'full' | null;
+		align?: 'left' | 'center' | 'right' | null;
 	};
 }
 
@@ -333,13 +336,15 @@ export interface AttachmentNode {
 		name: string;
 		size?: number | null;
 		mime?: string | null;
+		/** Pixels, or `'full'`. */
+		width?: number | 'full' | null;
+		align?: 'left' | 'center' | 'right' | null;
 	};
 }
 
 /**
  * An embedded page (version 2). `src` is a player address from the
- * provider list — YouTube, Vimeo, Loom, Spotify or CodePen — and nothing
- * else; see `EMBED_PROVIDERS`.
+ * provider list and nothing else; see `EMBED_PROVIDERS`.
  */
 export interface EmbedNode {
 	type: 'embed';
@@ -348,6 +353,8 @@ export interface EmbedNode {
 		src: string;
 		/** Pixels, or `'full'`. */
 		width?: number | 'full' | null;
+		/** Pixels, 120 to 2000. Not for a video player, which keeps its shape. */
+		height?: number | null;
 		align?: 'left' | 'center' | 'right' | null;
 	};
 }

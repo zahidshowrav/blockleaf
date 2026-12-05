@@ -33,3 +33,41 @@ export const renderMediaWidth = (value: unknown): Record<string, string> => {
 	if (width === FULL_WIDTH) return { 'data-width': FULL_WIDTH };
 	return width === null ? {} : { width: String(width) };
 };
+
+const ALIGNMENTS = ['left', 'center', 'right'] as const;
+
+/**
+ * The `width` and `align` attributes of a block the browser does not size
+ * from a `width` attribute: an audio player and a file card. A pixel
+ * width is written as an inline `width` style instead, and read back from
+ * it; full width and alignment are `data-` attributes, as on a video.
+ */
+export const boxSizeAttributes = () => ({
+	width: {
+		default: null,
+		parseHTML: (element: HTMLElement): MediaWidth | null => {
+			if (element.getAttribute('data-width') === FULL_WIDTH) {
+				return FULL_WIDTH;
+			}
+			const match = /^(\d+(?:\.\d+)?)px$/.exec(element.style.width);
+			return match ? readMediaWidth(Number(match[1])) : null;
+		},
+		renderHTML: (attributes: Record<string, unknown>) => {
+			const width = readMediaWidth(attributes.width);
+			if (width === FULL_WIDTH) return { 'data-width': FULL_WIDTH };
+			return width === null ? {} : { style: `width: ${width}px` };
+		}
+	},
+	align: {
+		default: null,
+		parseHTML: (element: HTMLElement) => {
+			const value = element.getAttribute('data-align');
+			return ALIGNMENTS.find((entry) => entry === value) ?? null;
+		},
+		renderHTML: (attributes: Record<string, unknown>) =>
+			typeof attributes.align === 'string' &&
+			ALIGNMENTS.some((entry) => entry === attributes.align)
+				? { 'data-align': attributes.align }
+				: {}
+	}
+});

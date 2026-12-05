@@ -17,7 +17,7 @@ const captionedTable = async (page: Page) => {
 	await page.keyboard.press('Control+Alt+r');
 	await page
 		.getByRole('menu', { name: 'Row actions' })
-		.getByRole('menuitem', { name: 'Toggle caption' })
+		.getByRole('menuitem', { name: 'Add caption' })
 		.click();
 	// Tiptap's `focus()` lands a frame later. Keys typed before it go to the
 	// menu item, which is about to unmount, and are lost.
@@ -108,7 +108,7 @@ const captionedImage = async (page: Page, path = '/') => {
 	await image.click();
 	await page
 		.getByRole('toolbar', { name: 'Image' })
-		.getByRole('button', { name: 'Toggle caption' })
+		.getByRole('button', { name: 'Add caption' })
 		.click();
 	await expect(page.locator(EDITOR)).toBeFocused();
 };

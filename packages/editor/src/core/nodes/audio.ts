@@ -3,11 +3,16 @@ import { Node, mergeAttributes } from '@tiptap/core';
 import { AUDIO_NODE, CAPTIONABLE_GROUP } from '../constants.js';
 import { defaultLabels, type ResolvedLabels } from '../labels.js';
 import { sanitizeMediaSrc } from '../media-src.js';
+import { boxSizeAttributes, type MediaWidth } from '../media-width.js';
+import { playerPressPlugin } from '../player-press.js';
 
 export interface AudioAttributes {
 	src: string;
 	/** What the clip is, read as the player's name. A file name at worst. */
 	title?: string | null;
+	/** Pixels, or `'full'` for the width of the page. */
+	width?: MediaWidth | null;
+	align?: 'left' | 'center' | 'right' | null;
 }
 
 export interface AudioOptions {
@@ -68,7 +73,9 @@ export const Audio = /* @__PURE__ */ Node.create<AudioOptions>({
 					typeof attributes.title === 'string' && attributes.title
 						? { title: attributes.title }
 						: {}
-			}
+			},
+			// Pixels or `'full'`, and an alignment, as on a video.
+			...boxSizeAttributes()
 		};
 	},
 
@@ -104,6 +111,16 @@ export const Audio = /* @__PURE__ */ Node.create<AudioOptions>({
 
 	renderText() {
 		return '';
+	},
+
+	addProseMirrorPlugins() {
+		return [
+			playerPressPlugin(
+				this.editor,
+				'blockleafAudioPress',
+				'audio.blockleaf-audio'
+			)
+		];
 	},
 
 	addCommands() {

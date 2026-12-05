@@ -8,6 +8,7 @@ import {
 	renderMediaWidth,
 	type MediaWidth
 } from '../media-width.js';
+import { playerPressPlugin } from '../player-press.js';
 import { sanitizeSrc, type ImageAlign } from './image.js';
 
 export interface VideoAttributes {
@@ -137,6 +138,16 @@ export const Video = /* @__PURE__ */ Node.create<VideoOptions>({
 
 	renderText() {
 		return '';
+	},
+
+	addProseMirrorPlugins() {
+		return [
+			playerPressPlugin(
+				this.editor,
+				'blockleafVideoPress',
+				'video.blockleaf-video'
+			)
+		];
 	},
 
 	addCommands() {
