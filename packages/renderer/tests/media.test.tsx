@@ -58,6 +58,17 @@ describe('media blocks (PA-12 to PA-14)', () => {
 			{ ...embed, attrs: { ...embed.attrs, width: 'full', align: null } }
 		],
 		[
+			'a taller CodePen',
+			{
+				type: 'embed',
+				attrs: {
+					id: 'p',
+					src: 'https://codepen.io/someone/embed/abcDEF1',
+					height: 640
+				}
+			}
+		],
+		[
 			'a sized, centred file',
 			{
 				...attachment,

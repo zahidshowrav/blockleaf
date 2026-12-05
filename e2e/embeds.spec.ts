@@ -208,6 +208,57 @@ test.describe('embeds', () => {
 		expect(after.width / after.height).toBeCloseTo(16 / 9, 1);
 	});
 
+	test('a code embed takes a height from its bottom handle; a video has none', async ({
+		page
+	}) => {
+		await page.route(/codepen\.io|youtube-nocookie\.com/, (route) =>
+			route.fulfill({ contentType: 'text/html', body: '<html></html>' })
+		);
+		await page.goto('/?embeds&media');
+		await page.locator(EDITOR).click();
+		await insertFromSlashMenu(
+			page,
+			'https://codepen.io/someone/pen/abcDEF1'
+		);
+		const bottom = page.locator(
+			'.blockleaf-resize__handle[data-side="bottom"]'
+		);
+		await expect(bottom).toBeVisible();
+		const before = (await frame(page).boundingBox())!.height;
+		const box = (await bottom.boundingBox())!;
+		await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+		await page.mouse.down();
+		await page.mouse.move(box.x + box.width / 2, box.y + 150, { steps: 5 });
+		await page.mouse.up();
+		await expect(json(page)).toContainText(/"height": \d+/);
+		await expect
+			.poll(async () => (await frame(page).boundingBox())!.height)
+			.toBeGreaterThan(before + 100);
+
+		// The keyboard does the same, 50 pixels a press.
+		const stored = Math.round((await frame(page).boundingBox())!.height);
+		await page.keyboard.press('Alt+Shift+ArrowDown');
+		await expect
+			.poll(async () =>
+				Math.round((await frame(page).boundingBox())!.height)
+			)
+			.toBe(stored + 50);
+
+		// A double click gives it back its own height.
+		await bottom.dblclick();
+		await expect
+			.poll(async () =>
+				Math.round((await frame(page).boundingBox())!.height)
+			)
+			.toBe(Math.round(before));
+
+		await page.keyboard.press('ArrowDown');
+		await page.keyboard.press('Enter');
+		await insertFromSlashMenu(page, 'https://youtu.be/dQw4w9WgXcQ');
+		await expect(page.locator('.blockleaf-resize')).toBeVisible();
+		await expect(bottom).toBeHidden();
+	});
+
 	test('a new embed starts at 640px, and its caption is as wide as it', async ({
 		page
 	}) => {

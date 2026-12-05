@@ -29,6 +29,31 @@ export const EMBED_PROVIDERS = {
 export type EmbedProvider = keyof typeof EMBED_PROVIDERS;
 
 /**
+ * Video players, drawn in their video's shape. Every other provider shows
+ * a page of a set height, which can be made taller or shorter.
+ */
+const SHAPED_PROVIDERS: ReadonlySet<string> = new Set([
+	'youtube',
+	'vimeo',
+	'loom'
+]);
+
+/** The shortest and tallest a stored embed height may be, in pixels. */
+export const MIN_EMBED_HEIGHT = 120;
+export const MAX_EMBED_HEIGHT = 2000;
+
+/**
+ * A stored embed height: whole pixels, kept between 120 and 2000, or
+ * `null` for anything that is not a positive number.
+ */
+export const readEmbedHeight = (value: unknown): number | null =>
+	typeof value === 'number' && Number.isFinite(value) && value > 0
+		? Math.round(
+				Math.min(Math.max(value, MIN_EMBED_HEIGHT), MAX_EMBED_HEIGHT)
+			)
+		: null;
+
+/**
  * The provider a player address belongs to, or `null` when it is not on the
  * list. Every stored or rendered `src` goes through this.
  */
@@ -37,6 +62,12 @@ export const embedProviderOf = (src: string): EmbedProvider | null => {
 		if (pattern.test(src)) return provider as EmbedProvider;
 	}
 	return null;
+};
+
+/** Whether an embed's height may be changed: not for a video player. */
+export const embedHasFreeHeight = (src: unknown): boolean => {
+	const provider = typeof src === 'string' ? embedProviderOf(src) : null;
+	return provider !== null && !SHAPED_PROVIDERS.has(provider);
 };
 
 /** A player address that is on the list, or `null`. */

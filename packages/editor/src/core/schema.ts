@@ -354,6 +354,8 @@ export interface EmbedNode {
 		src: string;
 		/** Pixels, or `'full'`. */
 		width?: number | 'full' | null;
+		/** Pixels, 120 to 2000. Not for a video player, which keeps its shape. */
+		height?: number | null;
 		align?: 'left' | 'center' | 'right' | null;
 	};
 }

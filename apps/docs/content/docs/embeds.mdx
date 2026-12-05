@@ -118,6 +118,10 @@ it, the validator rejects it, and the renderer renders nothing.
 `width` and `align` work as they do for a video: pixels or `"full"`, and
 `left`, `center` or `right`. With no `width`, an embed fills the line.
 
+`height` is optional: whole pixels, from 120 to 2000. Without it, the
+embed has its provider's own height. A video player (YouTube, Vimeo, Loom)
+keeps its shape and never stores one.
+
 ## In the editor
 
 **A click selects an embed; it does not start the player.** Once it is
@@ -128,9 +132,20 @@ media toolbar appears, with alignment, **Full width**, **Add caption** (or
 A new embed starts **640px wide**, so a video player does not fill the
 screen. On a narrower page it shrinks to fit.
 
-An embed resizes like a video: a handle on each side, the width only, and
+An embed resizes like a video: a handle on each side for the width, and
 `Alt`+`Shift`+`←` or `→` from the keyboard. Video players keep a 16:9
-shape. Spotify and CodePen have a fixed height instead.
+shape.
+
+Every other embed — Spotify, CodePen, a code playground, a design — has a
+set height, and **its height can change too**. Drag the handle on its
+bottom edge, or press `Alt`+`Shift`+`↑` or `↓` to make it 50 pixels
+shorter or taller. Double-click the bottom handle to go back to the
+provider's own height.
+
+```ts
+editor.commands.setMediaHeight(640); // pixels, 120 to 2000
+editor.commands.setMediaHeight(null); // the provider's own height
+```
 
 An embed takes a caption, stored as a `figure` holding the embed and a
 `caption`, like any other captioned block. See

@@ -520,8 +520,16 @@ export interface EmbedAttributes {
 	src: string;
 	provider: string;
 	width: number | 'full' | undefined;
+	/** Pixels, 120 to 2000, as the editor keeps it. */
+	height: number | undefined;
 	align: ImageAlign | undefined;
 }
+
+/** A stored embed height, kept from 120 to 2000 pixels as the editor does. */
+const embedHeight = (value: unknown): number | undefined =>
+	typeof value === 'number' && Number.isFinite(value) && value > 0
+		? Math.round(Math.min(Math.max(value, 120), 2000))
+		: undefined;
 
 /**
  * An embed's attributes, or `null` when its source is not a player address
@@ -538,6 +546,7 @@ export const embedAttributes = (
 		src: src as string,
 		provider,
 		width: mediaWidth(node.attrs?.width),
+		height: embedHeight(node.attrs?.height),
 		align: mediaAlign(align)
 	};
 };

@@ -4,6 +4,7 @@ import { Plugin, PluginKey } from '@tiptap/pm/state';
 import { CAPTIONABLE_GROUP, EMBED_NODE } from '../constants.js';
 import {
 	embedProviderOf,
+	readEmbedHeight,
 	sanitizeEmbedSrc,
 	toEmbedSrc
 } from '../embed-providers.js';
@@ -24,6 +25,11 @@ export interface EmbedAttributes {
 	src: string;
 	/** Pixels, or `'full'` for the width of the page. */
 	width?: MediaWidth | null;
+	/**
+	 * Pixels, from 120 to 2000, or `null` for the provider's own height.
+	 * A video player keeps its shape and ignores it.
+	 */
+	height?: number | null;
 	align?: ImageAlign | null;
 }
 
@@ -105,6 +111,23 @@ export const Embed = /* @__PURE__ */ Node.create<EmbedOptions>({
 				default: null,
 				parseHTML: parseMediaWidth,
 				renderHTML: (attributes) => renderMediaWidth(attributes.width)
+			},
+			// A style, not the `height` attribute: the stylesheet gives each
+			// provider a height, and only a style is stronger than that.
+			height: {
+				default: null,
+				parseHTML: (element) => {
+					const match = /^(\d+(?:\.\d+)?)px$/.exec(
+						element.style.height
+					);
+					return match ? readEmbedHeight(Number(match[1])) : null;
+				},
+				renderHTML: (attributes) => {
+					const height = readEmbedHeight(attributes.height);
+					return height === null
+						? {}
+						: { style: `height: ${height}px` };
+				}
 			},
 			align: {
 				default: null,

@@ -507,6 +507,11 @@ export const mediaRenderers = (
 				data-id={blockId(node)}
 				src={attrs.src}
 				{...widthAttributes(attrs.width)}
+				style={
+					attrs.height === undefined
+						? undefined
+						: { height: attrs.height }
+				}
 				data-align={attrs.align}
 				className="blockleaf-embed"
 				data-provider={attrs.provider}

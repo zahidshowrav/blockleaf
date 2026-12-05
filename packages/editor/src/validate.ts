@@ -424,6 +424,7 @@ export const embedNodeSchema: z.ZodType<EmbedNode> = z.object({
 			message: 'Not a player address from a supported provider'
 		}),
 		width: mediaWidthSchema,
+		height: z.number().int().min(120).max(2000).nullable().optional(),
 		align: mediaAlignSchema
 	})
 });

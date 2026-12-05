@@ -410,6 +410,54 @@ describe('the toolbar and resizing', () => {
 		expect(editor.commands.setMediaWidth('full')).toBe(true);
 		expect(first(editor)?.attrs?.width).toBe('full');
 	});
+
+	const pen: JSONContent = {
+		type: EMBED_NODE,
+		attrs: { src: 'https://codepen.io/someone/embed/abcDEF1' }
+	};
+
+	it('sets the height of an embed that is not a video, kept from 120 to 2000', () => {
+		const editor = open([pen, { type: 'paragraph' }]);
+		selectFirst(editor, EMBED_NODE);
+		expect(editor.commands.setMediaHeight(600)).toBe(true);
+		expect(first(editor)?.attrs?.height).toBe(600);
+		expect(editor.getHTML()).toContain('style="height: 600px;"');
+		editor.commands.setMediaHeight(5000);
+		expect(first(editor)?.attrs?.height).toBe(2000);
+		editor.commands.setMediaHeight(10);
+		expect(first(editor)?.attrs?.height).toBe(120);
+		editor.commands.setMediaHeight(null);
+		expect(first(editor)?.attrs?.height).toBeNull();
+		expect(editor.getHTML()).not.toContain('height');
+	});
+
+	it('reads a height back from its HTML', () => {
+		const editor = open(
+			'<iframe src="https://codepen.io/someone/embed/abcDEF1" style="height: 640px"></iframe>'
+		);
+		expect(first(editor)?.attrs?.height).toBe(640);
+	});
+
+	it('keeps a video player in its shape', () => {
+		const editor = open([embed, { type: 'paragraph' }]);
+		selectFirst(editor, EMBED_NODE);
+		expect(editor.commands.setMediaHeight(600)).toBe(false);
+		expect(first(editor)?.attrs?.height).toBeNull();
+	});
+
+	it('validates a stored height', () => {
+		const doc = (height: unknown) => ({
+			type: 'doc',
+			attrs: { schemaVersion: 2 },
+			content: [
+				{ type: 'embed', attrs: { ...pen.attrs, id: 'e', height } }
+			]
+		});
+		expect(safeValidateDocument(doc(600)).success).toBe(true);
+		expect(safeValidateDocument(doc(null)).success).toBe(true);
+		expect(safeValidateDocument(doc(50)).success).toBe(false);
+		expect(safeValidateDocument(doc('tall')).success).toBe(false);
+	});
 });
 
 describe('withEmbeds', () => {

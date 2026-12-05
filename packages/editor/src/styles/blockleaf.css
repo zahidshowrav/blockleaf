@@ -532,8 +532,8 @@
 	width: 100%;
 }
 
-/* The resize handles over a selected image or video (PA-24). One on each
-   side edge and none on the top or bottom: only the width changes. */
+/* The resize handles over a selected media block (PA-24). One on each side
+   edge for the width; an embed may also have one on its bottom edge. */
 .blockleaf-resize {
 	position: absolute;
 	z-index: 1;
@@ -567,6 +567,24 @@
 	right: -4px;
 }
 
+/* An embed that is not a video player also takes a height, from a handle
+   on its bottom edge. A video keeps its shape, so it has none. */
+.blockleaf-resize__handle[data-side='bottom'] {
+	top: auto;
+	bottom: -4px;
+	left: 50%;
+	width: max(2rem, 25%);
+	max-width: 4rem;
+	height: 8px;
+	transform: translateX(-50%);
+	cursor: ns-resize;
+}
+
+.blockleaf-resize:not([data-height])
+	.blockleaf-resize__handle[data-side='bottom'] {
+	display: none;
+}
+
 /* A finger needs more than eight pixels to land on. */
 @media (pointer: coarse) {
 	.blockleaf-resize__handle {
@@ -579,6 +597,12 @@
 
 	.blockleaf-resize__handle[data-side='right'] {
 		right: -7px;
+	}
+
+	.blockleaf-resize__handle[data-side='bottom'] {
+		bottom: -7px;
+		width: max(2rem, 25%);
+		height: 14px;
 	}
 }
 

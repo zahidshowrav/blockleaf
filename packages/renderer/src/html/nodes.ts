@@ -288,6 +288,10 @@ export const createHtmlNodes = (
 				'data-id': blockId(node),
 				src: attrs.src,
 				...widthAttributes(attrs.width),
+				style:
+					attrs.height === undefined
+						? undefined
+						: `height: ${attrs.height}px`,
 				'data-align': attrs.align,
 				class: 'blockleaf-embed',
 				'data-provider': attrs.provider,
