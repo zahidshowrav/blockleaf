@@ -119,6 +119,22 @@ test.describe('embeds', () => {
 		await expect(page.locator(EDITOR)).toContainText('/embed');
 	});
 
+	test('the address field says which sites and files it takes', async ({
+		page
+	}) => {
+		await open(page);
+		await page.keyboard.type('/embed');
+		await page.keyboard.press('Enter');
+		const field = page.getByRole('textbox', { name: 'Embed address' });
+		await expect(field).toHaveAttribute('placeholder', 'Paste a link');
+		const help = page.locator('.blockleaf-url-picker__help');
+		await expect(help).toContainText('StackBlitz');
+		await expect(help).toContainText('video, audio and other files');
+		await expect(field).toHaveAccessibleDescription(/Works with YouTube/);
+		const box = await page.locator('.blockleaf-slash-menu').boundingBox();
+		expect(box!.width).toBeGreaterThanOrEqual(400);
+	});
+
 	test('a supported link pasted alone on an empty line becomes an embed', async ({
 		page
 	}) => {

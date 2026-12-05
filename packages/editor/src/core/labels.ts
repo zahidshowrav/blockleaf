@@ -204,6 +204,8 @@ export type EmbedLabels = {
 	insert: string;
 	/** Shown when no provider on the list serves the address. */
 	unsupported: string;
+	/** Under the field: the sites and files it takes. */
+	help: string;
 	/** The link preview's address field: its name, placeholder and button. */
 	previewAddress: string;
 	previewPlaceholder: string;
@@ -680,11 +682,10 @@ export const defaultLabels: ResolvedLabels = {
 			figma: 'Figma file'
 		},
 		address: 'Embed address',
-		placeholder:
-			'Paste a YouTube, Vimeo, Loom, Spotify or CodePen link, or a link to a media file',
+		placeholder: 'Paste a link',
 		insert: 'Embed',
-		unsupported:
-			'This link cannot be embedded. Use a YouTube, Vimeo, Loom, Spotify or CodePen link, or an https:// link to an image, video, audio or file.',
+		unsupported: 'This link cannot be embedded.',
+		help: 'Works with YouTube, Vimeo, Loom, Spotify, CodePen, StackBlitz, CodeSandbox, JSFiddle and Figma links, and https:// links to image, video, audio and other files.',
 		previewAddress: 'Link preview address',
 		previewPlaceholder: 'Paste a link',
 		previewInsert: 'Add preview',

@@ -2170,6 +2170,23 @@
 	cursor: pointer;
 }
 
+/* With a line saying what it takes, the picker is wider, so a pasted link
+   and the list both have room. */
+.blockleaf-slash-menu:has(> .blockleaf-url-picker--with-help) {
+	width: 420px;
+	max-width: calc(100vw - 16px);
+}
+
+.blockleaf-url-picker__help {
+	flex: 1 0 100%;
+	margin: 0;
+	padding: 2px 2px 0;
+	color: var(--bl-slash-muted);
+	font-size: 0.75rem;
+	line-height: 1.4;
+	white-space: normal;
+}
+
 .blockleaf-url-picker__error {
 	flex: 1 0 100%;
 	margin: 0;
