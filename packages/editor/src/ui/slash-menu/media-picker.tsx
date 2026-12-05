@@ -46,7 +46,11 @@ export const createMediaPicker = (
 			const tabs: Tab[] = canUpload ? ['upload', 'embed'] : ['embed'];
 			const [tab, setTab] = useState<Tab>(tabs[0]!);
 			const [value, setValue] = useState('');
-			const [invalid, setInvalid] = useState(false);
+			// Why the address was refused: not `https:`, or a page to embed
+			// rather than a file to show.
+			const [invalid, setInvalid] = useState<
+				'invalid' | 'notAFile' | null
+			>(null);
 			const tabRefs = useRef<Partial<Record<Tab, HTMLButtonElement>>>({});
 			const uploadButton = useRef<HTMLButtonElement>(null);
 			const input = useRef<HTMLInputElement>(null);
@@ -84,8 +88,24 @@ export const createMediaPicker = (
 			const submit = (event: FormEvent) => {
 				event.preventDefault();
 				const url = value.trim();
+				// A YouTube, Vimeo, Loom or Spotify page is not a file a
+				// `<video>` or `<audio>` can play. Where the embed block is
+				// loaded, it plays there; an image or a file cannot be one.
+				if (editor.can().setEmbed?.({ src: url })) {
+					if (kind === 'image' || kind === 'file') {
+						setInvalid('notAFile');
+						return;
+					}
+					editor
+						.chain()
+						.focus()
+						.deleteRange(range)
+						.setEmbed({ src: url })
+						.run();
+					return;
+				}
 				if (!canInsertMediaLink(editor, kind, url)) {
-					setInvalid(true);
+					setInvalid('invalid');
 					return;
 				}
 				editor.chain().focus().deleteRange(range).run();
@@ -209,13 +229,13 @@ export const createMediaPicker = (
 									value={value}
 									placeholder={strings.placeholder}
 									aria-label={strings.address}
-									aria-invalid={invalid || undefined}
+									aria-invalid={invalid !== null || undefined}
 									aria-describedby={
 										invalid ? `${id}-error` : undefined
 									}
 									onChange={(event) => {
 										setValue(event.target.value);
-										setInvalid(false);
+										setInvalid(null);
 									}}
 								/>
 								<button
@@ -230,7 +250,7 @@ export const createMediaPicker = (
 										className="blockleaf-url-picker__error"
 										role="alert"
 									>
-										{strings.invalid}
+										{strings[invalid]}
 									</p>
 								) : null}
 							</form>

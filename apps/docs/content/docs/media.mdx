@@ -38,6 +38,11 @@ Each item opens a popup with two tabs, as **Image** does:
 - **Embed** takes a link and shows the file from where it is, with no
   upload. The link must start with `https://`. Anything else gets a
   message, and nothing changes.
+- **A video or music page is not a file.** With
+  [`@blockleaf/editor/embeds`](./embeds.mdx) loaded, a YouTube, Vimeo,
+  Loom or Spotify link under **Video** or **Audio** becomes an embed, which
+  plays it. Under **Image** or **File** it gets a message pointing to
+  `/embed`. Without the embeds subpath, the link is taken as a file.
 
 Without an adapter the popup has only the Embed tab, so the items still
 work. Escape closes the popup and keeps what you typed.

@@ -271,6 +271,53 @@ describe('the Upload and Embed popup', () => {
 	});
 });
 
+describe('a video page in the Upload and Embed popup', () => {
+	const embedIn = (kind: string, url: string, extra?: Extensions) => {
+		const { editor, range } = open(kind, extra);
+		const Picker = item(kind);
+		render(
+			<Picker
+				editor={editor}
+				range={range}
+				onCancel={() => {}}
+			/>
+		);
+		fireEvent.change(screen.getByRole('textbox'), {
+			target: { value: url }
+		});
+		fireEvent.submit(screen.getByRole('textbox').closest('form')!);
+		return editor;
+	};
+
+	it.each(['video', 'audio'])(
+		'plays a YouTube link from /%s as an embed',
+		(kind) => {
+			const editor = embedIn(kind, 'https://youtu.be/dQw4w9WgXcQ');
+			expect(types(editor)).toContain('embed');
+			expect(types(editor)).not.toContain(kind);
+			expect(editor.getText()).not.toContain(`/${kind}`);
+		}
+	);
+
+	it.each(['image', 'file'])(
+		'says a YouTube link under /%s is a page, not a file',
+		(kind) => {
+			const editor = embedIn(kind, 'https://youtu.be/dQw4w9WgXcQ');
+			expect(screen.getByRole('alert').textContent).toBe(
+				defaultLabels.mediaPicker.notAFile
+			);
+			expect(types(editor)).toEqual(['paragraph']);
+		}
+	);
+
+	it('takes the link as a file where there is no embed block', () => {
+		const editor = embedIn('video', 'https://youtu.be/dQw4w9WgXcQ', [
+			...createMedia({ mediaMenu: false, captionMenu: false })
+		]);
+		expect(types(editor)).toContain('video');
+	});
+});
+
 describe('/embed with a link to a media file', () => {
 	const embed = (url: string, extra?: Extensions) => {
 		const { editor, range } = open('embed', extra);

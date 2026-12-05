@@ -223,6 +223,8 @@ export type MediaPickerLabels = {
 	embedButton: Record<MediaKind, string>;
 	/** Shown when the address is not a whole `https:` link. */
 	invalid: string;
+	/** Shown for a video or music page, such as YouTube, under image or file. */
+	notAFile: string;
 };
 
 export type LinkLabels = {
@@ -695,7 +697,8 @@ export const defaultLabels: ResolvedLabels = {
 			audio: 'Embed audio',
 			file: 'Embed file'
 		},
-		invalid: 'Use a link that starts with https://.'
+		invalid: 'Use a link that starts with https://.',
+		notAFile: 'This link is a page, not a file. Use /embed for it.'
 	},
 	link: {
 		address: 'Link address',
