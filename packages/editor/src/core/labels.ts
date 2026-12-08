@@ -1,5 +1,6 @@
 import { HEADING_LEVELS } from './constants.js';
 import { type EmbedProvider } from './embed-providers.js';
+import { type MediaKind } from './media-link.js';
 import { formatFileSize } from './media-src.js';
 
 /**
@@ -108,7 +109,8 @@ export type TableActionId =
 	| 'toggle-header-row'
 	| 'toggle-header-column'
 	| 'toggle-header-cell'
-	| 'toggle-caption'
+	| 'add-caption'
+	| 'remove-caption'
 	| 'merge-cells'
 	| 'split-cell'
 	| 'delete-row'
@@ -140,7 +142,8 @@ export type ImageLabels = {
 		| 'align-center'
 		| 'align-right'
 		| 'full-width'
-		| 'toggle-caption'
+		| 'add-caption'
+		| 'remove-caption'
 		| 'delete-image',
 		string
 	>;
@@ -175,7 +178,8 @@ export type MediaLabels = {
 		| 'align-center'
 		| 'align-right'
 		| 'full-width'
-		| 'toggle-caption'
+		| 'add-caption'
+		| 'remove-caption'
 		| 'delete',
 		string
 	>;
@@ -187,6 +191,15 @@ export type MediaLabels = {
 	video: string;
 	/** Accessible name of a file block: its name and size, if known. */
 	file: (name: string, size: string) => string;
+	/** The file block's download button, from what `file` returns. */
+	download: (file: string) => string;
+	/** The toolbar button that renames a file or titles an audio clip. */
+	rename: string;
+	/** Accessible names of the rename field, for a file and an audio clip. */
+	fileName: string;
+	audioTitle: string;
+	/** The button that saves the new name. */
+	applyRename: string;
 };
 
 export type EmbedLabels = {
@@ -200,12 +213,37 @@ export type EmbedLabels = {
 	insert: string;
 	/** Shown when no provider on the list serves the address. */
 	unsupported: string;
+	/** Under the field: the sites and files it takes. */
+	help: string;
 	/** The link preview's address field: its name, placeholder and button. */
 	previewAddress: string;
 	previewPlaceholder: string;
 	previewInsert: string;
 	/** Shown when the address is not an `https:` link. */
 	previewInvalid: string;
+};
+
+export type MediaPickerLabels = {
+	/** The two tabs. */
+	upload: string;
+	embed: string;
+	/** The Upload tab's button, which opens the device's file picker. */
+	uploadButton: Record<MediaKind, string>;
+	/** Accessible name of the Embed tab's address field. */
+	address: string;
+	/** Shown in that field while it is empty. */
+	placeholder: string;
+	/** The Embed tab's button. */
+	embedButton: Record<MediaKind, string>;
+	/** Shown when the address is not a whole `https:` link. */
+	invalid: string;
+	/** Shown for a video or music page, such as YouTube, under image or file. */
+	notAFile: string;
+	/**
+	 * The toolbar button that puts a new file or address into the selected
+	 * block, by kind, and for an embed.
+	 */
+	replace: Record<MediaKind | 'embed', string>;
 };
 
 export type LinkLabels = {
@@ -391,6 +429,7 @@ export type ResolvedLabels = {
 	caption: CaptionLabels;
 	media: MediaLabels;
 	embeds: EmbedLabels;
+	mediaPicker: MediaPickerLabels;
 	link: LinkLabels;
 	upload: UploadLabels;
 	codeBlock: CodeBlockLabels;
@@ -435,6 +474,13 @@ export type BlockleafLabels = {
 	};
 	embeds?: Partial<Omit<EmbedLabels, 'frame'>> & {
 		frame?: Partial<EmbedLabels['frame']>;
+	};
+	mediaPicker?: Partial<
+		Omit<MediaPickerLabels, 'uploadButton' | 'embedButton' | 'replace'>
+	> & {
+		uploadButton?: Partial<MediaPickerLabels['uploadButton']>;
+		embedButton?: Partial<MediaPickerLabels['embedButton']>;
+		replace?: Partial<MediaPickerLabels['replace']>;
 	};
 	link?: Partial<LinkLabels>;
 	upload?: Partial<UploadLabels>;
@@ -587,7 +633,8 @@ export const defaultLabels: ResolvedLabels = {
 			'toggle-header-row': 'Toggle header row',
 			'toggle-header-column': 'Toggle header column',
 			'toggle-header-cell': 'Toggle header cell',
-			'toggle-caption': 'Toggle caption',
+			'add-caption': 'Add caption',
+			'remove-caption': 'Remove caption',
 			'merge-cells': 'Merge cells',
 			'split-cell': 'Split cell',
 			'delete-row': 'Delete row',
@@ -601,7 +648,8 @@ export const defaultLabels: ResolvedLabels = {
 			'align-center': 'Align centre',
 			'align-right': 'Align right',
 			'full-width': 'Full width',
-			'toggle-caption': 'Toggle caption',
+			'add-caption': 'Add caption',
+			'remove-caption': 'Remove caption',
 			'delete-image': 'Delete image'
 		},
 		altText: 'Alt text',
@@ -627,13 +675,19 @@ export const defaultLabels: ResolvedLabels = {
 			'align-center': 'Align centre',
 			'align-right': 'Align right',
 			'full-width': 'Full width',
-			'toggle-caption': 'Toggle caption',
+			'add-caption': 'Add caption',
+			'remove-caption': 'Remove caption',
 			delete: 'Delete'
 		},
 		fileSize: formatFileSize,
 		audio: 'Audio',
 		video: 'Video',
-		file: (name, size) => (size ? `${name}, ${size}` : name)
+		file: (name, size) => (size ? `${name}, ${size}` : name),
+		download: (file) => `Download ${file}`,
+		rename: 'Rename',
+		fileName: 'File name',
+		audioTitle: 'Audio title',
+		applyRename: 'Save name'
 	},
 	embeds: {
 		frame: {
@@ -641,17 +695,56 @@ export const defaultLabels: ResolvedLabels = {
 			vimeo: 'Vimeo video',
 			loom: 'Loom video',
 			spotify: 'Spotify player',
-			codepen: 'CodePen pen'
+			codepen: 'CodePen pen',
+			stackblitz: 'StackBlitz project',
+			codesandbox: 'CodeSandbox sandbox',
+			jsfiddle: 'JSFiddle fiddle',
+			figma: 'Figma file',
+			googledocs: 'Google Docs document',
+			googlesheets: 'Google Sheets spreadsheet',
+			googleslides: 'Google Slides presentation',
+			miro: 'Miro board',
+			soundcloud: 'SoundCloud player',
+			googlemaps: 'Google Maps map',
+			twitch: 'Twitch player',
+			drawsql: 'DrawSQL diagram'
 		},
 		address: 'Embed address',
-		placeholder: 'Paste a YouTube, Vimeo, Loom, Spotify or CodePen link',
+		placeholder: 'Paste a link',
 		insert: 'Embed',
-		unsupported:
-			'This link cannot be embedded. Use a YouTube, Vimeo, Loom, Spotify or CodePen link.',
+		unsupported: 'This link cannot be embedded.',
+		help: 'Works with YouTube, Vimeo, Loom, Twitch, Spotify, SoundCloud, CodePen, StackBlitz, CodeSandbox, JSFiddle, GitHub, Figma, Miro, DrawSQL, Google Docs, Sheets, Slides and Maps links, and https:// links to image, video, audio and other files.',
 		previewAddress: 'Link preview address',
 		previewPlaceholder: 'Paste a link',
 		previewInsert: 'Add preview',
 		previewInvalid: 'Use a link that starts with https://.'
+	},
+	mediaPicker: {
+		upload: 'Upload',
+		embed: 'Embed',
+		uploadButton: {
+			image: 'Upload image',
+			video: 'Upload video',
+			audio: 'Upload audio',
+			file: 'Upload file'
+		},
+		address: 'Media address',
+		placeholder: 'Enter URL',
+		embedButton: {
+			image: 'Embed image',
+			video: 'Embed video',
+			audio: 'Embed audio',
+			file: 'Embed file'
+		},
+		invalid: 'Use a link that starts with https://.',
+		notAFile: 'This link is a page, not a file. Use /embed for it.',
+		replace: {
+			image: 'Replace image',
+			video: 'Replace video',
+			audio: 'Replace audio',
+			file: 'Replace file',
+			embed: 'Replace embed'
+		}
 	},
 	link: {
 		address: 'Link address',
@@ -827,6 +920,22 @@ export const resolveLabels = (labels?: BlockleafLabels): ResolvedLabels => ({
 		...defaultLabels.embeds,
 		...labels?.embeds,
 		frame: { ...defaultLabels.embeds.frame, ...labels?.embeds?.frame }
+	},
+	mediaPicker: {
+		...defaultLabels.mediaPicker,
+		...labels?.mediaPicker,
+		uploadButton: {
+			...defaultLabels.mediaPicker.uploadButton,
+			...labels?.mediaPicker?.uploadButton
+		},
+		embedButton: {
+			...defaultLabels.mediaPicker.embedButton,
+			...labels?.mediaPicker?.embedButton
+		},
+		replace: {
+			...defaultLabels.mediaPicker.replace,
+			...labels?.mediaPicker?.replace
+		}
 	},
 	link: { ...defaultLabels.link, ...labels?.link },
 	upload: { ...defaultLabels.upload, ...labels?.upload },

@@ -3,7 +3,10 @@ import { Plugin, PluginKey } from '@tiptap/pm/state';
 
 import { CAPTIONABLE_GROUP, EMBED_NODE } from '../constants.js';
 import {
+	embedFrameSrc,
+	embedHasFreeHeight,
 	embedProviderOf,
+	readEmbedHeight,
 	sanitizeEmbedSrc,
 	toEmbedSrc
 } from '../embed-providers.js';
@@ -13,6 +16,7 @@ import {
 	renderMediaWidth,
 	type MediaWidth
 } from '../media-width.js';
+import { playerPressPlugin } from '../player-press.js';
 import { type ImageAlign } from './image.js';
 
 export interface EmbedAttributes {
@@ -24,6 +28,11 @@ export interface EmbedAttributes {
 	src: string;
 	/** Pixels, or `'full'` for the width of the page. */
 	width?: MediaWidth | null;
+	/**
+	 * Pixels, from 120 to 2000, or `null` for the provider's own height.
+	 * A video player keeps its shape and ignores it.
+	 */
+	height?: number | null;
 	align?: ImageAlign | null;
 }
 
@@ -35,6 +44,12 @@ export interface EmbedOptions {
 	 * `false` leaves it a link.
 	 */
 	pasteToEmbed: boolean;
+	/**
+	 * The names of the sites the editor runs on, such as `example.com`.
+	 * A Twitch player plays only on the sites its address names. Empty by
+	 * default, which names the page's own host.
+	 */
+	hosts: string[];
 }
 
 declare module '@tiptap/core' {
@@ -61,8 +76,8 @@ const SINGLE_URL = /^https?:\/\/\S+$/;
 const NEW_EMBED_WIDTH = 640;
 
 /**
- * An embedded page from a fixed list of providers: YouTube, Vimeo, Loom,
- * Spotify and CodePen. Stored as the provider's player address, which the
+ * An embedded page from a fixed list of providers; see
+ * `EMBED_PROVIDERS`. Stored as the provider's player address, which the
  * schema checks against that list, so a document can never point a frame
  * at any other site. Captionable, and resized like a video.
  *
@@ -79,7 +94,8 @@ export const Embed = /* @__PURE__ */ Node.create<EmbedOptions>({
 		return {
 			HTMLAttributes: {},
 			labels: defaultLabels,
-			pasteToEmbed: true
+			pasteToEmbed: true,
+			hosts: []
 		};
 	},
 
@@ -105,6 +121,23 @@ export const Embed = /* @__PURE__ */ Node.create<EmbedOptions>({
 				default: null,
 				parseHTML: parseMediaWidth,
 				renderHTML: (attributes) => renderMediaWidth(attributes.width)
+			},
+			// A style, not the `height` attribute: the stylesheet gives each
+			// provider a height, and only a style is stronger than that.
+			height: {
+				default: null,
+				parseHTML: (element) => {
+					const match = /^(\d+(?:\.\d+)?)px$/.exec(
+						element.style.height
+					);
+					return match ? readEmbedHeight(Number(match[1])) : null;
+				},
+				renderHTML: (attributes) => {
+					const height = readEmbedHeight(attributes.height);
+					return height === null
+						? {}
+						: { style: `height: ${height}px` };
+				}
 			},
 			align: {
 				default: null,
@@ -138,9 +171,19 @@ export const Embed = /* @__PURE__ */ Node.create<EmbedOptions>({
 			typeof node.attrs.src === 'string'
 				? embedProviderOf(node.attrs.src)
 				: null;
+		const { hosts } = this.options;
+		const page = globalThis.location?.hostname;
 		return [
 			'iframe',
 			mergeAttributes(this.options.HTMLAttributes, HTMLAttributes, {
+				...(provider && typeof HTMLAttributes.src === 'string'
+					? {
+							src: embedFrameSrc(
+								HTMLAttributes.src,
+								hosts.length || !page ? hosts : [page]
+							)
+						}
+					: {}),
 				class: 'blockleaf-embed',
 				...(provider
 					? {
@@ -189,8 +232,11 @@ export const Embed = /* @__PURE__ */ Node.create<EmbedOptions>({
 					}
 					const player = toEmbedSrc(src);
 					if (player === null) return false;
+					// A video player keeps its shape, so a height set for a
+					// page before it does not apply.
 					return commands.updateAttributes(this.name, {
 						...attrs,
+						...(embedHasFreeHeight(player) ? {} : { height: null }),
 						src: player
 					});
 				}
@@ -200,42 +246,15 @@ export const Embed = /* @__PURE__ */ Node.create<EmbedOptions>({
 	addProseMirrorPlugins() {
 		const { editor, options } = this;
 		return [
+			// A click on an unselected frame selects the block.
+			playerPressPlugin(
+				editor,
+				'blockleafEmbedPress',
+				'iframe.blockleaf-embed'
+			),
 			new Plugin({
 				key: new PluginKey('blockleafEmbed'),
 				props: {
-					handleDOMEvents: {
-						// While editing, an unselected frame lets clicks through
-						// (see the stylesheet), so the press lands on the editor,
-						// which would place a caret beside the block. Select the
-						// block whose frame is under the pointer instead.
-						mousedown: (view, event) => {
-							if (!view.editable || event.button !== 0)
-								return false;
-							const frames =
-								view.dom.querySelectorAll<HTMLElement>(
-									'iframe.blockleaf-embed:not(.ProseMirror-selectednode)'
-								);
-							for (const frame of frames) {
-								const box = frame.getBoundingClientRect();
-								if (
-									event.clientX < box.left ||
-									event.clientX > box.right ||
-									event.clientY < box.top ||
-									event.clientY > box.bottom
-								) {
-									continue;
-								}
-								event.preventDefault();
-								editor
-									.chain()
-									.focus()
-									.setNodeSelection(view.posAtDOM(frame, 0))
-									.run();
-								return true;
-							}
-							return false;
-						}
-					},
 					handlePaste: (view, event) => {
 						if (!options.pasteToEmbed) return false;
 						const text =

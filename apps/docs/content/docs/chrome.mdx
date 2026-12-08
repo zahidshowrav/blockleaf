@@ -98,10 +98,9 @@ gets when it renders its own menu, and the path `Mod`+`Alt`+`T` already takes
 ### Commands that are not always there
 
 A command can carry an `isAvailable` predicate and is hidden when it returns
-false. **Image** uses one: it calls `openUploadPicker`, which only exists when
-you have given the editor an [upload adapter](./uploads.mdx) — without one the
-upload extension is never added, so offering the item would mean offering a
-command that cannot run.
+false. **Video** uses one: it only shows where
+[`@blockleaf/editor/media`](./media.mdx) added the video block, since without
+the block there is nothing for the item to insert.
 
 ```ts
 isAvailable?: (editor: Editor) => boolean;
@@ -341,10 +340,11 @@ for that axis.
 **Row menu:** insert above, insert below, toggle header row, merge cells,
 split cell, delete row, toggle caption, delete table.
 **Column menu:** insert left, insert right, toggle header column, merge cells,
-split cell, delete column, toggle caption, delete table.
+split cell, delete column, add or remove caption, delete table.
 
-**Toggle caption** puts a caption under the table and the caret in it, or
-takes it away. In the caption, Enter moves to a new paragraph below, and
+**Add caption** puts a caption under the table and the caret in it. Once
+the table has one, the item reads **Remove caption**, which takes the
+caption away with its text; undo brings it back. In the caption, Enter moves to a new paragraph below, and
 Backspace in an empty caption removes it. Deleting the table deletes its
 caption too. See [Captions](/docs/schema#captions) for how it is stored.
 
@@ -396,7 +396,10 @@ text editing, which the row and column handles already cover.
 ## Image menu
 
 Select an image and a toolbar appears above it: align left, centre, right,
-full width, toggle caption, alt text, delete. **Full width** is only there
+full width, add or remove caption, alt text, **Replace image**, delete.
+Replace image opens the same Upload and Embed tabs the slash menu's Image
+item does, and puts the new picture into the same block; see
+[media](/docs/media#replacing-and-renaming). **Full width** is only there
 with [`@blockleaf/editor/media`](/docs/media#resizing), which also adds
 resize handles.
 
@@ -437,8 +440,9 @@ the stored document stays one node and the HTML round-trips.
 
 ### Caption
 
-**Toggle caption** puts a caption under the image and the caret in it, or
-takes it away. It works like a table's: Enter moves to a new paragraph below,
+**Add caption** puts a caption under the image and the caret in it. Once
+the image has one, the button reads **Remove caption**, which takes the
+caption away with its text; undo brings it back. It works like a table's: Enter moves to a new paragraph below,
 Backspace in an empty caption removes it and selects the image again, and
 deleting the image deletes its caption too.
 

@@ -11,6 +11,7 @@ import {
 	type BubbleAction,
 	type BubbleMenuShouldShow
 } from '../bubble-menu/index.js';
+import { createReplacePanel } from '../media/panels.js';
 
 export const IMAGE_MENU_PLUGIN_KEY = 'blockleafImageMenu';
 
@@ -64,17 +65,20 @@ export const createImageMenuExtension = ({
 		labels,
 		link: false,
 		label: labels.image.toolbar,
-		panel: {
-			id: 'alt',
-			label: (editor) =>
-				typeof editor.getAttributes('image').alt === 'string'
-					? labels.image.editAlt
-					: labels.image.addAlt,
-			icon: AltTextIcon,
-			isActive: (editor) =>
-				typeof editor.getAttributes('image').alt === 'string',
-			component: AltEditor
-		},
+		panel: [
+			{
+				id: 'alt',
+				label: (editor) =>
+					typeof editor.getAttributes('image').alt === 'string'
+						? labels.image.editAlt
+						: labels.image.addAlt,
+				icon: AltTextIcon,
+				isActive: (editor) =>
+					typeof editor.getAttributes('image').alt === 'string',
+				component: AltEditor
+			},
+			createReplacePanel(labels)
+		],
 		pluginKey: IMAGE_MENU_PLUGIN_KEY,
 		shouldShow: imageMenuShouldShow
 	}).extend({ name: 'imageMenu' });

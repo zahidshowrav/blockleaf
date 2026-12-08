@@ -182,7 +182,9 @@ describe('the handles', () => {
 		expect(handles(editor)?.hidden).toBe(false);
 		expect(
 			handles(editor)?.querySelectorAll('.blockleaf-resize__handle')
-		).toHaveLength(2);
+		).toHaveLength(3);
+		// The bottom handle is for an embed's height; a picture has none.
+		expect(handles(editor)?.dataset.height).toBeUndefined();
 
 		select(editor, VIDEO_NODE);
 		expect(handles(editor)?.hidden).toBe(false);

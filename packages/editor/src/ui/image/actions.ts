@@ -8,7 +8,7 @@ import {
 } from './icons.js';
 import { defaultLabels, type ImageLabels } from '../../core/labels.js';
 import type { BubbleAction } from '../bubble-menu/types.js';
-import { createToggleCaptionAction } from '../caption/actions.js';
+import { createCaptionToggleActions } from '../caption/actions.js';
 import { TrashIcon } from '../drag-handle/icons.js';
 
 const alignOf = (editor: Editor): string | null => {
@@ -77,7 +77,10 @@ export const createImageActions = (
 	},
 	createFullWidthAction(labels.actions['full-width']),
 	// Shared with every captionable block's toolbar (`PA-21`).
-	createToggleCaptionAction(labels.actions['toggle-caption']),
+	...createCaptionToggleActions({
+		add: labels.actions['add-caption'],
+		remove: labels.actions['remove-caption']
+	}),
 	{
 		id: 'delete-image',
 		title: labels.actions['delete-image'],

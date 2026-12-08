@@ -37,6 +37,13 @@ export interface RenderToHTMLOptions {
 	 */
 	labels?: Partial<RendererLabels>;
 	/**
+	 * The names of the sites the output is shown on, such as
+	 * `example.com`. A Twitch player plays only on the sites its address
+	 * names. By default, the page's own host where there is one; on a
+	 * server there is none, so name them here.
+	 */
+	embedHosts?: readonly string[];
+	/**
 	 * Renders a node of a type neither the defaults nor `components` name.
 	 * By default such a node renders nothing. See `RenderDocument`'s
 	 * `unknown`.
@@ -67,14 +74,19 @@ export const renderToHTML = (
 		!options?.components &&
 		!options?.marks &&
 		!options?.labels &&
+		!options?.embedHosts &&
 		!options?.unknown
 	) {
 		return renderDefault(doc, options?.dir);
 	}
 
-	const nodes = options.labels
-		? createHtmlNodes(resolveRendererLabels(options.labels))
-		: defaultHtmlNodes;
+	const nodes =
+		options.labels || options.embedHosts
+			? createHtmlNodes(
+					resolveRendererLabels(options.labels),
+					options.embedHosts
+				)
+			: defaultHtmlNodes;
 
 	return createRenderer<string>({
 		...base,

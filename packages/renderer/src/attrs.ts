@@ -102,6 +102,30 @@ export const widthAttributes = (
 			? {}
 			: { width };
 
+/**
+ * The width of an audio player or a file card, which the browser does not
+ * size from a `width` attribute: an inline style for pixels, as the editor
+ * writes it, and `data-width` for full width.
+ */
+export const boxWidthAttributes = (
+	width: number | 'full' | undefined
+): { style?: string; 'data-width'?: 'full' } =>
+	width === 'full'
+		? { 'data-width': 'full' }
+		: width === undefined
+			? {}
+			: { style: `width: ${width}px` };
+
+/** `boxWidthAttributes` as React props: the style as an object. */
+export const boxWidthProps = (
+	width: number | 'full' | undefined
+): { style?: { width: number }; 'data-width'?: 'full' } =>
+	width === 'full'
+		? { 'data-width': 'full' }
+		: width === undefined
+			? {}
+			: { style: { width } };
+
 export interface ImageAttributes {
 	src: string;
 	alt: string;
@@ -178,6 +202,8 @@ export const videoAttributes = (
 export interface AudioAttributes {
 	src: string;
 	title: string | undefined;
+	width: number | 'full' | undefined;
+	align: 'left' | 'center' | 'right' | undefined;
 }
 
 /** An audio clip's attributes, or `null` for an unsafe source. */
@@ -185,7 +211,14 @@ export const audioAttributes = (
 	node: RenderableNode
 ): AudioAttributes | null => {
 	const src = mediaSrc(node);
-	return src ? { src, title: optionalString(node.attrs?.title) } : null;
+	return src
+		? {
+				src,
+				title: optionalString(node.attrs?.title),
+				width: mediaWidth(node.attrs?.width),
+				align: mediaAlign(node.attrs?.align)
+			}
+		: null;
 };
 
 export interface AttachmentAttributes {
@@ -193,6 +226,8 @@ export interface AttachmentAttributes {
 	name: string;
 	size: number | undefined;
 	mime: string | undefined;
+	width: number | 'full' | undefined;
+	align: 'left' | 'center' | 'right' | undefined;
 }
 
 /** A file's attributes, or `null` for an unsafe source. */
@@ -209,7 +244,9 @@ export const attachmentAttributes = (
 			typeof size === 'number' && Number.isInteger(size) && size >= 0
 				? size
 				: undefined,
-		mime: optionalString(node.attrs?.mime)
+		mime: optionalString(node.attrs?.mime),
+		width: mediaWidth(node.attrs?.width),
+		align: mediaAlign(node.attrs?.align)
 	};
 };
 
@@ -483,24 +520,45 @@ export interface EmbedAttributes {
 	src: string;
 	provider: string;
 	width: number | 'full' | undefined;
+	/** Pixels, 120 to 2000, as the editor keeps it. */
+	height: number | undefined;
 	align: ImageAlign | undefined;
 }
+
+/** A stored embed height, kept from 120 to 2000 pixels as the editor does. */
+const embedHeight = (value: unknown): number | undefined =>
+	typeof value === 'number' && Number.isFinite(value) && value > 0
+		? Math.round(Math.min(Math.max(value, 120), 2000))
+		: undefined;
 
 /**
  * An embed's attributes, or `null` when its source is not a player address
  * on the provider list and nothing should render.
  */
 export const embedAttributes = (
-	node: RenderableNode
+	node: RenderableNode,
+	hosts: readonly string[] = []
 ): EmbedAttributes | null => {
 	const src = node.attrs?.src;
 	const provider = typeof src === 'string' ? embedProviderOf(src) : null;
 	if (!provider) return null;
 	const align = node.attrs?.align;
+	// A Twitch player plays only on the sites its address names, so the
+	// sites showing it are added here, as the editor does; never stored.
+	const page = globalThis.location?.hostname;
+	const parents = hosts.length || !page ? hosts : [page];
 	return {
-		src: src as string,
+		src:
+			provider === 'twitch'
+				? (src as string) +
+					parents
+						.filter((host) => /^[\w.-]+$/.test(host))
+						.map((host) => `&parent=${host}`)
+						.join('')
+				: (src as string),
 		provider,
 		width: mediaWidth(node.attrs?.width),
+		height: embedHeight(node.attrs?.height),
 		align: mediaAlign(align)
 	};
 };

@@ -12,8 +12,10 @@ const PLAYER = 'https://www.youtube-nocookie.com/embed/dQw4w9WgXcQ';
 
 const open = async (page: Page) => {
 	// The tests never reach the real provider: every frame gets an empty page.
-	await page.route(/youtube-nocookie\.com|player\.vimeo\.com/, (route) =>
-		route.fulfill({ contentType: 'text/html', body: '<html></html>' })
+	await page.route(
+		/youtube-nocookie\.com|player\.vimeo\.com|stackblitz\.com|codesandbox\.io|jsfiddle\.net|figma\.com|docs\.google\.com|miro\.com|soundcloud\.com|drawsql\.app|twitch\.tv/,
+		(route) =>
+			route.fulfill({ contentType: 'text/html', body: '<html></html>' })
 	);
 	await page.goto('/?embeds');
 	await page.locator(EDITOR).click();
@@ -47,6 +49,83 @@ const insertFromSlashMenu = async (page: Page, url: string) => {
 };
 
 test.describe('embeds', () => {
+	for (const [name, link, src, height] of [
+		[
+			'StackBlitz',
+			'https://stackblitz.com/edit/angular',
+			'https://stackblitz.com/edit/angular?embed=1',
+			500
+		],
+		[
+			'CodeSandbox',
+			'https://codesandbox.io/s/new',
+			'https://codesandbox.io/embed/new',
+			500
+		],
+		[
+			'JSFiddle',
+			'https://jsfiddle.net/zalun/NmudS/',
+			'https://jsfiddle.net/zalun/NmudS/embedded/',
+			500
+		],
+		[
+			'Figma',
+			'https://www.figma.com/design/BAZsTPbh6W1r66Bdo/Example',
+			'https://embed.figma.com/design/BAZsTPbh6W1r66Bdo?embed-host=blockleaf',
+			450
+		],
+		[
+			'Google Docs',
+			'https://docs.google.com/document/d/1BxiMVs0XRA5nFMdKvBdBZjgmUUqptlbs74OgvE2upms/edit',
+			'https://docs.google.com/document/d/1BxiMVs0XRA5nFMdKvBdBZjgmUUqptlbs74OgvE2upms/preview',
+			500
+		],
+		[
+			'Miro',
+			'https://miro.com/app/board/o9J_kkQxX78=/',
+			'https://miro.com/app/live-embed/o9J_kkQxX78=/',
+			500
+		],
+		[
+			'SoundCloud',
+			'https://soundcloud.com/forss/flickermood',
+			'https://w.soundcloud.com/player/?url=https%3A%2F%2Fsoundcloud.com%2Fforss%2Fflickermood',
+			166
+		],
+		[
+			'DrawSQL',
+			'https://drawsql.app/teams/templates/diagrams/koel',
+			'https://drawsql.app/teams/templates/diagrams/koel/embed',
+			500
+		],
+		[
+			'GitHub',
+			'https://github.com/octocat/Hello-World',
+			'https://stackblitz.com/github/octocat/Hello-World?embed=1&ctl=1&view=editor',
+			500
+		]
+	] as const) {
+		test(`a ${name} link becomes its embed`, async ({ page }) => {
+			await open(page);
+			await insertFromSlashMenu(page, link);
+			await expect(frame(page)).toHaveAttribute('src', src);
+			const box = await frame(page).boundingBox();
+			expect(Math.round(box!.height)).toBe(height);
+		});
+	}
+
+	test('a Twitch player names the page it plays on', async ({ page }) => {
+		await open(page);
+		await insertFromSlashMenu(page, 'https://www.twitch.tv/monstercat');
+		await expect(frame(page)).toHaveAttribute(
+			'src',
+			'https://player.twitch.tv/?channel=monstercat&parent=localhost'
+		);
+		await expect(json(page)).toContainText(
+			'"src": "https://player.twitch.tv/?channel=monstercat"'
+		);
+	});
+
 	test('the slash menu asks for an address and embeds the player', async ({
 		page
 	}) => {
@@ -82,6 +161,23 @@ test.describe('embeds', () => {
 		await expect(field).toHaveCount(0);
 		await expect(page.locator(EDITOR)).toBeFocused();
 		await expect(page.locator(EDITOR)).toContainText('/embed');
+	});
+
+	test('the address field says which sites and files it takes', async ({
+		page
+	}) => {
+		await open(page);
+		await page.keyboard.type('/embed');
+		await page.keyboard.press('Enter');
+		const field = page.getByRole('textbox', { name: 'Embed address' });
+		await expect(field).toHaveAttribute('placeholder', 'Paste a link');
+		const help = page.locator('.blockleaf-url-picker__help');
+		await expect(help).toContainText('StackBlitz');
+		await expect(help).toContainText('Google Docs');
+		await expect(help).toContainText('video, audio and other files');
+		await expect(field).toHaveAccessibleDescription(/Works with YouTube/);
+		const box = await page.locator('.blockleaf-slash-menu').boundingBox();
+		expect(box!.width).toBeGreaterThanOrEqual(400);
 	});
 
 	test('a supported link pasted alone on an empty line becomes an embed', async ({
@@ -157,6 +253,57 @@ test.describe('embeds', () => {
 		expect(after.width / after.height).toBeCloseTo(16 / 9, 1);
 	});
 
+	test('a code embed takes a height from its bottom handle; a video has none', async ({
+		page
+	}) => {
+		await page.route(/codepen\.io|youtube-nocookie\.com/, (route) =>
+			route.fulfill({ contentType: 'text/html', body: '<html></html>' })
+		);
+		await page.goto('/?embeds&media');
+		await page.locator(EDITOR).click();
+		await insertFromSlashMenu(
+			page,
+			'https://codepen.io/someone/pen/abcDEF1'
+		);
+		const bottom = page.locator(
+			'.blockleaf-resize__handle[data-side="bottom"]'
+		);
+		await expect(bottom).toBeVisible();
+		const before = (await frame(page).boundingBox())!.height;
+		const box = (await bottom.boundingBox())!;
+		await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+		await page.mouse.down();
+		await page.mouse.move(box.x + box.width / 2, box.y + 150, { steps: 5 });
+		await page.mouse.up();
+		await expect(json(page)).toContainText(/"height": \d+/);
+		await expect
+			.poll(async () => (await frame(page).boundingBox())!.height)
+			.toBeGreaterThan(before + 100);
+
+		// The keyboard does the same, 50 pixels a press.
+		const stored = Math.round((await frame(page).boundingBox())!.height);
+		await page.keyboard.press('Alt+Shift+ArrowDown');
+		await expect
+			.poll(async () =>
+				Math.round((await frame(page).boundingBox())!.height)
+			)
+			.toBe(stored + 50);
+
+		// A double click gives it back its own height.
+		await bottom.dblclick();
+		await expect
+			.poll(async () =>
+				Math.round((await frame(page).boundingBox())!.height)
+			)
+			.toBe(Math.round(before));
+
+		await page.keyboard.press('ArrowDown');
+		await page.keyboard.press('Enter');
+		await insertFromSlashMenu(page, 'https://youtu.be/dQw4w9WgXcQ');
+		await expect(page.locator('.blockleaf-resize')).toBeVisible();
+		await expect(bottom).toBeHidden();
+	});
+
 	test('a new embed starts at 640px, and its caption is as wide as it', async ({
 		page
 	}) => {
@@ -169,7 +316,7 @@ test.describe('embeds', () => {
 		await expect(frame(page)).toHaveAttribute('width', '640');
 
 		const toolbar = page.getByRole('toolbar', { name: 'Media' });
-		await toolbar.getByRole('button', { name: 'Toggle caption' }).click();
+		await toolbar.getByRole('button', { name: 'Add caption' }).click();
 		await page.keyboard.type('Under the player');
 		await page.getByRole('button', { name: 'Centre caption' }).click();
 

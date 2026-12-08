@@ -88,7 +88,10 @@ const blockPosFor = (view: EditorView, dom: HTMLElement): number | null => {
 
 	try {
 		const $pos = view.state.doc.resolve(pos);
-		if ($pos.depth === 0) return null;
+		// A block with no text inside it, such as an image, a video or an
+		// embed, has no position inside: its DOM maps to the place just
+		// before it, at the top level.
+		if ($pos.depth === 0) return view.nodeDOM(pos) === dom ? pos : null;
 		return $pos.before(1);
 	} catch {
 		// posAtDOM can hand back a position that no longer resolves when the

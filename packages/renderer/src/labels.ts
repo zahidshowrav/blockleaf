@@ -20,6 +20,8 @@ export interface RendererLabels {
 	fileSize: (bytes: number) => string;
 	/** Accessible name of a file block: its name and size, if known. */
 	file: (name: string, size: string) => string;
+	/** A file's download button, from what `file` returns. */
+	download: (file: string) => string;
 	/** Accessible name of an embed's frame, from its provider. */
 	embed: (provider: string) => string;
 }
@@ -29,7 +31,19 @@ const EMBED_NAMES: Record<string, string> = {
 	vimeo: 'Vimeo video',
 	loom: 'Loom video',
 	spotify: 'Spotify player',
-	codepen: 'CodePen pen'
+	codepen: 'CodePen pen',
+	stackblitz: 'StackBlitz project',
+	codesandbox: 'CodeSandbox sandbox',
+	jsfiddle: 'JSFiddle fiddle',
+	figma: 'Figma file',
+	googledocs: 'Google Docs document',
+	googlesheets: 'Google Sheets spreadsheet',
+	googleslides: 'Google Slides presentation',
+	miro: 'Miro board',
+	soundcloud: 'SoundCloud player',
+	googlemaps: 'Google Maps map',
+	twitch: 'Twitch player',
+	drawsql: 'DrawSQL diagram'
 };
 
 /**
@@ -54,6 +68,7 @@ export const defaultRendererLabels: RendererLabels = {
 	audio: 'Audio',
 	fileSize,
 	file: (name, size) => (size ? `${name}, ${size}` : name),
+	download: (file) => `Download ${file}`,
 	embed: (provider) => EMBED_NAMES[provider] ?? provider
 };
 

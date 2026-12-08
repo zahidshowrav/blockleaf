@@ -5,8 +5,8 @@ icon: Film
 ---
 
 `@blockleaf/editor/media` adds three blocks — **video**, **audio** and a
-**file** to download — a toolbar for each, **resizing** for images and
-videos, and the **caption toolbar**.
+**file** to download — a toolbar for each, **resizing** for images,
+videos, audio, files and embeds, and the **caption toolbar**.
 
 ```ts
 import { presets } from '@blockleaf/editor/extensions';
@@ -28,9 +28,45 @@ a stored one as a placeholder and saves it back unchanged.
 ## Getting a file in
 
 Media comes in the way images do: dropped, pasted, or picked from the slash
-menu's **Video**, **Audio** and **File** items. All three go through your
-[upload adapter](./uploads.mdx), and the slash items only show when you gave
-one.
+menu's **Video**, **Audio** and **File** items. Uploads go through your
+[upload adapter](./uploads.mdx).
+
+Each item opens a popup with two tabs, as **Image** does:
+
+- **Upload** has one button, such as **Upload video**, that opens the
+  device's file picker for that kind of file.
+- **Embed** takes a link and shows the file from where it is, with no
+  upload. The link must start with `https://`. Anything else gets a
+  message, and nothing changes.
+- **A video or music page is not a file.** With
+  [`@blockleaf/editor/embeds`](./embeds.mdx) loaded, a YouTube, Vimeo,
+  Loom or Spotify link under **Video** or **Audio** becomes an embed, which
+  plays it. Under **Image** or **File** it gets a message pointing to
+  `/embed`. Without the embeds subpath, the link is taken as a file.
+
+Without an adapter the popup has only the Embed tab, so the items still
+work. Escape closes the popup and keeps what you typed.
+
+### From a link
+
+A block made from a link stores the link as its `src`, as an uploaded file
+stores the address your adapter returned. The file is not copied: if the
+other site removes it, the block shows a broken file. The reader's browser
+asks that site for the file, so that site can see who opened the page.
+
+Host code can do the same:
+
+```ts
+import { insertMediaLink, mediaKindOf } from '@blockleaf/editor/media';
+
+insertMediaLink(editor, 'video', 'https://cdn.example.com/talk.mp4');
+mediaKindOf('https://cdn.example.com/talk.mp4'); // 'video'
+```
+
+`insertMediaLink` returns `false` for a link that is not `https://`, or a
+kind whose block the editor does not have. `mediaKindOf` reads the link's
+file ending: `.png` is an image, `.mp4` a video, `.mp3` audio, and `.pdf`,
+`.zip`, `.docx` and other documents a file. It never fetches anything.
 
 What a file becomes depends on its type:
 
@@ -66,8 +102,8 @@ editor.commands.setAttachment({
 
 ```json
 { "type": "video", "attrs": { "id": "…", "src": "https://cdn.test/launch.mp4", "poster": null, "width": "full", "align": "center" } }
-{ "type": "audio", "attrs": { "id": "…", "src": "https://cdn.test/talk.mp3", "title": "The talk" } }
-{ "type": "attachment", "attrs": { "id": "…", "src": "https://cdn.test/report.pdf", "name": "report.pdf", "size": 1572864, "mime": "application/pdf" } }
+{ "type": "audio", "attrs": { "id": "…", "src": "https://cdn.test/talk.mp3", "title": "The talk", "width": null, "align": null } }
+{ "type": "attachment", "attrs": { "id": "…", "src": "https://cdn.test/report.pdf", "name": "report.pdf", "size": 1572864, "mime": "application/pdf", "width": 320, "align": "center" } }
 ```
 
 - **Video** is stored like an image: a source, a width (pixels, or `"full"`;
@@ -77,6 +113,9 @@ editor.commands.setAttachment({
   with three players does not announce "audio" three times.
 - **A file** stores its `name`, its `size` in bytes and its `mime` type, so
   the block can say what it is before anyone downloads it.
+- **Audio and files** also store a `width` and an `align`, as a video does.
+  With no width, a player is 360 pixels wide and a file card is as wide as
+  its name.
 
 ### Sources are sanitised by the schema
 
@@ -93,31 +132,63 @@ rule, data URLs included, and an unsafe one is dropped while the video stays.
 
 ## In the editor
 
-Video and audio play in the browser's own players. A video lines up left,
-centre or right like an image; audio fills the line.
+Video and audio play in the browser's own players. Video, audio and files
+line up left, centre or right, like an image.
 
-A file is a card with its name and size. **A click selects it; it does not
-open the file.** The editor is for writing, and a stray click must not leave
-the page. Published through [the renderer](./rendering.mdx), it is an
-ordinary link with `download`.
+A file is a card with its name, its size, and a **download button** at the
+far end. **A click on the card selects it; only the button downloads.** The
+editor is for writing, and a stray click must not leave the page. The button
+opens in a new tab, so it never replaces the page either: a browser ignores
+the download name of a file on another site, and may show such a file
+instead of saving it. The browser's own download bar shows the progress.
 
 Select any of the three and a toolbar appears:
 
 | Button         | For                    |
 | -------------- | ---------------------- |
-| Align left     | video                  |
-| Align centre   | video                  |
-| Align right    | video                  |
-| Full width     | video                  |
-| Toggle caption | video, audio and files |
+| Align left     | video, audio and files |
+| Align centre   | video, audio and files |
+| Align right    | video, audio and files |
+| Full width     | video, audio and files |
+| Add caption    | video, audio and files |
+| Remove caption | video, audio and files |
+| Replace        | video, audio and files |
+| Rename         | audio and files        |
 | Delete         | video, audio and files |
 
-To select a video, click near its top, away from its controls; or arrow onto
-it from the line above, as for an image.
+**A click on a video or an audio player selects it; it does not start
+playing.** Once it is selected, the controls work, so a second click plays
+it. You can also arrow onto it from the line above, as for an image.
+
+## Replacing and renaming
+
+**Replace video**, **Replace audio** and **Replace file** in the toolbar,
+and **Replace image** in the image toolbar, open the same Upload and Embed
+tabs the slash menu does. The new file or address goes into the same
+block. **Its size, alignment and caption stay**, and so do its alt text and
+its title. A file's name, size and type follow the new file. One undo puts
+the old one back.
+
+Under Replace video or Replace audio, a video or music page such as a
+YouTube link turns the block into an embed, in the same place and with the
+same caption. An embed's own **Replace embed** takes an address only; a
+link to a media file there turns it into that file's block.
+
+```ts
+// Programmatically: upload into the selected block rather than beside it.
+editor.commands.openUploadPicker(['video/*'], { replace: true });
+editor.commands.uploadFiles(files, undefined, { replace: true });
+```
+
+**Rename** changes a file's name, which is also the name it downloads
+under, or an audio clip's title, which a screen reader reads as the
+player's name. A file must keep a name. An empty title gives the player its
+default name back.
 
 ## Resizing
 
-Select an image or a video and a handle appears on each side. Drag one to
+Select an image, a video, an audio player, a file or an embed and a handle
+appears on each side. Drag one to
 make it narrower or wider. **Only the width changes**: the height follows
 the picture's own shape, so nothing is ever stretched or squashed, and there
 is no handle on the top or bottom edge. A centred picture grows on both
@@ -126,9 +197,10 @@ sides at once, so the handle stays under your pointer.
 The width is stored when you let go, as a number of pixels in `width`. One
 drag is one undo step. A width is never drawn wider than the page, so a
 picture sized on a wide screen still fits on a phone, and never narrower
-than 64 pixels.
+than 64 pixels. An audio player stops at 240 pixels and a file card at 200,
+so their controls and names still fit.
 
-**Full width** in the image or video toolbar makes it as wide as the page.
+**Full width** in the toolbar makes the block as wide as the page.
 It is stored as `"width": "full"`, a name rather than a number: a width
 measured on your screen would be wrong on everyone else's. Press it again
 to go back to the file's own size.
@@ -145,13 +217,18 @@ editor.commands.setMediaWidth(null); // the file's own size
 editor.commands.toggleMediaFullWidth();
 ```
 
+An embed that is not a video player also has a handle on its bottom edge
+for its height; see [embeds](./embeds.mdx#in-the-editor).
+
 `withMedia(extensions, { resize: false })` leaves resizing out. A stored
 width still shows; it just cannot be changed by dragging.
 
 ## Captions
 
 Every media block takes a caption, the same way an image or a table does:
-**Toggle caption** in its toolbar. It is stored as a `figure` holding the
+**Add caption** in its toolbar. Once it has one, the button reads
+**Remove caption**, which deletes the caption and its text; undo brings it
+back. It is stored as a `figure` holding the
 block and a `caption`. See [Captions](/docs/schema#captions), and
 [caption or alt text](/docs/uploads#caption-or-alt-text) for what a caption
 is for.
@@ -215,8 +292,9 @@ blocks are always added. Their strings are under `labels.media` and
 ## Rendering
 
 [`@blockleaf/renderer`](./rendering.mdx) renders all three, on both targets,
-with no setup: `<video controls>`, `<audio controls>`, and an `<a download>`
-holding the name and size. Its `labels` name the players and write the file
+with no setup: `<video controls>`, `<audio controls>`, and a file card
+holding the name, the size and an `<a download>` button. Widths and
+alignment come through as the editor shows them. Its `labels` name the players and write the file
 size.
 
 ## What it costs

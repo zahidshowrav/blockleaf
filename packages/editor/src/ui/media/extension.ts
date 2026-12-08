@@ -1,6 +1,7 @@
 import { Extension } from '@tiptap/core';
 
 import { createMediaActions, selectedMediaType } from './actions.js';
+import { createRenamePanel, createReplacePanel } from './panels.js';
 import {
 	ATTACHMENT_NODE,
 	AUDIO_NODE,
@@ -62,6 +63,7 @@ export const MediaMenu = /* @__PURE__ */ Extension.create<MediaMenuOptions>({
 				),
 				labels,
 				link: false,
+				panel: [createReplacePanel(labels), createRenamePanel(labels)],
 				label: labels.media.toolbar,
 				pluginKey: MEDIA_MENU_PLUGIN_KEY,
 				shouldShow: mediaMenuShouldShow

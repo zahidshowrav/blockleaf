@@ -27,7 +27,8 @@ import {
 	textAlign,
 	blockBackground,
 	videoAttributes,
-	widthAttributes
+	widthAttributes,
+	boxWidthAttributes
 } from '../attrs.js';
 import { headingAnchor, tableOfContents } from '../toc.js';
 import { type RenderableNode } from '../types.js';
@@ -50,7 +51,8 @@ export type HtmlNodeRenderer = NodeRender<string>;
  * renderer hard-coding English would be the odd one out.
  */
 export const createHtmlNodes = (
-	labels: RendererLabels = defaultRendererLabels
+	labels: RendererLabels = defaultRendererLabels,
+	hosts: readonly string[] = []
 ): Record<string, HtmlNodeRenderer> => ({
 	doc: ({ children }) => children,
 
@@ -279,7 +281,7 @@ export const createHtmlNodes = (
 	},
 
 	embed: ({ node }) => {
-		const attrs = embedAttributes(node);
+		const attrs = embedAttributes(node, hosts);
 		if (!attrs) return '';
 		return element(
 			'iframe',
@@ -287,6 +289,10 @@ export const createHtmlNodes = (
 				'data-id': blockId(node),
 				src: attrs.src,
 				...widthAttributes(attrs.width),
+				style:
+					attrs.height === undefined
+						? undefined
+						: `height: ${attrs.height}px`,
 				'data-align': attrs.align,
 				class: 'blockleaf-embed',
 				'data-provider': attrs.provider,
@@ -311,6 +317,8 @@ export const createHtmlNodes = (
 				'data-id': blockId(node),
 				src: attrs.src,
 				title: attrs.title,
+				...boxWidthAttributes(attrs.width),
+				'data-align': attrs.align,
 				class: 'blockleaf-audio',
 				controls: '',
 				preload: 'metadata',
@@ -325,17 +333,17 @@ export const createHtmlNodes = (
 		if (!attrs) return '';
 		const size =
 			attrs.size === undefined ? '' : labels.fileSize(attrs.size);
+		// A box, not a link: only the button at its end downloads.
 		return element(
-			'a',
+			'div',
 			{
 				'data-id': blockId(node),
 				'data-type': 'attachment',
-				class: 'blockleaf-attachment',
-				href: attrs.src,
-				download: attrs.name,
 				'data-size': attrs.size,
 				'data-mime': attrs.mime,
-				'aria-label': labels.file(attrs.name, size)
+				...boxWidthAttributes(attrs.width),
+				'data-align': attrs.align,
+				class: 'blockleaf-attachment'
 			},
 			element(
 				'span',
@@ -346,6 +354,21 @@ export const createHtmlNodes = (
 					'span',
 					{ class: 'blockleaf-attachment__size' },
 					escapeText(size)
+				) +
+				element(
+					'a',
+					{
+						class: 'blockleaf-attachment__download',
+						href: attrs.src,
+						download: attrs.name,
+						target: '_blank',
+						rel: 'noopener noreferrer',
+						'aria-label': labels.download(
+							labels.file(attrs.name, size)
+						),
+						title: labels.download(attrs.name)
+					},
+					''
 				)
 		);
 	},

@@ -117,6 +117,171 @@ describe('the provider list', () => {
 		[
 			'https://codepen.io/someone/pen/abcDEF1',
 			'https://codepen.io/someone/embed/abcDEF1'
+		],
+		[
+			'https://codepen.io/someone/full/abcDEF1',
+			'https://codepen.io/someone/embed/abcDEF1'
+		],
+		[
+			'https://codepen.io/someone/embed/preview/abcDEF1?default-tab=result',
+			'https://codepen.io/someone/embed/abcDEF1'
+		],
+		[
+			'https://codepen.io/team/codepen/pen/PNaGbb',
+			'https://codepen.io/team/codepen/embed/PNaGbb'
+		],
+		[
+			'https://codepen.io/editor/chriscoyier/pen/01a2151d-24db-751e-b43a-22c1800a9fd5',
+			'https://codepen.io/editor/chriscoyier/embed/01a2151d-24db-751e-b43a-22c1800a9fd5'
+		],
+		[
+			'https://codepen.io/editor/someone/pen/019d657e-d7bc-746a-9bc3-4df2244c97cc/24ac30a5aad27b2b927702d3557c6e70',
+			'https://codepen.io/editor/someone/embed/019d657e-d7bc-746a-9bc3-4df2244c97cc'
+		],
+		[
+			'https://codepen.io/chriscoyier/embed/01A2151D-24DB-751E-B43A-22C1800A9FD5',
+			'https://codepen.io/editor/chriscoyier/embed/01a2151d-24db-751e-b43a-22c1800a9fd5'
+		],
+		[
+			'https://stackblitz.com/edit/vitejs-vite-y8mdxg?file=index.html',
+			'https://stackblitz.com/edit/vitejs-vite-y8mdxg?embed=1&file=index.html'
+		],
+		[
+			'https://stackblitz.com/edit/angular',
+			'https://stackblitz.com/edit/angular?embed=1'
+		],
+		[
+			'https://codesandbox.io/s/new-abc12',
+			'https://codesandbox.io/embed/new-abc12'
+		],
+		[
+			'https://codesandbox.io/p/sandbox/abc12',
+			'https://codesandbox.io/embed/abc12'
+		],
+		[
+			'https://jsfiddle.net/zalun/NmudS/',
+			'https://jsfiddle.net/zalun/NmudS/embedded/'
+		],
+		[
+			'https://jsfiddle.net/zalun/NmudS/3/',
+			'https://jsfiddle.net/zalun/NmudS/embedded/'
+		],
+		['https://jsfiddle.net/NmudS/', 'https://jsfiddle.net/NmudS/embedded/'],
+		[
+			'https://jsfiddle.net/zalun/NmudS/embedded/result,js/',
+			'https://jsfiddle.net/zalun/NmudS/embedded/'
+		],
+		[
+			'https://www.figma.com/design/BAZsTPbh6W1r66Bdo/Example-design-file',
+			'https://embed.figma.com/design/BAZsTPbh6W1r66Bdo?embed-host=blockleaf'
+		],
+		[
+			'https://www.figma.com/file/BAZsTPbh6W1r66Bdo/Old-link',
+			'https://embed.figma.com/design/BAZsTPbh6W1r66Bdo?embed-host=blockleaf'
+		],
+		[
+			'https://www.figma.com/proto/AZBcScMePxSpiX9j/Proto?node-id=2654-15&t=x',
+			'https://embed.figma.com/proto/AZBcScMePxSpiX9j?node-id=2654-15&embed-host=blockleaf'
+		],
+		[
+			'https://stackblitz.com/edit/abc?file=<script>',
+			'https://stackblitz.com/edit/abc?embed=1'
+		],
+		[
+			'https://embed.figma.com/design/abc?embed-host=elsewhere',
+			'https://embed.figma.com/design/abc?embed-host=blockleaf'
+		],
+		[
+			'https://www.figma.com/board/BAZsTPbh6W1r66Bdo/Board',
+			'https://embed.figma.com/board/BAZsTPbh6W1r66Bdo?embed-host=blockleaf'
+		],
+		[
+			'https://docs.google.com/document/d/1BxiMVs0XRA5nFMdKvBdBZjgmUUqptlbs74OgvE2upms/edit?usp=sharing',
+			'https://docs.google.com/document/d/1BxiMVs0XRA5nFMdKvBdBZjgmUUqptlbs74OgvE2upms/preview'
+		],
+		[
+			'https://docs.google.com/document/u/0/d/1BxiMVs0XRA5nFMdKvBdBZjgmUUqptlbs74OgvE2upms/view',
+			'https://docs.google.com/document/d/1BxiMVs0XRA5nFMdKvBdBZjgmUUqptlbs74OgvE2upms/preview'
+		],
+		[
+			'https://docs.google.com/document/d/e/2PACX-1vQabc_DEF-123/pub',
+			'https://docs.google.com/document/d/e/2PACX-1vQabc_DEF-123/pub?embedded=true'
+		],
+		[
+			'https://docs.google.com/spreadsheets/d/1BxiMVs0XRA5nFMdKvBdBZjgmUUqptlbs74OgvE2upms/edit#gid=42',
+			'https://docs.google.com/spreadsheets/d/1BxiMVs0XRA5nFMdKvBdBZjgmUUqptlbs74OgvE2upms/preview#gid=42'
+		],
+		[
+			'https://docs.google.com/spreadsheets/d/e/2PACX-1vQabc/pubhtml?gid=7&single=true',
+			'https://docs.google.com/spreadsheets/d/e/2PACX-1vQabc/pubhtml?gid=7&single=true&widget=true&headers=false'
+		],
+		[
+			'https://docs.google.com/presentation/d/1BxiMVs0XRA5nFMdKvBdBZjgmUUqptlbs74OgvE2upms/edit#slide=id.p',
+			'https://docs.google.com/presentation/d/1BxiMVs0XRA5nFMdKvBdBZjgmUUqptlbs74OgvE2upms/embed?start=false&loop=false&delayms=3000'
+		],
+		[
+			'https://docs.google.com/presentation/d/e/2PACX-1vQabc/pub?start=true',
+			'https://docs.google.com/presentation/d/e/2PACX-1vQabc/embed?start=false&loop=false&delayms=3000'
+		],
+		[
+			'https://miro.com/app/board/o9J_kkQxX78=/?share_link_id=1',
+			'https://miro.com/app/live-embed/o9J_kkQxX78=/'
+		],
+		[
+			'https://miro.com/app/board/uXjVOabc12Q%3D/',
+			'https://miro.com/app/live-embed/uXjVOabc12Q=/'
+		],
+		[
+			'https://soundcloud.com/forss/flickermood',
+			'https://w.soundcloud.com/player/?url=https%3A%2F%2Fsoundcloud.com%2Fforss%2Fflickermood'
+		],
+		[
+			'https://soundcloud.com/forss/sets/soulhack',
+			'https://w.soundcloud.com/player/?url=https%3A%2F%2Fsoundcloud.com%2Fforss%2Fsets%2Fsoulhack'
+		],
+		[
+			'https://w.soundcloud.com/player/?url=https%3A//api.soundcloud.com/tracks/293&color=%23ff5500&auto_play=true',
+			'https://w.soundcloud.com/player/?url=https%3A%2F%2Fapi.soundcloud.com%2Ftracks%2F293'
+		],
+		[
+			'https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d2624.9!2d2.29!3d48.85!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!5e0!3m2!1sen!2sfr!4v1',
+			'https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d2624.9!2d2.29!3d48.85!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!5e0!3m2!1sen!2sfr!4v1'
+		],
+		[
+			'https://www.google.com/maps/place/Eiffel+Tower/@48.8583701,2.2944813,17z/data=!3m1',
+			'https://www.google.com/maps/embed?origin=mfe&pb=!1m3!2m1!1sEiffel%20Tower!6i17'
+		],
+		[
+			'https://www.google.com/maps?q=Big+Ben',
+			'https://www.google.com/maps/embed?origin=mfe&pb=!1m2!2m1!1sBig%20Ben'
+		],
+		[
+			'https://www.twitch.tv/Monstercat',
+			'https://player.twitch.tv/?channel=monstercat'
+		],
+		[
+			'https://www.twitch.tv/videos/1234567',
+			'https://player.twitch.tv/?video=v1234567'
+		],
+		[
+			'https://www.twitch.tv/monstercat/clip/Funny-Clip_abc',
+			'https://clips.twitch.tv/embed?clip=Funny-Clip_abc'
+		],
+		[
+			'https://player.twitch.tv/?channel=monstercat&parent=example.com',
+			'https://player.twitch.tv/?channel=monstercat'
+		],
+		[
+			'https://drawsql.app/teams/templates/diagrams/koel',
+			'https://drawsql.app/teams/templates/diagrams/koel/embed'
+		],
+		[
+			'https://github.com/octocat/Hello-World',
+			'https://stackblitz.com/github/octocat/Hello-World?embed=1&ctl=1&view=editor'
+		],
+		[
+			'https://github.com/vitejs/vite/blob/main/packages/vite/src/node/index.ts',
+			'https://stackblitz.com/github/vitejs/vite/tree/main?embed=1&ctl=1&view=editor&file=packages/vite/src/node/index.ts'
 		]
 	])('turns %s into its player address', (page, player) => {
 		expect(toEmbedSrc(page)).toBe(player);
@@ -133,6 +298,25 @@ describe('the provider list', () => {
 		'data:text/html,<script>alert(1)</script>',
 		'https://vimeo.com/channels/staffpicks',
 		'https://open.spotify.com/user/someone',
+		'https://codepen.io/team/pen/abc',
+		'https://codepen.io/someone/collection/abc',
+		'https://codepen.io/someone/embed/abc-def',
+		'https://codepen.io/editor/someone/pen/abc',
+		'https://stackblitz.com/@someone',
+		'https://codesandbox.io/dashboard',
+		'https://jsfiddle.net/',
+		'https://jsfiddle.net/a/b/c/d/',
+		'https://www.figma.com/community/file/123',
+		'https://codepen.io/editor/team/codepen/pen/01a2151d-24db-751e-b43a-22c1800a9fd5',
+		'https://docs.google.com/document/d/short/edit',
+		'https://docs.google.com/forms/d/1BxiMVs0XRA5nFMdKvBdBZjgmUUqptlbs74OgvE2upms/edit',
+		'https://miro.com/app/dashboard/',
+		'https://soundcloud.com/forss',
+		'https://www.google.com/search?q=maps',
+		'https://www.twitch.tv/directory/game/x',
+		'https://drawsql.app/teams/acme',
+		'https://github.com/octocat',
+		'https://w.soundcloud.com/player/?url=https%3A%2F%2Fevil.test%2Fa%2Fb',
 		'not a url',
 		''
 	])('refuses %s', (input) => {
@@ -322,6 +506,80 @@ describe('the toolbar and resizing', () => {
 		selectFirst(editor, EMBED_NODE);
 		expect(editor.commands.setMediaWidth('full')).toBe(true);
 		expect(first(editor)?.attrs?.width).toBe('full');
+	});
+
+	const pen: JSONContent = {
+		type: EMBED_NODE,
+		attrs: { src: 'https://codepen.io/someone/embed/abcDEF1' }
+	};
+
+	it('sets the height of an embed that is not a video, kept from 120 to 2000', () => {
+		const editor = open([pen, { type: 'paragraph' }]);
+		selectFirst(editor, EMBED_NODE);
+		expect(editor.commands.setMediaHeight(600)).toBe(true);
+		expect(first(editor)?.attrs?.height).toBe(600);
+		expect(editor.getHTML()).toContain('style="height: 600px;"');
+		editor.commands.setMediaHeight(5000);
+		expect(first(editor)?.attrs?.height).toBe(2000);
+		editor.commands.setMediaHeight(10);
+		expect(first(editor)?.attrs?.height).toBe(120);
+		editor.commands.setMediaHeight(null);
+		expect(first(editor)?.attrs?.height).toBeNull();
+		expect(editor.getHTML()).not.toContain('height');
+	});
+
+	it('reads a height back from its HTML', () => {
+		const editor = open(
+			'<iframe src="https://codepen.io/someone/embed/abcDEF1" style="height: 640px"></iframe>'
+		);
+		expect(first(editor)?.attrs?.height).toBe(640);
+	});
+
+	it('names the sites a Twitch player may play on, and never stores them', () => {
+		const twitch: JSONContent = {
+			type: EMBED_NODE,
+			attrs: { src: 'https://player.twitch.tv/?channel=monstercat' }
+		};
+		// By default, the page's own host.
+		const here = open([twitch]);
+		expect(here.getHTML()).toContain(
+			`src="https://player.twitch.tv/?channel=monstercat&amp;parent=${location.hostname}"`
+		);
+		const named = open(
+			[twitch],
+			createEmbeds({
+				mediaMenu: false,
+				captionMenu: false,
+				hosts: ['example.com', 'www.example.com', 'bad host/']
+			})
+		);
+		expect(named.getHTML()).toContain(
+			'channel=monstercat&amp;parent=example.com&amp;parent=www.example.com"'
+		);
+		expect(first(open(named.getHTML()))?.attrs?.src).toBe(
+			'https://player.twitch.tv/?channel=monstercat'
+		);
+	});
+
+	it('keeps a video player in its shape', () => {
+		const editor = open([embed, { type: 'paragraph' }]);
+		selectFirst(editor, EMBED_NODE);
+		expect(editor.commands.setMediaHeight(600)).toBe(false);
+		expect(first(editor)?.attrs?.height).toBeNull();
+	});
+
+	it('validates a stored height', () => {
+		const doc = (height: unknown) => ({
+			type: 'doc',
+			attrs: { schemaVersion: 2 },
+			content: [
+				{ type: 'embed', attrs: { ...pen.attrs, id: 'e', height } }
+			]
+		});
+		expect(safeValidateDocument(doc(600)).success).toBe(true);
+		expect(safeValidateDocument(doc(null)).success).toBe(true);
+		expect(safeValidateDocument(doc(50)).success).toBe(false);
+		expect(safeValidateDocument(doc('tall')).success).toBe(false);
 	});
 });
 

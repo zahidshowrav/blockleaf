@@ -43,6 +43,13 @@ export interface RenderDocumentProps {
 	 */
 	labels?: Partial<RendererLabels>;
 	/**
+	 * The names of the sites the output is shown on, such as
+	 * `example.com`. A Twitch player plays only on the sites its address
+	 * names. By default, the page's own host where there is one; on a
+	 * server there is none, so name them here.
+	 */
+	embedHosts?: readonly string[];
+	/**
 	 * Replaces the component used for a node type, by name. Anything not named
 	 * keeps its default, so an override is a patch rather than a whole
 	 * mapping.
@@ -79,6 +86,7 @@ export const RenderDocument = ({
 	components,
 	marks,
 	labels,
+	embedHosts,
 	unknown,
 	dir
 }: RenderDocumentProps): ReactElement => {
@@ -86,18 +94,19 @@ export const RenderDocument = ({
 	// component has to work in a server component, where hooks do not exist.
 	// Merging two objects is cheap next to walking a document; hoisting the
 	// override map to module scope makes it cheaper still.
-	const resolved = labels ? resolveRendererLabels(labels) : undefined;
+	const resolved =
+		labels || embedHosts ? resolveRendererLabels(labels) : undefined;
 	const base_nodes = resolved
 		? {
 				...defaultNodes,
 				table: tableRenderer(resolved),
 				tableOfContents: tableOfContentsRenderer(resolved),
-				...mediaRenderers(resolved)
+				...mediaRenderers(resolved, embedHosts)
 			}
 		: defaultNodes;
 
 	const render =
-		components || marks || labels || unknown
+		components || marks || resolved || unknown
 			? createRenderer<ReactNode>({
 					...base,
 					unknownNode: unknown ?? base.unknownNode,

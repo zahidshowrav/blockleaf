@@ -28,6 +28,7 @@ import {
 	TextIcon,
 	ToggleIcon
 } from './icons.js';
+import { createMediaPicker } from './media-picker.js';
 import type { SlashCommand } from './types.js';
 import { createUrlPicker } from './url-picker.js';
 import {
@@ -50,19 +51,36 @@ import {
 	type BlockTypeLabels,
 	type SlashMenuLabels
 } from '../../core/labels.js';
+import {
+	canInsertMediaLink,
+	insertMediaLink,
+	mediaKindOf
+} from '../../core/media-link.js';
+
+/** The block a link to a media file goes into, where the editor has it. */
+const mediaLinkKind = (editor: Editor, url: string) => {
+	const kind = mediaKindOf(url);
+	return kind && canInsertMediaLink(editor, kind, url) ? kind : null;
+};
 
 /**
  * The address field for an embed. It asks the command whether it can embed
- * the address, so the provider list stays out of this bundle.
+ * the address, so the provider list stays out of this bundle. A link to an
+ * image, video, audio clip or file becomes that block instead of a frame:
+ * those tags show the file without running the other site's page.
  */
 const EmbedPicker = /* @__PURE__ */ createUrlPicker({
 	strings: (labels) => ({
 		...labels.embeds,
 		invalid: labels.embeds.unsupported
 	}),
-	canInsert: (editor, url) => editor.can().setEmbed({ src: url }),
+	canInsert: (editor, url) =>
+		editor.can().setEmbed({ src: url }) ||
+		mediaLinkKind(editor, url) !== null,
 	insert: (editor, url) => {
-		editor.chain().focus().setEmbed({ src: url }).run();
+		if (editor.chain().focus().setEmbed({ src: url }).run()) return;
+		const kind = mediaLinkKind(editor, url);
+		if (kind) insertMediaLink(editor, kind, url);
 	}
 });
 
@@ -80,15 +98,36 @@ const LinkPreviewPicker = /* @__PURE__ */ createUrlPicker({
 	}
 });
 
+/**
+ * The Upload and Embed popups, made once so the list can be rebuilt with
+ * new labels without remounting an open one.
+ */
+const ImagePicker = /* @__PURE__ */ createMediaPicker('image', ['image/*']);
+const MEDIA_PICKERS = {
+	video: /* @__PURE__ */ createMediaPicker('video', ['video/*']),
+	audio: /* @__PURE__ */ createMediaPicker('audio', ['audio/*']),
+	file: /* @__PURE__ */ createMediaPicker('file', ['*/*'])
+};
+
 const hasUpload = (editor: Editor) =>
 	editor.extensionManager.extensions.some(
 		(extension) => extension.name === UPLOAD_EXTENSION_NAME
 	);
 
 /**
- * An item that uploads into one media block. Only
- * where `@blockleaf/editor/media` added the block and the host gave an
- * upload adapter; the picker shows only that kind of file.
+ * Opens the Upload and Embed popup, or, where a host's own slash menu has
+ * no room for pickers, the device's file picker.
+ */
+const uploadOrFocus = (accept: string[]) => (editor: Editor) => {
+	if (hasUpload(editor))
+		editor.chain().focus().openUploadPicker(accept).run();
+	else editor.commands.focus();
+};
+
+/**
+ * An item for one media block: a popup to upload a file of that kind or
+ * embed one by its address. Only where `@blockleaf/editor/media` added the
+ * block; without an upload adapter the popup has only the Embed tab.
  */
 const media = (
 	id: 'video' | 'audio' | 'file',
@@ -106,9 +145,9 @@ const media = (
 	group: labels.groups.advanced,
 	icon,
 	keywords,
-	isAvailable: (editor) =>
-		editor.schema.nodes[node] !== undefined && hasUpload(editor),
-	run: (editor) => editor.chain().focus().openUploadPicker(accept).run()
+	isAvailable: (editor) => editor.schema.nodes[node] !== undefined,
+	picker: MEDIA_PICKERS[id],
+	run: uploadOrFocus(accept)
 });
 
 /**
@@ -271,16 +310,12 @@ export const createSlashCommands = (
 		group: labels.groups.advanced,
 		icon: ImageIcon,
 		keywords: ['image', 'img', 'photo', 'picture', 'upload', 'media'],
-		// Drop and paste already work without the menu. This is the third
-		// entry point MC-02 names, and the only one a keyboard can reach.
-		isAvailable: (editor) =>
-			editor.extensionManager.extensions.some(
-				(extension) => extension.name === UPLOAD_EXTENSION_NAME
-			),
+		// Every editor has the image block. Without an upload adapter the
+		// popup still embeds an image by its address.
 		// Narrowed to images: with `@blockleaf/editor/media` the upload
 		// accepts video, audio and any file too, each with its own item.
-		run: (editor) =>
-			editor.chain().focus().openUploadPicker(['image/*']).run()
+		picker: ImagePicker,
+		run: uploadOrFocus(['image/*'])
 	},
 	media(
 		'video',
@@ -323,6 +358,22 @@ export const createSlashCommands = (
 			'loom',
 			'spotify',
 			'codepen',
+			'stackblitz',
+			'codesandbox',
+			'jsfiddle',
+			'figma',
+			'google',
+			'docs',
+			'sheets',
+			'slides',
+			'miro',
+			'soundcloud',
+			'maps',
+			'twitch',
+			'drawsql',
+			'github',
+			'code',
+			'design',
 			'video',
 			'music'
 		],

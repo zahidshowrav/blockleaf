@@ -64,22 +64,41 @@ const align = (
 			.run()
 });
 
-/**
- * The button every captionable block's toolbar shares: adds a
- * caption under the selected block, or takes it away. Pressed while the
- * block has one.
- */
-export const createToggleCaptionAction = (title: string): BubbleAction => ({
-	id: 'toggle-caption',
-	title,
-	icon: CaptionIcon,
-	isActive: (editor) =>
-		editor.state.selection.$from.parent.type.name === FIGURE_NODE,
+/** Whether the selected block already has a caption. */
+const hasCaption = (editor: Editor) =>
+	editor.state.selection.$from.parent.type.name === FIGURE_NODE;
+
+/** Whether the caption command can run here at all. */
+const canCaption = (editor: Editor) =>
 	// A host's own extension list may have no figure at all.
-	isAvailable: (editor) =>
-		'toggleCaption' in editor.commands && editor.can().toggleCaption(),
-	run: (editor) => editor.chain().focus().toggleCaption().run()
-});
+	'toggleCaption' in editor.commands && editor.can().toggleCaption();
+
+/**
+ * The buttons every captionable block's toolbar shares, one shown at a
+ * time: **Add caption** puts an empty caption under the selected block,
+ * **Remove caption** takes it away with its text. Undo brings it back.
+ */
+export const createCaptionToggleActions = (titles: {
+	add: string;
+	remove: string;
+}): BubbleAction[] => [
+	{
+		id: 'add-caption',
+		title: titles.add,
+		icon: CaptionIcon,
+		isActive: () => false,
+		isAvailable: (editor) => canCaption(editor) && !hasCaption(editor),
+		run: (editor) => editor.chain().focus().toggleCaption().run()
+	},
+	{
+		id: 'remove-caption',
+		title: titles.remove,
+		icon: CaptionIcon,
+		isActive: () => false,
+		isAvailable: (editor) => canCaption(editor) && hasCaption(editor),
+		run: (editor) => editor.chain().focus().toggleCaption().run()
+	}
+];
 
 /** The caption toolbar's actions, built against a label set. */
 export const createCaptionActions = (
