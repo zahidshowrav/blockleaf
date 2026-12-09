@@ -252,3 +252,20 @@ test.describe('Moving a table row on a phone', () => {
 		await expect(bodyRows.nth(1)).not.toContainText('moved');
 	});
 });
+
+test.describe('Adding a table row on a phone', () => {
+	test('the bottom strip shows with the caret, and one tap adds a row', async ({
+		page
+	}) => {
+		await page.goto('/');
+		await page.locator(EDITOR).tap();
+		await page.keyboard.press('ControlOrMeta+Alt+t');
+		await page.locator(`${EDITOR} td`).first().tap();
+
+		const selector = '.blockleaf-table-edge[data-edge="row"]';
+		await expect(page.locator(selector)).toBeVisible();
+		expect(await smallestSide(page, selector)).toBeGreaterThanOrEqual(44);
+		await page.locator(selector).tap();
+		await expect(page.locator(`${EDITOR} tr`)).toHaveCount(4);
+	});
+});

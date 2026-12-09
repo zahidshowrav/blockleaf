@@ -74,6 +74,7 @@ export const TableControlsExtension =
 					actions,
 					labels,
 					placement: null,
+					edges: null,
 					openRequest: 0,
 					openAxis: 'row',
 					onLockChange: (locked: boolean) =>
@@ -87,6 +88,7 @@ export const TableControlsExtension =
 					element: renderer.element as HTMLElement,
 					onChange: (placement) =>
 						renderer.updateProps({ placement }),
+					onEdges: (edges) => renderer.updateProps({ edges }),
 					onReady: (setLocked) => {
 						storage.setLocked = setLocked;
 					}

@@ -2,11 +2,13 @@ import type { Editor } from '@tiptap/core';
 import { useCallback, useEffect, useRef, useState } from 'react';
 
 import { dropIndex, dropLine, type DropLine } from './drag.js';
+import type { TableEdges } from './edges.js';
 import {
 	controlsContainer,
 	findTableDOM,
 	type TablePlacement
 } from './plugin.js';
+import { TableEdgeStrips } from './table-edges.js';
 import { TableMenu } from './table-menu.js';
 import type { TableAction, TableAxis } from './types.js';
 import { defaultLabels, type ResolvedLabels } from '../../core/labels.js';
@@ -19,6 +21,8 @@ export type TableControlsComponentProps = {
 	labels?: ResolvedLabels;
 	/** `null` when the selection is not inside a table. */
 	placement: TablePlacement | null;
+	/** The add-row and add-column strips' table, or `null` for none. */
+	edges?: TableEdges | null;
 	/** Told when a menu opens, so the handles stop tracking the selection. */
 	onLockChange?: (locked: boolean) => void;
 	/**
@@ -53,6 +57,7 @@ export const TableControls = ({
 	actions,
 	labels = defaultLabels,
 	placement,
+	edges = null,
 	onLockChange,
 	openRequest = 0,
 	openAxis: requestedAxis = 'row'
@@ -208,7 +213,7 @@ export const TableControls = ({
 			document.removeEventListener('pointerdown', onPointerDown, true);
 	}, [openAxis, close]);
 
-	if (!placement) {
+	if (!placement && !edges) {
 		return null;
 	}
 
@@ -217,59 +222,71 @@ export const TableControls = ({
 			ref={rootRef}
 			className="blockleaf-table-controls"
 		>
-			<button
-				type="button"
-				className="blockleaf-table-controls__handle"
-				data-axis="column"
-				aria-label={labels.table.columnActions}
-				aria-haspopup="menu"
-				aria-expanded={openAxis === 'column'}
-				title={labels.table.columnActions}
-				style={{
-					left: `${placement.columnLeft}px`,
-					top: `${placement.tableTop - HANDLE_THICKNESS - 2}px`,
-					width: `${placement.columnWidth}px`,
-					height: `${HANDLE_THICKNESS}px`
-				}}
-				onClick={() => onHandleClick('column')}
-				onPointerDown={onHandlePointerDown}
-				onPointerMove={onHandlePointerMove}
-				onPointerUp={onHandlePointerUp}
-				onPointerCancel={endDrag}
-			>
-				<GripIcon
-					aria-hidden="true"
-					width="10"
-					height="10"
-				/>
-			</button>
+			{placement && (
+				<>
+					<button
+						type="button"
+						className="blockleaf-table-controls__handle"
+						data-axis="column"
+						aria-label={labels.table.columnActions}
+						aria-haspopup="menu"
+						aria-expanded={openAxis === 'column'}
+						title={labels.table.columnActions}
+						style={{
+							left: `${placement.columnLeft}px`,
+							top: `${placement.tableTop - HANDLE_THICKNESS - 2}px`,
+							width: `${placement.columnWidth}px`,
+							height: `${HANDLE_THICKNESS}px`
+						}}
+						onClick={() => onHandleClick('column')}
+						onPointerDown={onHandlePointerDown}
+						onPointerMove={onHandlePointerMove}
+						onPointerUp={onHandlePointerUp}
+						onPointerCancel={endDrag}
+					>
+						<GripIcon
+							aria-hidden="true"
+							width="10"
+							height="10"
+						/>
+					</button>
 
-			<button
-				type="button"
-				className="blockleaf-table-controls__handle"
-				data-axis="row"
-				aria-label={labels.table.rowActions}
-				aria-haspopup="menu"
-				aria-expanded={openAxis === 'row'}
-				title={labels.table.rowActions}
-				style={{
-					top: `${placement.rowTop}px`,
-					left: `${placement.tableLeft - HANDLE_THICKNESS - 2}px`,
-					height: `${placement.rowHeight}px`,
-					width: `${HANDLE_THICKNESS}px`
-				}}
-				onClick={() => onHandleClick('row')}
-				onPointerDown={onHandlePointerDown}
-				onPointerMove={onHandlePointerMove}
-				onPointerUp={onHandlePointerUp}
-				onPointerCancel={endDrag}
-			>
-				<GripIcon
-					aria-hidden="true"
-					width="10"
-					height="10"
+					<button
+						type="button"
+						className="blockleaf-table-controls__handle"
+						data-axis="row"
+						aria-label={labels.table.rowActions}
+						aria-haspopup="menu"
+						aria-expanded={openAxis === 'row'}
+						title={labels.table.rowActions}
+						style={{
+							top: `${placement.rowTop}px`,
+							left: `${placement.tableLeft - HANDLE_THICKNESS - 2}px`,
+							height: `${placement.rowHeight}px`,
+							width: `${HANDLE_THICKNESS}px`
+						}}
+						onClick={() => onHandleClick('row')}
+						onPointerDown={onHandlePointerDown}
+						onPointerMove={onHandlePointerMove}
+						onPointerUp={onHandlePointerUp}
+						onPointerCancel={endDrag}
+					>
+						<GripIcon
+							aria-hidden="true"
+							width="10"
+							height="10"
+						/>
+					</button>
+				</>
+			)}
+
+			{edges && (
+				<TableEdgeStrips
+					editor={editor}
+					edges={edges}
+					labels={labels}
 				/>
-			</button>
+			)}
 
 			{dropTarget && (
 				<div
@@ -292,7 +309,7 @@ export const TableControls = ({
 				/>
 			)}
 
-			{openAxis && (
+			{openAxis && placement && (
 				<div
 					className="blockleaf-table-controls__menu-anchor"
 					style={

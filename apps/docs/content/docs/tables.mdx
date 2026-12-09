@@ -1,6 +1,6 @@
 ---
 title: Tables
-description: Resize and move a table's rows and columns by mouse, touch or keyboard.
+description: Resize, move and add a table's rows and columns by mouse, touch or keyboard.
 icon: Table
 ---
 
@@ -9,7 +9,7 @@ Tables are in the core editor. Type `/table` in the slash menu, or press
 and remove rows and columns, merge and split cells, and toggle headers and
 captions.
 
-Resizing and moving are on in the `standard` preset, so they need no setup.
+Resizing, moving and the edge strips are on in the `standard` preset, so they need no setup.
 
 ## Resizing a column
 
@@ -62,6 +62,28 @@ editor.commands.moveRowTo(0); // to the top
 editor.commands.moveColumnTo(2); // to the third column
 ```
 
+## Adding a row or column from the edge
+
+Move the mouse over a table and two strips appear: one along its bottom,
+one down its end side. Click the bottom strip to add a row, the side strip
+to add a column, or the corner where they meet to add both. On a touch
+screen nothing hovers, so the strips show while the caret is in the table.
+
+The caret stays where it was, and the strips work on any table, not only the
+one the caret is in. In a right-to-left table, the column strip is on the
+left. If every column has a stored width, a new column takes the width of
+the one beside it, so the table grows as a spreadsheet's does.
+
+From the keyboard, the row and column menus add a row or column next to the
+caret, and `Tab` in the last cell adds a row.
+
+Or with a command, for the table the caret is in or the one at `pos`:
+
+```ts
+editor.commands.addRowAtEnd();
+editor.commands.addColumnAtEnd(pos);
+```
+
 ## What is stored
 
 The width goes in the `colwidth` field of every cell in the column, in
@@ -85,6 +107,10 @@ edge, so together they read as one line. Its width is
 `--bl-column-resize-width`: 10px for a mouse and 44px on a touch screen,
 the same as every other touch target. The line is drawn in
 `--bl-color-accent`.
+
+The edge strips are `.blockleaf-table-edge`, with `data-edge` set to
+`row`, `column` or `both`. Their thickness is `--bl-table-edge-size`: 16px
+for a mouse and 44px on a touch screen.
 
 While a row or column is dragged, `.blockleaf-table-controls__drop` marks
 where it will land, drawn in `--bl-color-accent`.

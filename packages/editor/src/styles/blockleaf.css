@@ -2635,6 +2635,66 @@
 	transition: opacity 0.12s ease;
 }
 
+/*
+ * The strips that add a row or a column from the table's edge. A mouse sees
+ * them while it is over the table; a touch screen, while the caret is in it.
+ */
+.blockleaf-table-edge {
+	--bl-table-edge-size: 16px;
+
+	position: absolute;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	box-sizing: border-box;
+	padding: 0;
+	border: 1px solid var(--bl-color-table-border, #e2e8f0);
+	border-radius: 3px;
+	background: var(--bl-color-table-header-bg, #f8fafc);
+	color: var(--bl-color-muted, #6b7280);
+	cursor: pointer;
+	opacity: 0;
+	pointer-events: none;
+	transition: opacity 0.12s ease;
+}
+
+.blockleaf-table-edge[data-hovered] {
+	opacity: 1;
+	pointer-events: auto;
+}
+
+.blockleaf-table-edge[data-edge='column'] {
+	width: var(--bl-table-edge-size);
+}
+
+.blockleaf-table-edge[data-edge='row'] {
+	height: var(--bl-table-edge-size);
+}
+
+.blockleaf-table-edge[data-edge='both'] {
+	width: var(--bl-table-edge-size);
+	height: var(--bl-table-edge-size);
+}
+
+/* In a right-to-left table, the end side is on the left. */
+.blockleaf-table-edge[data-rtl]:not([data-edge='row']) {
+	transform: translateX(-100%);
+}
+
+.blockleaf-table-edge:hover {
+	border-color: var(--bl-color-accent, #3b5bdb);
+	color: var(--bl-color-accent, #3b5bdb);
+}
+
+@media (pointer: coarse) {
+	.blockleaf-table-edge {
+		--bl-table-edge-size: 44px;
+
+		opacity: 1;
+		pointer-events: auto;
+	}
+}
+
 /* Where a dragged row or column will land. */
 .blockleaf-table-controls__drop {
 	position: absolute;

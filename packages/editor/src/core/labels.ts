@@ -137,6 +137,12 @@ export type TableLabels = {
 	emptyHeader: string;
 	/** Accessible name of the toolbar shown over selected cells. */
 	cellMenu: string;
+	/** The strip along a table's bottom that adds a row. */
+	addRow: string;
+	/** The strip down a table's end side that adds a column. */
+	addColumn: string;
+	/** The corner where the two strips meet, which adds both. */
+	addRowAndColumn: string;
 	actions: Record<TableActionId, string>;
 };
 
@@ -629,6 +635,9 @@ export const defaultLabels: ResolvedLabels = {
 		scrollRegion: 'Table, scrollable',
 		emptyHeader: 'Empty header',
 		cellMenu: 'Cell actions',
+		addRow: 'Add row',
+		addColumn: 'Add column',
+		addRowAndColumn: 'Add row and column',
 		actions: {
 			'add-row-before': 'Insert row above',
 			'add-row-after': 'Insert row below',

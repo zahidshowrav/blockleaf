@@ -195,6 +195,64 @@ describe('the move entries in the handle menus', () => {
 	});
 });
 
+describe('adding a row or column at the table end', () => {
+	it('adds a row at the bottom of the caret table', () => {
+		const editor = open();
+		caretIn(editor, 'a1');
+		expect(editor.commands.addRowAtEnd()).toBe(true);
+		const rows = texts(editor);
+		expect(rows).toHaveLength(4);
+		expect(rows[3]).toEqual(['', '', '']);
+		expect(caretText(editor)).toBe('a1');
+	});
+
+	it('adds a column to a table the caret is not in', () => {
+		const editor = open([
+			{ type: 'paragraph', content: [{ type: 'text', text: 'x' }] },
+			grid
+		]);
+		editor.commands.setTextSelection(1);
+		const tablePos = editor.state.doc.firstChild?.nodeSize ?? 0;
+		expect(editor.commands.addColumnAtEnd(tablePos)).toBe(true);
+		const table = editor.state.doc.child(1);
+		expect(table.firstChild?.childCount).toBe(4);
+		expect(editor.state.selection.from).toBe(1);
+	});
+
+	it('refuses a position that is not a table', () => {
+		const editor = open();
+		expect(editor.can().addRowAtEnd(1)).toBe(false);
+		expect(editor.can().addColumnAtEnd(1)).toBe(false);
+	});
+
+	it("gives a new column its neighbour's width when every column has one", () => {
+		const editor = open([
+			{
+				type: 'table',
+				content: [
+					row(
+						cell('a1', { colwidth: [100] }),
+						cell('a2', { colwidth: [150] })
+					)
+				]
+			}
+		]);
+		caretIn(editor, 'a1');
+		editor.commands.addColumnAtEnd();
+		const first = editor.state.doc.firstChild?.firstChild;
+		expect(first?.child(2).attrs.colwidth).toEqual([150]);
+		expect(first?.child(0).attrs.colwidth).toEqual([100]);
+	});
+
+	it('leaves a new column without a width when the others have none', () => {
+		const editor = open();
+		caretIn(editor, 'a1');
+		editor.commands.addColumnAtEnd();
+		const first = editor.state.doc.firstChild?.firstChild;
+		expect(first?.child(3).attrs.colwidth).toBeNull();
+	});
+});
+
 describe('where a dragged row or column lands', () => {
 	it('counts the gap it is dropped in, less its own place', () => {
 		expect(dropIndex(0, 0)).toBe(0);

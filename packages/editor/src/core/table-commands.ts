@@ -1,4 +1,5 @@
 import { Extension } from '@tiptap/core';
+import { type Node as ProseMirrorNode } from '@tiptap/pm/model';
 import {
 	TextSelection,
 	type EditorState,
@@ -6,6 +7,8 @@ import {
 } from '@tiptap/pm/state';
 import {
 	TableMap,
+	addColumn,
+	addRow,
 	isInTable,
 	moveTableColumn,
 	moveTableRow,
@@ -14,6 +17,7 @@ import {
 } from '@tiptap/pm/tables';
 
 import { TABLE_COMMANDS_EXTENSION_NAME } from './constants.js';
+import { storedWidths, writeColumnWidths } from './table-resize.js';
 
 declare module '@tiptap/core' {
 	interface Commands<ReturnType> {
@@ -28,6 +32,17 @@ declare module '@tiptap/core' {
 			 * the table's start side. The caret moves with it.
 			 */
 			moveColumnTo: (index: number) => ReturnType;
+			/**
+			 * Adds a row at the bottom of the table at `pos`, or of the
+			 * table the caret is in.
+			 */
+			addRowAtEnd: (pos?: number) => ReturnType;
+			/**
+			 * Adds a column at the end of the table at `pos`, or of the table
+			 * the caret is in. When every column has a width, it takes the
+			 * width of the column beside it.
+			 */
+			addColumnAtEnd: (pos?: number) => ReturnType;
 		};
 	}
 }
@@ -81,6 +96,34 @@ const placeCaret = (
 const caretOffset = (state: EditorState, rect: TableRect): number =>
 	state.selection.from -
 	(rect.tableStart + rect.map.positionAt(rect.top, rect.left, rect.table));
+
+/** The table at `pos`, or the one the caret is in. */
+const findTable = (
+	state: EditorState,
+	pos?: number
+): { node: ProseMirrorNode; pos: number } | null => {
+	if (pos === undefined) {
+		if (!isInTable(state)) return null;
+		const rect = selectedRect(state);
+		return { node: rect.table, pos: rect.tableStart - 1 };
+	}
+	const node = state.doc.nodeAt(pos);
+	return node?.type.spec.tableRole === 'table' ? { node, pos } : null;
+};
+
+/** The whole table, as the rect prosemirror-tables' helpers take. */
+const wholeTable = (node: ProseMirrorNode, pos: number): TableRect => {
+	const map = TableMap.get(node);
+	return {
+		left: 0,
+		top: 0,
+		right: map.width,
+		bottom: map.height,
+		map,
+		tableStart: pos + 1,
+		table: node
+	};
+};
 
 /**
  * Commands that change a table's structure, beyond the ones Tiptap's table
@@ -140,6 +183,35 @@ export const TableCommands = /* @__PURE__ */ Extension.create({
 							index,
 							offset
 						);
+					}
+					return true;
+				},
+			addRowAtEnd:
+				(pos) =>
+				({ state, dispatch, tr }) => {
+					const table = findTable(state, pos);
+					if (!table) return false;
+					if (dispatch) {
+						const rect = wholeTable(table.node, table.pos);
+						addRow(tr, rect, rect.map.height);
+					}
+					return true;
+				},
+			addColumnAtEnd:
+				(pos) =>
+				({ state, dispatch, tr }) => {
+					const table = findTable(state, pos);
+					if (!table) return false;
+					if (dispatch) {
+						const rect = wholeTable(table.node, table.pos);
+						const widths = storedWidths(table.node);
+						addColumn(tr, rect, rect.map.width);
+						const last = widths[widths.length - 1];
+						// As in a spreadsheet: with every width set, the table
+						// grows by one more column like its neighbour.
+						if (last && widths.every((width) => width !== null)) {
+							writeColumnWidths(tr, table.pos, [...widths, last]);
+						}
 					}
 					return true;
 				}

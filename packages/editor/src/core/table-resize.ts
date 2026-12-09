@@ -99,7 +99,7 @@ const caretEdge = (state: EditorState): ColumnEdge | null => {
 };
 
 /** Widths per column; null for a column with no width. */
-type ColumnWidths = (number | null)[];
+export type ColumnWidths = (number | null)[];
 
 /** The `colwidth` a cell stores, one slot per column it spans. */
 const cellWidths = (cell: ProseMirrorNode): ColumnWidths => {
@@ -110,6 +110,26 @@ const cellWidths = (cell: ProseMirrorNode): ColumnWidths => {
 		const width = Array.isArray(stored) ? stored[index] : undefined;
 		return typeof width === 'number' && width > 0 ? width : null;
 	});
+};
+
+/** Every column's stored width; null for a column with none. */
+export const storedWidths = (table: ProseMirrorNode): ColumnWidths => {
+	const map = TableMap.get(table);
+	const widths: ColumnWidths = Array.from({ length: map.width }, () => null);
+	const seen = new Set<number>();
+	for (const offset of map.map) {
+		if (seen.has(offset)) continue;
+		seen.add(offset);
+		const cell = table.nodeAt(offset);
+		if (!cell) continue;
+		const { left } = map.findCell(offset);
+		cellWidths(cell).forEach((width, index) => {
+			if (width !== null && widths[left + index] === null) {
+				widths[left + index] = width;
+			}
+		});
+	}
+	return widths;
 };
 
 /**
@@ -123,7 +143,6 @@ const drawnWidths = (
 	table: ProseMirrorNode
 ): ColumnWidths => {
 	const map = TableMap.get(table);
-	const widths: ColumnWidths = Array.from({ length: map.width }, () => null);
 	const measured: ColumnWidths = Array.from(
 		{ length: map.width },
 		() => null
@@ -133,22 +152,18 @@ const drawnWidths = (
 		if (seen.has(offset)) continue;
 		seen.add(offset);
 		const cell = table.nodeAt(offset);
-		if (!cell) continue;
-		const { left } = map.findCell(offset);
-		const stored = cellWidths(cell);
-		stored.forEach((width, index) => {
-			if (width !== null && widths[left + index] === null) {
-				widths[left + index] = width;
-			}
-		});
 		// A cell covering one column is the only exact measure of it.
-		if (stored.length !== 1 || measured[left] !== null) continue;
+		if (!cell || cellWidths(cell).length !== 1) continue;
+		const { left } = map.findCell(offset);
+		if (measured[left] !== null) continue;
 		const dom = view.nodeDOM(tablePos + 1 + offset);
 		const width =
 			dom instanceof HTMLElement ? dom.getBoundingClientRect().width : 0;
 		if (width > 0) measured[left] = Math.round(width);
 	}
-	return widths.map((width, column) => width ?? measured[column] ?? null);
+	return storedWidths(table).map(
+		(width, column) => width ?? measured[column] ?? null
+	);
 };
 
 /**
@@ -156,7 +171,7 @@ const drawnWidths = (
  * no width writes 0 in that slot, which means "none", as Tiptap's table
  * reads it.
  */
-const writeColumnWidths = (
+export const writeColumnWidths = (
 	tr: Transaction,
 	tablePos: number,
 	widths: ColumnWidths
