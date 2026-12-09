@@ -155,7 +155,9 @@ Every table comes out inside a box it can scroll in:
 ```
 
 A stored `colwidth` is the author's, and a narrow screen does not overrule it
-— the table keeps its width and the reader scrolls to the rest of it.
+— the table keeps its width and the reader scrolls to the rest of it. As in
+the editor, a table whose every column has a width is exactly as wide as they
+are; otherwise their sum is only its minimum width.
 
 <Callout title="Why containment, not just overflow">
 	`overflow-x` alone is not enough. A grid or flex item defaults to

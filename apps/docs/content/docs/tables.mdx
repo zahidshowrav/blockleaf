@@ -1,0 +1,71 @@
+---
+title: Tables
+description: Resize a table's columns by mouse, touch or keyboard.
+icon: Table
+---
+
+Tables are in the core editor. Type `/table` in the slash menu, or press
+`Mod`+`Alt`+`T`. The [in-table controls](./chrome.mdx#in-table-controls) add
+and remove rows and columns, merge and split cells, and toggle headers and
+captions.
+
+Column resizing is on in the `standard` preset, so it needs no setup.
+
+## Resizing a column
+
+- **With a mouse,** move the pointer to the edge between two columns. A line
+  shows down that edge. Drag it.
+- **On a touch screen,** nothing hovers, so the handle sits on the end edge
+  of the column the caret is in, with a grip in the first row. Tap a cell,
+  then drag the grip.
+- **From the keyboard,** put the caret in a column and press
+  `Alt`+`Shift`+`→` to widen it or `Alt`+`Shift`+`←` to narrow it, by a tenth
+  of the page each time.
+
+Press `Escape` during a drag to put the column back. A drag is stored once,
+when you let go, so it is one undo step and one `onChange`. A column is never
+narrower than 48 pixels.
+
+In a right-to-left table, a column's end edge is on its left, and dragging
+that edge further left widens the column.
+
+Or with a command, for the column the caret is in:
+
+```ts
+editor.commands.setColumnWidth(240); // pixels
+editor.commands.setColumnWidth(null); // no stored width for this column
+```
+
+## What is stored
+
+The width goes in the `colwidth` field of every cell in the column, in
+pixels. The schema has always had this field, so no schema version changes
+and no migration runs. See [`colwidth`](./schema.mdx#colwidth-the-one-presentation-attribute).
+
+Resizing works like a spreadsheet. Only the column you resize changes, and
+the table grows or shrinks by the difference. To keep the other columns where
+they are, the first resize stores the width each column is drawn at, along
+with the new one.
+
+A table with no stored widths fills its container, as it always has. If the
+table is wider than the page, it scrolls sideways inside its own box rather
+than squeezing, in the editor and in
+[`@blockleaf/renderer`](./rendering.mdx#a-table-wider-than-the-page) alike.
+
+## Styling
+
+The handle is `.blockleaf-column-resize`, one in each cell along the
+edge, so together they read as one line. Its width is
+`--bl-column-resize-width`: 10px for a mouse and 44px on a touch screen,
+the same as every other touch target. The line is drawn in
+`--bl-color-accent`.
+
+## Exports
+
+These come from `@blockleaf/editor`.
+
+| Export                        | What it is                                           |
+| ----------------------------- | ---------------------------------------------------- |
+| `TableResize`                 | The extension, already in the `standard` preset.     |
+| `MIN_COLUMN_WIDTH`            | `48`, the narrowest a column can be made, in pixels. |
+| `TABLE_RESIZE_EXTENSION_NAME` | The extension's name.                                |

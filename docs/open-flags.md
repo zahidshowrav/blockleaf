@@ -8,11 +8,37 @@ Flags are referenced by id from [`progress-tracker.md`](./progress-tracker.md). 
 recording the decision inline and moving it to **Settled**, rather than deleting
 it; the reasoning is worth more later than the tidiness is now.
 
-**Open:** none · **Settled:** F1, F2, F3, F4, F5, F6, F7, F8, F9, F10, F11, F12, F13, F14, F15, F16, F17, F18, F19, F20, F21, F22, F23, F24, F25, F26, F27, F28, F29, F30, F31, F32, F33, F34 · **Last reviewed:** 2026-11-28
+**Open:** none · **Settled:** F1, F2, F3, F4, F5, F6, F7, F8, F9, F10, F11, F12, F13, F14, F15, F16, F17, F18, F19, F20, F21, F22, F23, F24, F25, F26, F27, F28, F29, F30, F31, F32, F33, F34, F35 · **Last reviewed:** 2026-12-09
 
 ---
 
 ## Settled
+
+### F35 — Ceiling raised to 170 kB; every `TB` row lands in the core · decided 2026-12-09
+
+`TB-01` first shipped as `@blockleaf/editor/table`, because the core had
+0.54 kB left of 160 kB. Measured afterwards, the subpath's 61.7 kB was almost
+all Tiptap runtime the core already carries. Resizing itself costs **1.74 kB**.
+
+| Build                               |          Size | Headroom |
+| ----------------------------------- | ------------: | -------: |
+| Core before `TB-01`                 |     159.44 kB |  0.56 kB |
+| Core with column resize             | **161.18 kB** |  8.82 kB |
+| Core with every `TB` row, estimated |  167 – 169 kB | 1 – 3 kB |
+
+For scale, measured the same way on 2026-12-09: BlockNote 0.57 with its
+Mantine UI is 253.6 kB, and its core with no UI is 155.8 kB.
+
+**Decision: the ceiling moves from 160 kB to 170 kB, and every `TB` row lands
+in the main entry**, as the plan's `TB` section always said. A table is
+already in the core, and a table that resizes, moves and colours its cells
+only after an extra import reads as unfinished. Each row is still measured
+against the budget when it lands.
+
+**Why the AI work does not need this room.** `@blockleaf/ai` is its own
+package (`OP-02`), and `OP`'s exit test is that removing it changes nothing in
+the base bundle. The core owes it only an extension point on the bubble menu,
+a few hundred bytes.
 
 ### F34 — what columns store, how wide they are, and how they are made · decided 2026-11-28
 

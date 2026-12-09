@@ -434,7 +434,11 @@ export const tableColumns = (table: RenderableNode): TableColumn[] => {
 			const width = Array.isArray(widths) ? widths[index] : undefined;
 			columns.push({
 				width:
-					typeof width === 'number' && Number.isFinite(width)
+					// 0 is how the editor writes "no width" for one column of a
+					// cell that spans several.
+					typeof width === 'number' &&
+					Number.isFinite(width) &&
+					width > 0
 						? width
 						: undefined
 			});
@@ -445,16 +449,23 @@ export const tableColumns = (table: RenderableNode): TableColumn[] => {
 };
 
 /**
- * The table's minimum width: every column at its stored width, or at the
- * default. Matches what the editor writes.
+ * The table's own width, as the editor sets it. When every column has a
+ * stored width the table is exactly as wide as they are; otherwise that sum,
+ * with the default for each column that has none, is only its minimum.
  */
-export const tableMinWidth = (columns: TableColumn[]): number | undefined => {
+export const tableWidth = (
+	columns: TableColumn[]
+): { width: number } | { minWidth: number } | undefined => {
 	if (!columns.length) return undefined;
 
-	return columns.reduce(
-		(total, column) => total + (column.width ?? CELL_MIN_WIDTH),
+	const total = columns.reduce(
+		(sum, column) => sum + (column.width ?? CELL_MIN_WIDTH),
 		0
 	);
+
+	return columns.every((column) => column.width !== undefined)
+		? { width: total }
+		: { minWidth: total };
 };
 
 /** The `<col>` style for one column. */

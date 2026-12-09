@@ -166,3 +166,53 @@ test.describe('The editor on a phone', () => {
 		).toHaveJSProperty('tagName', 'P');
 	});
 });
+
+test.describe('Resizing a table column on a phone', () => {
+	test('the caret column has a grip a finger can drag', async ({ page }) => {
+		await page.goto('/');
+		await page.locator(EDITOR).tap();
+		await page.keyboard.press('ControlOrMeta+Alt+t');
+		const cell = page.locator(`${EDITOR} tr`).first().locator('th').first();
+		await cell.tap();
+
+		// Nothing hovers, so the grip follows the caret, as wide as every other touch target.
+		const grip = page.locator('.blockleaf-column-resize[data-first]');
+		await expect(grip).toBeVisible();
+		expect(
+			await smallestSide(page, '.blockleaf-column-resize[data-first]')
+		).toBeGreaterThanOrEqual(44);
+
+		const before = await cell.boundingBox();
+		const box = await grip.boundingBox();
+		if (!before || !box) throw new Error('no box');
+		const x = box.x + box.width / 2;
+		const y = box.y + box.height / 2;
+
+		// Playwright has no touch drag, so the touches go in through CDP.
+		const cdp = await page.context().newCDPSession(page);
+		const touch = (type: string, at: number) =>
+			cdp.send('Input.dispatchTouchEvent', {
+				type,
+				touchPoints: type === 'touchEnd' ? [] : [{ x: at, y }]
+			});
+		await touch('touchStart', x);
+		for (let step = 1; step <= 5; step += 1) {
+			await touch('touchMove', x - step * 10);
+		}
+		await touch('touchEnd', x - 50);
+
+		await expect
+			.poll(async () => {
+				const json = JSON.parse(
+					(await page.locator('.sandbox__json').textContent()) ?? '{}'
+				);
+				const table = json.content?.find(
+					(node: { type: string }) => node.type === 'table'
+				);
+				return table?.content?.[0]?.content?.[0]?.attrs?.colwidth;
+			})
+			.toEqual([Math.round(before.width - 50)]);
+		// The page did not scroll sideways under the finger.
+		expect(await page.evaluate(() => window.scrollX)).toBe(0);
+	});
+});

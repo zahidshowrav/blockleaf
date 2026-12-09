@@ -27,7 +27,7 @@
 		"survey:comparisons": "node scripts/survey-comparisons.ts",
 		"check:published": "node scripts/check-published-versions.ts",
 		"check:packaging": "turbo run check:packaging",
-		"size": "turbo run size",
+		"size": "turbo run size --concurrency=1",
 		"format": "prettier --write \"**/*.{ts,tsx,js,jsx,mjs,cjs,css,json,md,mdx,yml}\"",
 		"format:check": "prettier --check \"**/*.{ts,tsx,js,jsx,mjs,cjs,css,json,md,mdx,yml}\"",
 		"check:versions": "node scripts/check-doc-versions.ts",

@@ -22,7 +22,7 @@ import {
 	mentionAttributes,
 	rowspan,
 	tableColumns,
-	tableMinWidth,
+	tableWidth,
 	tableRows,
 	textAlign,
 	blockBackground,
@@ -421,7 +421,7 @@ export const createHtmlNodes = (
 		const rows = tableRows(node);
 		const columns = tableColumns(node);
 		const headerCount = headerRowCount(rows);
-		const minWidth = tableMinWidth(columns);
+		const size = tableWidth(columns);
 
 		const renderRows = (slice: RenderableNode[]) =>
 			combine(slice.map((row) => renderNode(row, node)));
@@ -464,7 +464,11 @@ export const createHtmlNodes = (
 				'table',
 				{
 					'data-id': blockId(node),
-					style: minWidth ? `min-width: ${minWidth}px` : undefined
+					style: !size
+						? undefined
+						: 'width' in size
+							? `width: ${size.width}px`
+							: `min-width: ${size.minWidth}px`
 				},
 				colgroup + head + body
 			)
