@@ -119,7 +119,8 @@ export type TableActionId =
 	| 'move-row-up'
 	| 'move-row-down'
 	| 'move-column-left'
-	| 'move-column-right';
+	| 'move-column-right'
+	| 'equal-column-widths';
 
 export type TableLabels = {
 	rowActions: string;
@@ -656,7 +657,8 @@ export const defaultLabels: ResolvedLabels = {
 			'move-row-up': 'Move row up',
 			'move-row-down': 'Move row down',
 			'move-column-left': 'Move column left',
-			'move-column-right': 'Move column right'
+			'move-column-right': 'Move column right',
+			'equal-column-widths': 'Equal column widths'
 		}
 	},
 	image: {

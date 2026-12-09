@@ -115,6 +115,15 @@ export const CaptionIcon = (props: IconProps) => (
 	</svg>
 );
 
+export const EqualWidthsIcon = (props: IconProps) => (
+	<svg
+		{...strokeProps}
+		{...props}
+	>
+		<path d="M3 5v14M21 5v14M12 5v14M5 12h5M14 12h5" />
+	</svg>
+);
+
 export const ArrowLeftIcon = (props: IconProps) => (
 	<svg
 		{...strokeProps}

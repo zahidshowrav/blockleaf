@@ -253,6 +253,50 @@ describe('adding a row or column at the table end', () => {
 	});
 });
 
+describe('equal column widths', () => {
+	it('takes every stored width away, in one undo step', () => {
+		const editor = open([
+			{
+				type: 'table',
+				content: [
+					row(
+						cell('a1', { colwidth: [100] }),
+						cell('a2', { colwidth: [150] })
+					),
+					row(cell('b1', { colspan: 2, colwidth: [100, 150] }))
+				]
+			}
+		]);
+		caretIn(editor, 'a2');
+		expect(editor.commands.equalColumnWidths()).toBe(true);
+		const widths: unknown[] = [];
+		editor.state.doc.descendants((node) => {
+			if (node.type.name === 'tableCell')
+				widths.push(node.attrs.colwidth);
+		});
+		expect(widths).toEqual([null, null, null]);
+		editor.commands.undo();
+		expect(
+			editor.state.doc.firstChild?.firstChild?.child(1).attrs.colwidth
+		).toEqual([150]);
+	});
+
+	it('is offered only once a column has a width', () => {
+		const plain = open([
+			{ type: 'table', content: [row(cell('a1'), cell('a2'))] }
+		]);
+		caretIn(plain, 'a2');
+		expect(plain.can().equalColumnWidths()).toBe(false);
+		expect(action('equal-column-widths').isAvailable?.(plain)).toBe(false);
+
+		const sized = open();
+		caretIn(sized, 'b2');
+		expect(action('equal-column-widths').isAvailable?.(sized)).toBe(true);
+		action('equal-column-widths').run(sized);
+		expect(sized.can().equalColumnWidths()).toBe(false);
+	});
+});
+
 describe('where a dragged row or column lands', () => {
 	it('counts the gap it is dropped in, less its own place', () => {
 		expect(dropIndex(0, 0)).toBe(0);

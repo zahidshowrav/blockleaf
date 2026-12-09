@@ -36,6 +36,17 @@ editor.commands.setColumnWidth(240); // pixels
 editor.commands.setColumnWidth(null); // no stored width for this column
 ```
 
+### Equal widths again
+
+To undo every resize at once, open the column menu and choose **Equal column
+widths**. The menu offers it once any column has a width. It takes every
+stored width away, so the columns share the table's width equally again, as
+one undo step. From the keyboard, press `Mod`+`Alt`+`C` to open the menu.
+
+```ts
+editor.commands.equalColumnWidths(); // the table the caret is in
+```
+
 ## Moving a row or column
 
 - **With a mouse or a finger,** put the caret in the row or column, then drag

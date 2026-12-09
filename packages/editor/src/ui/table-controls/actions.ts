@@ -4,6 +4,7 @@ import {
 	ArrowLeftIcon,
 	ArrowRightIcon,
 	CaptionIcon,
+	EqualWidthsIcon,
 	DeleteTableIcon,
 	HeaderIcon,
 	InsertAboveIcon,
@@ -115,6 +116,16 @@ export const createTableActions = (
 		icon: ArrowRightIcon,
 		isAvailable: (editor) => canMoveColumn(editor, 1),
 		run: (editor) => moveColumn(editor, 1)
+	},
+	{
+		id: 'equal-column-widths',
+		title: labels.actions['equal-column-widths'],
+		axis: 'column',
+		icon: EqualWidthsIcon,
+		isAvailable: (editor) =>
+			'equalColumnWidths' in editor.commands &&
+			editor.can().equalColumnWidths(),
+		run: (editor) => editor.chain().focus().equalColumnWidths().run()
 	},
 	{
 		id: 'toggle-header-row',

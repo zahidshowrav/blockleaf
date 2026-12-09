@@ -208,6 +208,23 @@ const resized = (
 ): ColumnWidths =>
 	widths.map((current, index) => (index === column ? width : current));
 
+/**
+ * Takes a drawn width off every `<col>` whose column no longer stores one.
+ * Tiptap's table view writes a `<col>`'s width when a column gains one but
+ * not when it loses it, so equal widths, or an undone resize, would stay
+ * drawn at the old width until the page reloads.
+ */
+export const clearStaleColumns = (view: EditorView, tablePos: number) => {
+	const table = tableAt(view.state.doc, tablePos);
+	const dom = view.nodeDOM(tablePos);
+	if (!table || !(dom instanceof HTMLElement)) return;
+	const cols = dom.querySelectorAll<HTMLElement>(':scope colgroup > col');
+	storedWidths(table).forEach((width, column) => {
+		const col = cols[column];
+		if (width === null && col && col.style.width) col.style.width = '';
+	});
+};
+
 /** The widget drawn on the end edge of one cell. */
 const handleWidget = (
 	pos: number,
@@ -559,6 +576,21 @@ export const TableResize = /* @__PURE__ */ Extension.create({
 							: { hover, dragging };
 					}
 				},
+				view: () => ({
+					update: (view, previous) => {
+						if (previous.doc.eq(view.state.doc)) return;
+						const { $head } = view.state.selection;
+						for (let depth = $head.depth; depth > 0; depth -= 1) {
+							if (
+								$head.node(depth).type.spec.tableRole ===
+								'table'
+							) {
+								clearStaleColumns(view, $head.before(depth));
+								return;
+							}
+						}
+					}
+				}),
 				props: {
 					decorations: (state) => {
 						if (!editor.isEditable) return null;

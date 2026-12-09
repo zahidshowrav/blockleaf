@@ -43,6 +43,12 @@ declare module '@tiptap/core' {
 			 * width of the column beside it.
 			 */
 			addColumnAtEnd: (pos?: number) => ReturnType;
+			/**
+			 * Takes every stored column width away from the table at `pos`,
+			 * or the one the caret is in, so its columns share its width
+			 * equally again.
+			 */
+			equalColumnWidths: (pos?: number) => ReturnType;
 		};
 	}
 }
@@ -212,6 +218,22 @@ export const TableCommands = /* @__PURE__ */ Extension.create({
 						if (last && widths.every((width) => width !== null)) {
 							writeColumnWidths(tr, table.pos, [...widths, last]);
 						}
+					}
+					return true;
+				},
+			equalColumnWidths:
+				(pos) =>
+				({ state, dispatch, tr }) => {
+					const table = findTable(state, pos);
+					if (!table) return false;
+					const widths = storedWidths(table.node);
+					if (widths.every((width) => width === null)) return false;
+					if (dispatch) {
+						writeColumnWidths(
+							tr,
+							table.pos,
+							widths.map(() => null)
+						);
 					}
 					return true;
 				}

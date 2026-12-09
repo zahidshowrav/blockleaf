@@ -67,6 +67,7 @@ describe('Table actions (CH-07)', () => {
 			'move-row-down',
 			'move-column-left',
 			'move-column-right',
+			'equal-column-widths',
 			'toggle-header-row',
 			'toggle-header-column',
 			'merge-cells',
