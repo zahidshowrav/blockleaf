@@ -24,7 +24,7 @@ Blocks run in the order listed: `SC` → `EC` → `CH` → `MC` → `RD` → `HD
 `HD-10`, `HD-12` to `HD-14` are done; only `HD-11` is left. `FC` is closed: `FC-01` to `FC-05` are done. Both packages are live on npm and the docs
 site is deployed at `blockleaf.dev`. `PA` is closed: `PA-01` to `PA-24` are done.
 
-**Next:** `TB`. `PA-17` (2026-11-28) put columns in `./layout` (`F34`); the core grew 0.26 kB, for the two slash items, to 155.47 kB. PA work runs as short stacks of PRs, one per dependency chain (decided 2026-11-23), with the tracker updated once, in each stack's top PR. The early release shipped `PA-01` and `PA-19` as
+**Next:** `TB-02`. `TB-01` (2026-12-09) shipped column resize in `./table`, because the core had 0.54 kB of budget left. `PA-17` (2026-11-28) put columns in `./layout` (`F34`); the core grew 0.26 kB, for the two slash items, to 155.47 kB. PA work runs as short stacks of PRs, one per dependency chain (decided 2026-11-23), with the tracker updated once, in each stack's top PR. The early release shipped `PA-01` and `PA-19` as
 editor `0.10.0` and renderer `0.4.0` on 2026-11-22. `PA-02` then moved
 `SCHEMA_VERSION` to 2 on `main` (`F24`), with a migration from 1 that
 changes nothing. Every other `PA` and `TB` task joins version 2 without
@@ -662,30 +662,42 @@ entry; a subpath for one feature of a block the core ships would be a strange
 shape. Each row is measured before it lands, against the 160 kB budget, and
 anything that does not fit ships as a subpath after all.
 
-| Id    | Task                                                                                    | Status      | Commit | Completed |
-| ----- | --------------------------------------------------------------------------------------- | ----------- | ------ | --------- |
-| TB-01 | Column resize by drag, writing the `colwidth` the schema already stores (`F22`)         | Not started | —      | —         |
-| TB-02 | Move a row or column, from the handles and from the keyboard                            | Not started | —      | —         |
-| TB-03 | Add a column or a row from the table's right and bottom edges, one tap, no menu         | Not started | —      | —         |
-| TB-04 | Cell background, stored as a tone token                                                 | Not started | —      | —         |
-| TB-05 | Vertical and horizontal alignment, for a cell or across selected rows and columns       | Not started | —      | —         |
-| TB-06 | Bubble menu on a cell selection — one format applied to every cell in a row or column   | Not started | —      | —         |
-| TB-07 | Equal column widths restored in one command, after any column was resized               | Not started | —      | —         |
-| TB-08 | Table width follows its columns, with a named full width; the renderer matches          | Not started | —      | —         |
-| TB-09 | Renderer: a wide table scrolls by touch, trackpad and pointer drag, proven in a browser | Not started | —      | —         |
+| Id    | Task                                                                                    | Status      | Commit | Completed  |
+| ----- | --------------------------------------------------------------------------------------- | ----------- | ------ | ---------- |
+| TB-01 | Column resize by drag, writing the `colwidth` the schema already stores (`F22`)         | Done        | —      | 2026-12-09 |
+| TB-02 | Move a row or column, from the handles and from the keyboard                            | Not started | —      | —          |
+| TB-03 | Add a column or a row from the table's right and bottom edges, one tap, no menu         | Not started | —      | —          |
+| TB-04 | Cell background, stored as a tone token                                                 | Not started | —      | —          |
+| TB-05 | Vertical and horizontal alignment, for a cell or across selected rows and columns       | Not started | —      | —          |
+| TB-06 | Bubble menu on a cell selection — one format applied to every cell in a row or column   | Not started | —      | —          |
+| TB-07 | Equal column widths restored in one command, after any column was resized               | Not started | —      | —          |
+| TB-08 | Table width follows its columns, with a named full width; the renderer matches          | Not started | —      | —          |
+| TB-09 | Renderer: a wide table scrolls by touch, trackpad and pointer drag, proven in a browser | Not started | —      | —          |
 
 `TB-01` changes nothing in the stored shape. `colwidth` has been in the
 schema since `EC-11`, `@blockleaf/renderer` has honoured it since `RD-07`,
 and since `HD-08` and `HD-12` a table wider than its container scrolls inside
-its wrapper in both; the editor simply passes `resizable: false` to the table
-extension today. The resize code ships inside that extension whether or not
-it is on, so the expected cost is close to nothing, measured rather than
-assumed. What the row does have to add is a second and a third path: a column
-width is set from the column menu and nudged from the keyboard, because a
-drag handle is a mouse feature and nothing hovers on a phone (`HD-04`). The
-width is exact on every screen, phone included, and the table scrolls when
-its columns add up to more than the container. `F22` records the reversal of
-the plan's v0.1 note that resizing would not be persisted.
+its wrapper in both. `F22` records the reversal of the plan's v0.1 note that
+resizing would not be persisted.
+
+**Built (2026-12-09).** Two assumptions above were wrong, and both changed
+the shape. The resize code does not ship inside the table extension: with
+`resizable: false`, prosemirror-tables' `columnResizing` is tree-shaken out,
+and the core had 0.54 kB of its 160 kB left (159.46 kB, after the embeds and
+media stacks). And `columnResizing` listens for `mousedown` and `mousemove`
+only, so it has no touch path to reuse. So `TB-01` ships as
+`@blockleaf/editor/table` (`withTableResize`), its own plugin on pointer
+events: one drag path for mouse, pen and touch. A mouse gets the handle on the
+hovered edge; a coarse pointer gets it on the caret's column, 44px wide with a
+grip, as the block handle follows the caret (`HD-04`). The keyboard path is
+`Alt-Shift-ArrowLeft` / `Alt-Shift-ArrowRight`, a tenth of the page per press,
+the same keys and step as `PA-24`'s media resize; the column menu was not
+needed once touch could drag. `Escape` cancels a drag; the minimum is 48px.
+The core did not grow. The renderer gained two fixes so it draws what the
+editor draws: a stored `0` (prosemirror-tables' "no width" for one column of a
+spanning cell) is no width, and a table whose columns all have a width is
+exactly that wide, as Tiptap's table view sets it. The rest of `TB` goes to
+`./table` too when it does not fit the core.
 
 `TB-03` is the edge affordance: a strip down the table's right side adds a
 column, a strip along its bottom adds a row, and the corner where they meet

@@ -4,6 +4,7 @@ import { presets } from '@blockleaf/editor/extensions';
 import { withLayout } from '@blockleaf/editor/layout';
 import { withMedia } from '@blockleaf/editor/media';
 import { withMentions, type MentionItem } from '@blockleaf/editor/mentions';
+import { withTableResize } from '@blockleaf/editor/table';
 import { withTextStyle } from '@blockleaf/editor/text-style';
 import { withTableOfContents } from '@blockleaf/editor/toc';
 import { withMath } from '@blockleaf/math';
@@ -63,7 +64,8 @@ const FLAGS = [
 	'media',
 	'embeds',
 	'math',
-	'layout'
+	'layout',
+	'table'
 ] as const;
 
 export type Flag = (typeof FLAGS)[number];
@@ -92,6 +94,7 @@ export const buildExtensions = (all: boolean): Extensions | undefined => {
 		void import('katex/dist/katex.min.css');
 	}
 	if (on('layout')) base = withLayout(base);
+	if (on('table')) base = withTableResize(base);
 	if (on('math')) {
 		base = withMath(base, {
 			output: params.get('math') === 'html' ? 'html' : 'mathml'

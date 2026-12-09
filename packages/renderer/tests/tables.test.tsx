@@ -253,6 +253,35 @@ describe('spans and widths', () => {
 
 		expect(editorHTML(doc)).toContain('min-width: 145px');
 	});
+
+	it('makes the table exactly as wide as its columns once all have a width', () => {
+		const doc = table(
+			row(
+				header('A', { colwidth: [120] }),
+				header('B', { colwidth: [200] })
+			)
+		);
+
+		for (const html of both(doc)) {
+			expect(html).toMatch(/<table[^>]*style="width: ?320px;?"/);
+		}
+
+		expect(editorHTML(doc)).toContain('width: 320px');
+	});
+
+	it('reads a stored 0 as no width, as the editor does', () => {
+		const doc = table(
+			row(header('wide', { colspan: 2, colwidth: [0, 150] }))
+		);
+
+		for (const html of both(doc)) {
+			expect(html).not.toContain('width: 0px');
+			expect(html).toContain('width: 150px');
+			expect(html).toContain('min-width: 175px');
+		}
+
+		expect(editorHTML(doc)).toContain('min-width: 175px');
+	});
 });
 
 describe('the two targets agree', () => {

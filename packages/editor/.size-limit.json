@@ -68,5 +68,12 @@
 		"import": "{ withLayout }",
 		"limit": "63 kB",
 		"ignore": ["react", "react-dom"]
+	},
+	{
+		"name": "table subpath, standalone (shares the runtime in practice)",
+		"path": "dist/table.js",
+		"import": "{ withTableResize }",
+		"limit": "62 kB",
+		"ignore": ["react", "react-dom"]
 	}
 ]

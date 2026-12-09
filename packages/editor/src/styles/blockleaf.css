@@ -2830,6 +2830,62 @@
 	overflow-x: auto;
 }
 
+/*
+ * Column resize, from `@blockleaf/editor/table`. The handle sits on a cell's
+ * end edge, in every cell of the column, so together they read as one line.
+ * A mouse sees it on the edge it hovers. A touch screen has no hover, so
+ * there it sits on the caret's column, 44px wide like every touch target,
+ * with a grip a finger can find.
+ */
+.blockleaf-column-resize {
+	--bl-column-resize-width: 10px;
+
+	position: absolute;
+	top: -1px;
+	bottom: -1px;
+	inset-inline-end: calc(var(--bl-column-resize-width) / -2);
+	z-index: 3;
+	width: var(--bl-column-resize-width);
+	cursor: col-resize;
+	touch-action: none;
+	user-select: none;
+}
+
+.blockleaf-column-resize::before {
+	position: absolute;
+	top: 0;
+	bottom: 0;
+	inset-inline-start: calc(50% - 1px);
+	width: 2px;
+	content: '';
+	background: var(--bl-color-accent, #3b5bdb);
+}
+
+.blockleaf-column-resize:not([data-hover]) {
+	display: none;
+}
+
+@media (pointer: coarse) {
+	.blockleaf-column-resize {
+		--bl-column-resize-width: 44px;
+	}
+
+	.ProseMirror-focused .blockleaf-column-resize[data-caret] {
+		display: block;
+	}
+
+	.blockleaf-column-resize[data-first]::after {
+		position: absolute;
+		top: calc(50% - 12px);
+		inset-inline-start: calc(50% - 4px);
+		width: 8px;
+		height: 24px;
+		border-radius: 4px;
+		content: '';
+		background: var(--bl-color-accent, #3b5bdb);
+	}
+}
+
 .blockleaf-editor__content .tableWrapper:focus-visible,
 .blockleaf-table-scroll:focus-visible {
 	outline: 2px solid var(--bl-color-accent, #3b5bdb);

@@ -99,7 +99,7 @@ Added on top of it:
 
 ### `colwidth`, the one presentation attribute
 
-`colwidth` stores pixel widths inside a document that otherwise stores meaning. It is here because ProseMirror's table implementation expects it, not because storing layout is a good idea. The editor has not written it so far; when column resizing ships (see the [roadmap](./roadmap.mdx)) a dragged width is stored here and shown exactly on every screen, phone included. A table wider than its container scrolls inside its wrapper rather than squeezing, in the editor and in `@blockleaf/renderer` alike. It is not a precedent: no other node gains a layout attribute without the same argument being made in public, and the table's coming full-width setting stores a named value, not pixels.
+`colwidth` stores pixel widths inside a document that otherwise stores meaning. It is here because ProseMirror's table implementation expects it, not because storing layout is a good idea. [Column resizing](./tables.mdx) writes a dragged width here, and it is shown exactly on every screen, phone included. A `0` in the array means that column has no width; it is written for the other columns of a cell that spans several. A table wider than its container scrolls inside its wrapper rather than squeezing, in the editor and in `@blockleaf/renderer` alike. It is not a precedent: no other node gains a layout attribute without the same argument being made in public, and the table's coming full-width setting stores a named value, not pixels.
 
 A table is a grid of rich-text cells with an optional header row. Nested tables and spreadsheet behaviour are out of scope. A cell background and a vertical alignment are on the roadmap, stored as tokens.
 
