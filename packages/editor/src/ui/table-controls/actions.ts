@@ -1,6 +1,8 @@
 import type { Editor } from '@tiptap/core';
 
 import {
+	ArrowLeftIcon,
+	ArrowRightIcon,
 	CaptionIcon,
 	DeleteTableIcon,
 	HeaderIcon,
@@ -11,10 +13,11 @@ import {
 	MergeIcon,
 	SplitIcon
 } from './icons.js';
+import { canMoveColumn, canMoveRow, moveColumn, moveRow } from './move.js';
 import type { TableAction } from './types.js';
 import { FIGURE_NODE } from '../../core/constants.js';
 import { defaultLabels, type TableLabels } from '../../core/labels.js';
-import { TrashIcon } from '../drag-handle/icons.js';
+import { ArrowDownIcon, ArrowUpIcon, TrashIcon } from '../drag-handle/icons.js';
 import { whenNodeExists } from '../schema-guard.js';
 
 /**
@@ -80,6 +83,38 @@ export const createTableActions = (
 			editor.can().addColumnAfter()
 		),
 		run: (editor) => editor.chain().focus().addColumnAfter().run()
+	},
+	{
+		id: 'move-row-up',
+		title: labels.actions['move-row-up'],
+		axis: 'row',
+		icon: ArrowUpIcon,
+		isAvailable: (editor) => canMoveRow(editor, -1),
+		run: (editor) => moveRow(editor, -1)
+	},
+	{
+		id: 'move-row-down',
+		title: labels.actions['move-row-down'],
+		axis: 'row',
+		icon: ArrowDownIcon,
+		isAvailable: (editor) => canMoveRow(editor, 1),
+		run: (editor) => moveRow(editor, 1)
+	},
+	{
+		id: 'move-column-left',
+		title: labels.actions['move-column-left'],
+		axis: 'column',
+		icon: ArrowLeftIcon,
+		isAvailable: (editor) => canMoveColumn(editor, -1),
+		run: (editor) => moveColumn(editor, -1)
+	},
+	{
+		id: 'move-column-right',
+		title: labels.actions['move-column-right'],
+		axis: 'column',
+		icon: ArrowRightIcon,
+		isAvailable: (editor) => canMoveColumn(editor, 1),
+		run: (editor) => moveColumn(editor, 1)
 	},
 	{
 		id: 'toggle-header-row',

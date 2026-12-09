@@ -1,6 +1,6 @@
 ---
 title: Tables
-description: Resize a table's columns by mouse, touch or keyboard.
+description: Resize and move a table's rows and columns by mouse, touch or keyboard.
 icon: Table
 ---
 
@@ -9,7 +9,7 @@ Tables are in the core editor. Type `/table` in the slash menu, or press
 and remove rows and columns, merge and split cells, and toggle headers and
 captions.
 
-Column resizing is on in the `standard` preset, so it needs no setup.
+Resizing and moving are on in the `standard` preset, so they need no setup.
 
 ## Resizing a column
 
@@ -36,6 +36,32 @@ editor.commands.setColumnWidth(240); // pixels
 editor.commands.setColumnWidth(null); // no stored width for this column
 ```
 
+## Moving a row or column
+
+- **With a mouse or a finger,** put the caret in the row or column, then drag
+  its handle: the one left of the row, or the one above the column. A line
+  shows where it will land. Let go to move it there.
+- **From the keyboard,** press `Mod`+`Alt`+`R` for the row menu or
+  `Mod`+`Alt`+`C` for the column menu, then choose **Move row up**,
+  **Move row down**, **Move column left** or **Move column right**.
+
+A click on a handle without dragging still opens its menu. Press `Escape`
+during a drag to leave the table as it was. The caret moves with its cell,
+and a move is one undo step.
+
+In a right-to-left table, **Move column left** moves the column left on the
+screen, which is towards the table's end.
+
+A row or column that crosses a merged cell cannot move, so its menu leaves
+the move out.
+
+Or with a command, for the row or column the caret is in:
+
+```ts
+editor.commands.moveRowTo(0); // to the top
+editor.commands.moveColumnTo(2); // to the third column
+```
+
 ## What is stored
 
 The width goes in the `colwidth` field of every cell in the column, in
@@ -60,12 +86,18 @@ edge, so together they read as one line. Its width is
 the same as every other touch target. The line is drawn in
 `--bl-color-accent`.
 
+While a row or column is dragged, `.blockleaf-table-controls__drop` marks
+where it will land, drawn in `--bl-color-accent`.
+
 ## Exports
 
 These come from `@blockleaf/editor`.
 
-| Export                        | What it is                                           |
-| ----------------------------- | ---------------------------------------------------- |
-| `TableResize`                 | The extension, already in the `standard` preset.     |
-| `MIN_COLUMN_WIDTH`            | `48`, the narrowest a column can be made, in pixels. |
-| `TABLE_RESIZE_EXTENSION_NAME` | The extension's name.                                |
+| Export                          | What it is                                           |
+| ------------------------------- | ---------------------------------------------------- |
+| `TableResize`                   | Column resizing, already in the `standard` preset.   |
+| `TableCommands`                 | Moving rows and columns, already in the preset too.  |
+| `tableCaret(state)`             | The caret's row and column, and the table's size.    |
+| `MIN_COLUMN_WIDTH`              | `48`, the narrowest a column can be made, in pixels. |
+| `TABLE_RESIZE_EXTENSION_NAME`   | The resize extension's name.                         |
+| `TABLE_COMMANDS_EXTENSION_NAME` | The commands extension's name.                       |

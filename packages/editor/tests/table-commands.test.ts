@@ -1,0 +1,206 @@
+import { Editor, type JSONContent } from '@tiptap/core';
+import { afterEach, describe, expect, it } from 'vitest';
+
+import { createExtensions } from '../src/core/extensions.js';
+import { tableCaret } from '../src/index.js';
+import { defaultTableActions } from '../src/ui/index.js';
+import { dropIndex } from '../src/ui/table-controls/drag.js';
+
+const editors: Editor[] = [];
+
+afterEach(() => {
+	while (editors.length) editors.pop()?.destroy();
+});
+
+const cell = (
+	text: string,
+	attrs: Record<string, unknown> = {}
+): JSONContent => ({
+	type: 'tableCell',
+	attrs,
+	content: [{ type: 'paragraph', content: [{ type: 'text', text }] }]
+});
+
+const row = (...cells: JSONContent[]): JSONContent => ({
+	type: 'tableRow',
+	content: cells
+});
+
+/** Three rows of three, a1 to c3, the first column 100px wide. */
+const grid: JSONContent = {
+	type: 'table',
+	content: ['a', 'b', 'c'].map((letter) =>
+		row(
+			cell(`${letter}1`, { colwidth: [100] }),
+			cell(`${letter}2`),
+			cell(`${letter}3`)
+		)
+	)
+};
+
+const open = (content: JSONContent[] = [grid]) => {
+	const editor = new Editor({
+		extensions: createExtensions('standard'),
+		content: { type: 'doc', content }
+	});
+	editors.push(editor);
+	return editor;
+};
+
+/** Puts the caret in the cell holding `text`. */
+const caretIn = (editor: Editor, text: string) => {
+	let target = -1;
+	editor.state.doc.descendants((node, pos) => {
+		if (node.isText && node.text === text) target = pos;
+		return target < 0;
+	});
+	editor.commands.setTextSelection(target);
+};
+
+/** The table's text, row by row. */
+const texts = (editor: Editor): string[][] => {
+	const rows: string[][] = [];
+	editor.state.doc.firstChild?.forEach((tableRow) => {
+		const cells: string[] = [];
+		tableRow.forEach((tableCell) => cells.push(tableCell.textContent));
+		rows.push(cells);
+	});
+	return rows;
+};
+
+/** The text of the cell the caret is in. */
+const caretText = (editor: Editor): string =>
+	editor.state.selection.$from.parent.textContent;
+
+const action = (id: string) => {
+	const found = defaultTableActions.find((entry) => entry.id === id);
+	if (!found) throw new Error(`no action ${id}`);
+	return found;
+};
+
+describe('moving a table row', () => {
+	it('moves the caret row down, and the caret goes with it', () => {
+		const editor = open();
+		caretIn(editor, 'a2');
+		expect(editor.commands.moveRowTo(2)).toBe(true);
+		expect(texts(editor)).toEqual([
+			['b1', 'b2', 'b3'],
+			['c1', 'c2', 'c3'],
+			['a1', 'a2', 'a3']
+		]);
+		expect(caretText(editor)).toBe('a2');
+		expect(tableCaret(editor.state)).toMatchObject({ row: 2, column: 1 });
+	});
+
+	it('moves a row up', () => {
+		const editor = open();
+		caretIn(editor, 'c1');
+		editor.commands.moveRowTo(0);
+		expect(texts(editor).map((cells) => cells[0])).toEqual([
+			'c1',
+			'a1',
+			'b1'
+		]);
+	});
+
+	it('refuses its own place, and places outside the table', () => {
+		const editor = open();
+		caretIn(editor, 'b1');
+		expect(editor.can().moveRowTo(1)).toBe(false);
+		expect(editor.can().moveRowTo(-1)).toBe(false);
+		expect(editor.can().moveRowTo(3)).toBe(false);
+	});
+
+	it('moves a header row, keeping the caret where it was in its cell', () => {
+		const editor = new Editor({
+			extensions: createExtensions('standard'),
+			content: '<p></p>'
+		});
+		editors.push(editor);
+		editor.commands.insertTable({ rows: 3, cols: 3, withHeaderRow: true });
+		editor.commands.insertContent('head');
+		editor.commands.setTextSelection(editor.state.selection.from - 2);
+		expect(editor.commands.moveRowTo(2)).toBe(true);
+		const rows = editor.state.doc.firstChild;
+		expect(rows?.child(2).firstChild?.textContent).toBe('head');
+		expect(editor.state.selection.$from.parentOffset).toBe(2);
+	});
+
+	it('is one undo step', () => {
+		const editor = open();
+		caretIn(editor, 'a1');
+		editor.commands.moveRowTo(1);
+		editor.commands.undo();
+		expect(texts(editor)[0]).toEqual(['a1', 'a2', 'a3']);
+	});
+
+	it('does nothing outside a table', () => {
+		const editor = open([
+			{ type: 'paragraph', content: [{ type: 'text', text: 'x' }] }
+		]);
+		editor.commands.setTextSelection(1);
+		expect(editor.can().moveRowTo(0)).toBe(false);
+		expect(tableCaret(editor.state)).toBeNull();
+	});
+});
+
+describe('moving a table column', () => {
+	it('moves the caret column, with its stored width', () => {
+		const editor = open();
+		caretIn(editor, 'b1');
+		expect(editor.commands.moveColumnTo(2)).toBe(true);
+		expect(texts(editor)[0]).toEqual(['a2', 'a3', 'a1']);
+		expect(caretText(editor)).toBe('b1');
+		const first = editor.state.doc.firstChild?.firstChild;
+		expect(first?.child(2).attrs.colwidth).toEqual([100]);
+		expect(first?.child(0).attrs.colwidth).toBeNull();
+	});
+
+	it('refuses a column inside a merged cell', () => {
+		const editor = open([
+			{
+				type: 'table',
+				content: [
+					row(cell('a1', { colspan: 2 }), cell('a3')),
+					row(cell('b1'), cell('b2'), cell('b3'))
+				]
+			}
+		]);
+		caretIn(editor, 'b1');
+		expect(editor.can().moveColumnTo(1)).toBe(false);
+	});
+});
+
+describe('the move entries in the handle menus', () => {
+	it('offers only the moves that can happen', () => {
+		const editor = open();
+		caretIn(editor, 'a1');
+		expect(action('move-row-up').isAvailable?.(editor)).toBe(false);
+		expect(action('move-row-down').isAvailable?.(editor)).toBe(true);
+		expect(action('move-column-left').isAvailable?.(editor)).toBe(false);
+		expect(action('move-column-right').isAvailable?.(editor)).toBe(true);
+	});
+
+	it('moves one step at a time', () => {
+		const editor = open();
+		caretIn(editor, 'b2');
+		action('move-row-down').run(editor);
+		action('move-column-right').run(editor);
+		expect(texts(editor)).toEqual([
+			['a1', 'a3', 'a2'],
+			['c1', 'c3', 'c2'],
+			['b1', 'b3', 'b2']
+		]);
+		expect(caretText(editor)).toBe('b2');
+	});
+});
+
+describe('where a dragged row or column lands', () => {
+	it('counts the gap it is dropped in, less its own place', () => {
+		expect(dropIndex(0, 0)).toBe(0);
+		expect(dropIndex(0, 1)).toBe(0);
+		expect(dropIndex(0, 3)).toBe(2);
+		expect(dropIndex(2, 0)).toBe(0);
+		expect(dropIndex(1, 3)).toBe(2);
+	});
+});

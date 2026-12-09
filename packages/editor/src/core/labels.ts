@@ -115,7 +115,11 @@ export type TableActionId =
 	| 'split-cell'
 	| 'delete-row'
 	| 'delete-column'
-	| 'delete-table';
+	| 'delete-table'
+	| 'move-row-up'
+	| 'move-row-down'
+	| 'move-column-left'
+	| 'move-column-right';
 
 export type TableLabels = {
 	rowActions: string;
@@ -639,7 +643,11 @@ export const defaultLabels: ResolvedLabels = {
 			'split-cell': 'Split cell',
 			'delete-row': 'Delete row',
 			'delete-column': 'Delete column',
-			'delete-table': 'Delete table'
+			'delete-table': 'Delete table',
+			'move-row-up': 'Move row up',
+			'move-row-down': 'Move row down',
+			'move-column-left': 'Move column left',
+			'move-column-right': 'Move column right'
 		}
 	},
 	image: {

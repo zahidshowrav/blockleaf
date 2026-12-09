@@ -22,6 +22,7 @@ import { Caption, Figure } from './nodes/figure.js';
 import { Image } from './nodes/image.js';
 import { PasteNormalizer } from './paste.js';
 import { TableAccessibility } from './table-a11y.js';
+import { TableCommands } from './table-commands.js';
 import { TableResize } from './table-resize.js';
 import { TextAlignAttribute } from './text-align.js';
 import { UnknownContent } from './unknown-content.js';
@@ -227,6 +228,8 @@ export const createExtensions = (
 		TableAccessibility,
 		// Column resize by mouse, touch and keyboard, as a spreadsheet does it.
 		TableResize,
+		// Moving rows and columns.
+		TableCommands,
 		Figure,
 		Caption,
 		UniqueID.configure({

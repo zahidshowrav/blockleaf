@@ -17,7 +17,8 @@ export type TablePlacement = {
 
 const CELL_TYPES = ['tableCell', 'tableHeader'];
 
-const findTableDOM = (view: EditorView): HTMLElement | null => {
+/** The `<table>` element holding the selection. */
+export const findTableDOM = (view: EditorView): HTMLElement | null => {
 	const { $anchor } = view.state.selection;
 
 	for (let depth = $anchor.depth; depth > 0; depth -= 1) {
@@ -53,6 +54,11 @@ const findCellDOM = (view: EditorView): HTMLElement | null => {
  * table's own edges in a way that fights text selection. The cursor already
  * says which row and column the user means.
  */
+/** The element the controls are positioned in. */
+export const controlsContainer = (view: EditorView): HTMLElement =>
+	(view.dom.closest('.blockleaf-editor') as HTMLElement | null) ??
+	(view.dom.parentElement as HTMLElement);
+
 export const measurePlacement = (
 	view: EditorView,
 	container: HTMLElement
@@ -92,9 +98,7 @@ class TableControlsView implements PluginView {
 		this.view = view;
 		this.element = element;
 		this.onChange = onChange;
-		this.container =
-			(view.dom.closest('.blockleaf-editor') as HTMLElement | null) ??
-			(view.dom.parentElement as HTMLElement);
+		this.container = controlsContainer(view);
 
 		this.container.appendChild(this.element);
 		this.sync();
