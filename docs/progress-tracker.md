@@ -24,7 +24,7 @@ Blocks run in the order listed: `SC` → `EC` → `CH` → `MC` → `RD` → `HD
 `HD-10`, `HD-12` to `HD-14` are done; only `HD-11` is left. `FC` is closed: `FC-01` to `FC-05` are done. Both packages are live on npm and the docs
 site is deployed at `blockleaf.dev`. `PA` is closed: `PA-01` to `PA-24` are done.
 
-**Next:** `TB-02`. `TB-01` (2026-12-09) shipped column resize in `./table`, because the core had 0.54 kB of budget left. `PA-17` (2026-11-28) put columns in `./layout` (`F34`); the core grew 0.26 kB, for the two slash items, to 155.47 kB. PA work runs as short stacks of PRs, one per dependency chain (decided 2026-11-23), with the tracker updated once, in each stack's top PR. The early release shipped `PA-01` and `PA-19` as
+**Next:** `TB-02`. `TB-01` (2026-12-09) shipped column resize in the core, after the ceiling moved to 170 kB so every `TB` row can land there (`F35`); the core grew 1.74 kB to 161.18 kB. `PA-17` (2026-11-28) put columns in `./layout` (`F34`); the core grew 0.26 kB, for the two slash items, to 155.47 kB. PA work runs as short stacks of PRs, one per dependency chain (decided 2026-11-23), with the tracker updated once, in each stack's top PR. The early release shipped `PA-01` and `PA-19` as
 editor `0.10.0` and renderer `0.4.0` on 2026-11-22. `PA-02` then moved
 `SCHEMA_VERSION` to 2 on `main` (`F24`), with a migration from 1 that
 changes nothing. Every other `PA` and `TB` task joins version 2 without
@@ -680,24 +680,29 @@ and since `HD-08` and `HD-12` a table wider than its container scrolls inside
 its wrapper in both. `F22` records the reversal of the plan's v0.1 note that
 resizing would not be persisted.
 
-**Built (2026-12-09).** Two assumptions above were wrong, and both changed
-the shape. The resize code does not ship inside the table extension: with
-`resizable: false`, prosemirror-tables' `columnResizing` is tree-shaken out,
-and the core had 0.54 kB of its 160 kB left (159.46 kB, after the embeds and
-media stacks). And `columnResizing` listens for `mousedown` and `mousemove`
-only, so it has no touch path to reuse. So `TB-01` ships as
-`@blockleaf/editor/table` (`withTableResize`), its own plugin on pointer
-events: one drag path for mouse, pen and touch. A mouse gets the handle on the
-hovered edge; a coarse pointer gets it on the caret's column, 44px wide with a
-grip, as the block handle follows the caret (`HD-04`). The keyboard path is
-`Alt-Shift-ArrowLeft` / `Alt-Shift-ArrowRight`, a tenth of the page per press,
-the same keys and step as `PA-24`'s media resize; the column menu was not
-needed once touch could drag. `Escape` cancels a drag; the minimum is 48px. Resizing works as in a spreadsheet (decided 2026-12-09, after review): the first resize stores every column's drawn width, so only the resized column moves and the table grows or shrinks. Storing only the dragged column, as prosemirror-tables does, made the unstored columns absorb the difference.
-The core did not grow. The renderer gained two fixes so it draws what the
-editor draws: a stored `0` (prosemirror-tables' "no width" for one column of a
-spanning cell) is no width, and a table whose columns all have a width is
-exactly that wide, as Tiptap's table view sets it. The rest of `TB` goes to
-`./table` too when it does not fit the core.
+**Built (2026-12-09).** One assumption above was wrong. prosemirror-tables'
+`columnResizing` listens for `mousedown` and `mousemove` only, so it has no
+touch path to reuse. So `TB-01` is its own plugin on pointer events
+(`TableResize`, in `src/core/table-resize.ts`): one drag path for mouse, pen
+and touch. A mouse gets the handle on the hovered edge; a coarse pointer gets
+it on the caret's column, 44px wide with a grip, as the block handle follows
+the caret (`HD-04`). The keyboard path is `Alt-Shift-ArrowLeft` /
+`Alt-Shift-ArrowRight`, a tenth of the page per press, the same keys and step
+as `PA-24`'s media resize; the column menu was not needed once touch could
+drag. `Escape` cancels a drag; the minimum is 48px. Resizing works as in a
+spreadsheet (decided 2026-12-09, after review): the first resize stores every
+column's drawn width, so only the resized column moves and the table grows or
+shrinks. Storing only the dragged column, as prosemirror-tables does, made the
+unstored columns absorb the difference.
+
+It first shipped as a `./table` subpath, because the core had 0.54 kB left of
+160 kB. Measured, resizing costs 1.74 kB on top of the core, so the ceiling
+moved to 170 kB and it went into the `standard` preset in the same PR
+(`F35`, decided 2026-12-09). Every later `TB` row lands in the core too. The
+renderer gained two fixes so it draws what the editor draws: a stored `0`
+(prosemirror-tables' "no width" for one column of a spanning cell) is no
+width, and a table whose columns all have a width is exactly that wide, as
+Tiptap's table view sets it.
 
 `TB-03` is the edge affordance: a strip down the table's right side adds a
 column, a strip along its bottom adds a row, and the corner where they meet

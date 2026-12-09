@@ -8,6 +8,7 @@ export {
 	DEFAULT_CHANGE_DEBOUNCE_MS,
 	EDITOR_CLASS_NAME,
 	TABLE_A11Y_EXTENSION_NAME,
+	TABLE_RESIZE_EXTENSION_NAME,
 	NORMALISATION_META,
 	UNKNOWN_BLOCK_NODE,
 	UNKNOWN_CONTENT_EXTENSION_NAME,
@@ -72,6 +73,7 @@ export {
 	cellPositionAt,
 	type TableAccessibilityOptions
 } from './table-a11y.js';
+export { MIN_COLUMN_WIDTH, TableResize } from './table-resize.js';
 export {
 	IncompatibleDocumentError,
 	newerSchemaVersion,

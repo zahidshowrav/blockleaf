@@ -1,6 +1,6 @@
 ---
 title: Tables
-description: Resize a table's columns by mouse, touch or keyboard, from the opt-in table subpath.
+description: Resize a table's columns by mouse, touch or keyboard.
 icon: Table
 ---
 
@@ -9,22 +9,7 @@ Tables are in the core editor. Type `/table` in the slash menu, or press
 and remove rows and columns, merge and split cells, and toggle headers and
 captions.
 
-Resizing a column ships as an opt-in subpath, so an editor that never needs
-it does not carry it:
-
-```ts
-import { presets } from '@blockleaf/editor/extensions';
-import { withTableResize } from '@blockleaf/editor/table';
-
-const extensions = withTableResize(presets.standard());
-```
-
-```tsx
-<BlockleafEditor extensions={extensions} />
-```
-
-Without the subpath, a stored width is still shown exactly. Only the
-handles and the shortcut are missing.
+Column resizing is on in the `standard` preset, so it needs no setup.
 
 ## Resizing a column
 
@@ -77,9 +62,10 @@ the same as every other touch target. The line is drawn in
 
 ## Exports
 
+These come from `@blockleaf/editor`.
+
 | Export                        | What it is                                           |
 | ----------------------------- | ---------------------------------------------------- |
-| `withTableResize(extensions)` | Adds column resizing to an extension list, once.     |
-| `TableResize`                 | The extension itself, for a hand-built list.         |
+| `TableResize`                 | The extension, already in the `standard` preset.     |
 | `MIN_COLUMN_WIDTH`            | `48`, the narrowest a column can be made, in pixels. |
 | `TABLE_RESIZE_EXTENSION_NAME` | The extension's name.                                |

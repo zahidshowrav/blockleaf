@@ -7,9 +7,8 @@ import { createExtensions } from '../src/core/extensions.js';
 import {
 	MIN_COLUMN_WIDTH,
 	TABLE_RESIZE_EXTENSION_NAME,
-	TableResize,
-	withTableResize
-} from '../src/table.js';
+	TableResize
+} from '../src/index.js';
 import { tableCellNodeSchema } from '../src/validate.js';
 
 const editors: Editor[] = [];
@@ -41,7 +40,7 @@ const table: JSONContent = {
 
 const open = (content: JSONContent[] = [table]) => {
 	const editor = new Editor({
-		extensions: withTableResize(createExtensions('standard')),
+		extensions: createExtensions('standard'),
 		content: { type: 'doc', content }
 	});
 	editors.push(editor);
@@ -185,7 +184,7 @@ describe('table column resize', () => {
 			document.body.append(element);
 			const editor = new Editor({
 				element,
-				extensions: withTableResize(createExtensions('standard')),
+				extensions: createExtensions('standard'),
 				content: { type: 'doc', content: [table] }
 			});
 			editors.push(editor);
@@ -201,26 +200,18 @@ describe('table column resize', () => {
 		}
 	});
 
-	it('withTableResize adds the extension once', () => {
-		const extensions = withTableResize(
-			withTableResize(createExtensions('standard'))
-		);
+	it('the standard preset resizes columns, once', () => {
+		const extensions = createExtensions('standard');
 		expect(
 			extensions.filter(
 				(extension) => extension.name === TABLE_RESIZE_EXTENSION_NAME
 			)
-		).toHaveLength(1);
-		expect(extensions).toContain(TableResize);
+		).toEqual([TableResize]);
 	});
 
-	it('the main entry does not resize columns', () => {
-		const editor = new Editor({
-			extensions: createExtensions('standard'),
-			content: { type: 'doc', content: [table] }
-		});
-		editors.push(editor);
+	it('the minimal preset has no tables, so no resizing', () => {
 		expect(
-			editor.extensionManager.extensions.some(
+			createExtensions('minimal').some(
 				(extension) => extension.name === TABLE_RESIZE_EXTENSION_NAME
 			)
 		).toBe(false);

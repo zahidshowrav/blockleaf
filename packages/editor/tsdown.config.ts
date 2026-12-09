@@ -12,8 +12,7 @@ export default defineConfig({
 		'src/toc.ts',
 		'src/layout.ts',
 		'src/media.ts',
-		'src/embeds.ts',
-		'src/table.ts'
+		'src/embeds.ts'
 	],
 	format: ['esm'],
 	dts: true,

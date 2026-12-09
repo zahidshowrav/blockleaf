@@ -3,7 +3,7 @@
 		"name": "BlockleafEditor + Tiptap (what a consumer actually ships)",
 		"path": "dist/index.js",
 		"import": "{ BlockleafEditor }",
-		"limit": "160 kB",
+		"limit": "170 kB",
 		"ignore": ["react", "react-dom"]
 	},
 	{
@@ -67,13 +67,6 @@
 		"path": "dist/layout.js",
 		"import": "{ withLayout }",
 		"limit": "63 kB",
-		"ignore": ["react", "react-dom"]
-	},
-	{
-		"name": "table subpath, standalone (shares the runtime in practice)",
-		"path": "dist/table.js",
-		"import": "{ withTableResize }",
-		"limit": "62 kB",
 		"ignore": ["react", "react-dom"]
 	}
 ]

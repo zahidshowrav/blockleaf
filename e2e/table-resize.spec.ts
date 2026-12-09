@@ -9,8 +9,8 @@ import { EDITOR } from './helpers.js';
 
 const HANDLE = '.blockleaf-column-resize';
 
-/** A fresh 3×3 table, from the keyboard, with column resize on. */
-const openTable = async (page: Page, query = '?table') => {
+/** A fresh 3×3 table, from the keyboard, in the default editor. */
+const openTable = async (page: Page, query = '') => {
 	await page.goto(`/${query}`);
 	await page.locator(EDITOR).click();
 	await page.keyboard.press('ControlOrMeta+Alt+t');
@@ -91,14 +91,6 @@ const dragEdge = async (
 };
 
 test.describe('resizing a table column', () => {
-	test('nothing to grab without the subpath', async ({ page }) => {
-		const cells = await openTable(page, '');
-		const box = await cells.first().boundingBox();
-		if (!box) throw new Error('no cell box');
-		await page.mouse.move(box.x + box.width - 1, box.y + box.height / 2);
-		await expect(page.locator(HANDLE)).toHaveCount(0);
-	});
-
 	test('a handle shows on the hovered edge, and goes when the mouse does', async ({
 		page
 	}) => {
@@ -229,7 +221,7 @@ test.describe('resizing a table column', () => {
 	});
 
 	test('a right-to-left table grows toward the left', async ({ page }) => {
-		const cells = await openTable(page, '?table&rtl');
+		const cells = await openTable(page, '?rtl');
 		const box = await cells.first().boundingBox();
 		if (!box) throw new Error('no cell box');
 		const x = box.x + 1;

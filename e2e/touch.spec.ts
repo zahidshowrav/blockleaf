@@ -169,7 +169,7 @@ test.describe('The editor on a phone', () => {
 
 test.describe('Resizing a table column on a phone', () => {
 	test('the caret column has a grip a finger can drag', async ({ page }) => {
-		await page.goto('/?table');
+		await page.goto('/');
 		await page.locator(EDITOR).tap();
 		await page.keyboard.press('ControlOrMeta+Alt+t');
 		const cell = page.locator(`${EDITOR} tr`).first().locator('th').first();

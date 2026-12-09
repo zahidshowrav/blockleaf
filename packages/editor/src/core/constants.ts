@@ -156,7 +156,7 @@ export const MEDIA_MENU_EXTENSION_NAME = 'mediaMenu';
 /** Resizing and full width for images, videos and embeds. */
 export const MEDIA_RESIZE_EXTENSION_NAME = 'mediaResize';
 
-/** Column resizing for tables, from `@blockleaf/editor/table`. */
+/** Column resizing for tables, by mouse, touch and keyboard. */
 export const TABLE_RESIZE_EXTENSION_NAME = 'blockleafTableResize';
 
 /** A toggle block: its first child is the title, the rest open and close. */

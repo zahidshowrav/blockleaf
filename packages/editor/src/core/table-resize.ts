@@ -1,4 +1,4 @@
-import { Extension, type Extensions } from '@tiptap/core';
+import { Extension } from '@tiptap/core';
 import { type Node as ProseMirrorNode } from '@tiptap/pm/model';
 import {
 	Plugin,
@@ -446,7 +446,7 @@ class ColumnDrag {
 }
 
 /**
- * Column resizing for tables, from `@blockleaf/editor/table`. The width is
+ * Column resizing for tables, in every preset that has them. The width is
  * stored in each cell's `colwidth`, in pixels, the field the schema has
  * always had for it.
  *
@@ -635,17 +635,3 @@ export const TableResize = /* @__PURE__ */ Extension.create({
 		];
 	}
 });
-
-/**
- * Adds column resizing to an extension list, replacing any already there.
- *
- * ```ts
- * const extensions = withTableResize(presets.standard());
- * ```
- */
-export const withTableResize = (extensions: Extensions): Extensions => [
-	...extensions.filter(
-		(extension) => extension.name !== TABLE_RESIZE_EXTENSION_NAME
-	),
-	TableResize
-];

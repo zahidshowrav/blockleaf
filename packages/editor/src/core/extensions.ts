@@ -22,6 +22,7 @@ import { Caption, Figure } from './nodes/figure.js';
 import { Image } from './nodes/image.js';
 import { PasteNormalizer } from './paste.js';
 import { TableAccessibility } from './table-a11y.js';
+import { TableResize } from './table-resize.js';
 import { TextAlignAttribute } from './text-align.js';
 import { UnknownContent } from './unknown-content.js';
 
@@ -224,6 +225,8 @@ export const createExtensions = (
 		// cells carry no `scope` is a table a screen reader cannot read
 		// across, and one that cannot scroll is one a narrow screen cuts off.
 		TableAccessibility,
+		// Column resize by mouse, touch and keyboard, as a spreadsheet does it.
+		TableResize,
 		Figure,
 		Caption,
 		UniqueID.configure({
