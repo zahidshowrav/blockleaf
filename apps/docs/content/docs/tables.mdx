@@ -48,7 +48,7 @@ Or with a command, for the column the caret is in:
 
 ```ts
 editor.commands.setColumnWidth(240); // pixels
-editor.commands.setColumnWidth(null); // no stored width
+editor.commands.setColumnWidth(null); // no stored width for this column
 ```
 
 ## What is stored
@@ -57,11 +57,15 @@ The width goes in the `colwidth` field of every cell in the column, in
 pixels. The schema has always had this field, so no schema version changes
 and no migration runs. See [`colwidth`](./schema.mdx#colwidth-the-one-presentation-attribute).
 
-A column with no stored width shares the space the others leave. Once every
-column has a width, the table is exactly as wide as they are. If that is
-wider than the page, it scrolls sideways inside its own box rather than
-squeezing, in the editor and in [`@blockleaf/renderer`](./rendering.mdx#a-table-wider-than-the-page)
-alike.
+Resizing works like a spreadsheet. Only the column you resize changes, and
+the table grows or shrinks by the difference. To keep the other columns where
+they are, the first resize stores the width each column is drawn at, along
+with the new one.
+
+A table with no stored widths fills its container, as it always has. If the
+table is wider than the page, it scrolls sideways inside its own box rather
+than squeezing, in the editor and in
+[`@blockleaf/renderer`](./rendering.mdx#a-table-wider-than-the-page) alike.
 
 ## Styling
 

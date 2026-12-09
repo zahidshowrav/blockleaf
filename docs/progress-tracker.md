@@ -692,7 +692,7 @@ hovered edge; a coarse pointer gets it on the caret's column, 44px wide with a
 grip, as the block handle follows the caret (`HD-04`). The keyboard path is
 `Alt-Shift-ArrowLeft` / `Alt-Shift-ArrowRight`, a tenth of the page per press,
 the same keys and step as `PA-24`'s media resize; the column menu was not
-needed once touch could drag. `Escape` cancels a drag; the minimum is 48px.
+needed once touch could drag. `Escape` cancels a drag; the minimum is 48px. Resizing works as in a spreadsheet (decided 2026-12-09, after review): the first resize stores every column's drawn width, so only the resized column moves and the table grows or shrinks. Storing only the dragged column, as prosemirror-tables does, made the unstored columns absorb the difference.
 The core did not grow. The renderer gained two fixes so it draws what the
 editor draws: a stored `0` (prosemirror-tables' "no width" for one column of a
 spanning cell) is no width, and a table whose columns all have a width is

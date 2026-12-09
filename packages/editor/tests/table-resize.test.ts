@@ -174,6 +174,33 @@ describe('table column resize', () => {
 		expect(editor.state.selection.from).toBe(before);
 	});
 
+	it('keeps every other column at the width it is drawn at', () => {
+		const measure = HTMLElement.prototype.getBoundingClientRect;
+		// jsdom has no layout, so each cell measures 120px here.
+		HTMLElement.prototype.getBoundingClientRect = function () {
+			return { width: 120 } as DOMRect;
+		};
+		try {
+			const element = document.createElement('div');
+			document.body.append(element);
+			const editor = new Editor({
+				element,
+				extensions: withTableResize(createExtensions('standard')),
+				content: { type: 'doc', content: [table] }
+			});
+			editors.push(editor);
+			caretIn(editor, 'b');
+			editor.commands.setColumnWidth(200);
+			// Only the caret column changes; the table grows by the difference.
+			expect(widths(editor)).toEqual([
+				[[120], [200], [120]],
+				[[120, 200], [120]]
+			]);
+		} finally {
+			HTMLElement.prototype.getBoundingClientRect = measure;
+		}
+	});
+
 	it('withTableResize adds the extension once', () => {
 		const extensions = withTableResize(
 			withTableResize(createExtensions('standard'))

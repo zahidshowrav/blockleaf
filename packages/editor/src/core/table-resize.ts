@@ -6,12 +6,7 @@ import {
 	type EditorState,
 	type Transaction
 } from '@tiptap/pm/state';
-import {
-	TableMap,
-	cellAround,
-	selectionCell,
-	updateColumnsOnResize
-} from '@tiptap/pm/tables';
+import { TableMap, cellAround, selectionCell } from '@tiptap/pm/tables';
 import { Decoration, DecorationSet, type EditorView } from '@tiptap/pm/view';
 
 import { TABLE_RESIZE_EXTENSION_NAME } from './constants.js';
@@ -20,8 +15,8 @@ import { TABLE_RESIZE_EXTENSION_NAME } from './constants.js';
 export const MIN_COLUMN_WIDTH = 48;
 
 /**
- * What a column with no stored width counts as. Tiptap's table draws its
- * columns with this, so the preview during a drag must use it too.
+ * What a column counts as when it has no width and nothing to measure it
+ * by, as Tiptap's table counts it.
  */
 const CELL_MIN_WIDTH = 25;
 
@@ -36,7 +31,8 @@ declare module '@tiptap/core' {
 		tableResize: {
 			/**
 			 * Sets the width of the column the caret is in, in pixels,
-			 * kept to at least 48; `null` takes the stored width away.
+			 * kept to at least 48; `null` takes its stored width away.
+			 * Every other column keeps the width it is drawn at.
 			 */
 			setColumnWidth: (width: number | null) => ReturnType;
 		};
@@ -102,75 +98,100 @@ const caretEdge = (state: EditorState): ColumnEdge | null => {
 	}
 };
 
-/** The width stored for a column in its first row, or null for none. */
-const storedWidth = (table: ProseMirrorNode, column: number): number | null => {
-	const map = TableMap.get(table);
-	const offset = map.map[column];
-	if (offset === undefined) return null;
-	const cell = table.nodeAt(offset);
-	if (!cell) return null;
-	const index = column - map.colCount(offset);
-	const widths: unknown = cell.attrs.colwidth;
-	const width = Array.isArray(widths) ? widths[index] : undefined;
-	return typeof width === 'number' && width > 0 ? width : null;
-};
+/** Widths per column; null for a column with no width. */
+type ColumnWidths = (number | null)[];
 
-/** The width the column is drawn at now, stored or not. */
-const drawnWidth = (
-	view: EditorView,
-	edge: ColumnEdge,
-	table: ProseMirrorNode
-): number => {
-	const stored = storedWidth(table, edge.column);
-	if (stored !== null) return stored;
-	const map = TableMap.get(table);
-	const offset = map.map[edge.column];
-	const cell = offset === undefined ? null : table.nodeAt(offset);
-	const dom =
-		offset === undefined ? null : view.nodeDOM(edge.table + 1 + offset);
+/** The `colwidth` a cell stores, one slot per column it spans. */
+const cellWidths = (cell: ProseMirrorNode): ColumnWidths => {
 	const span =
-		typeof cell?.attrs.colspan === 'number' ? cell.attrs.colspan : 1;
-	return dom instanceof HTMLElement && dom.offsetWidth > 0
-		? dom.offsetWidth / span
-		: CELL_MIN_WIDTH;
+		typeof cell.attrs.colspan === 'number' ? cell.attrs.colspan : 1;
+	const stored: unknown = cell.attrs.colwidth;
+	return Array.from({ length: span }, (_, index) => {
+		const width = Array.isArray(stored) ? stored[index] : undefined;
+		return typeof width === 'number' && width > 0 ? width : null;
+	});
 };
 
 /**
- * Stores `width` for one column, on every cell that covers it. A cell that
- * spans columns keeps its other widths; one it never had is written as 0,
- * which means "none", as Tiptap's table reads it.
+ * Every column's width as it is drawn now: its stored width, or what it
+ * measures on the page. Null for a column that has neither, as in a page
+ * with no layout.
  */
-const writeColumnWidth = (
-	tr: Transaction,
-	edge: ColumnEdge,
-	width: number | null
-): Transaction => {
-	const table = tableAt(tr.doc, edge.table);
-	if (!table) return tr;
+const drawnWidths = (
+	view: EditorView,
+	tablePos: number,
+	table: ProseMirrorNode
+): ColumnWidths => {
 	const map = TableMap.get(table);
-	const start = edge.table + 1;
-	for (let row = 0; row < map.height; row += 1) {
-		const index = row * map.width + edge.column;
-		const offset = map.map[index];
-		if (offset === undefined) continue;
-		// A cell spanning rows is met again on the next one.
-		if (row > 0 && map.map[index - map.width] === offset) continue;
+	const widths: ColumnWidths = Array.from({ length: map.width }, () => null);
+	const measured: ColumnWidths = Array.from(
+		{ length: map.width },
+		() => null
+	);
+	const seen = new Set<number>();
+	for (const offset of map.map) {
+		if (seen.has(offset)) continue;
+		seen.add(offset);
 		const cell = table.nodeAt(offset);
 		if (!cell) continue;
-		const span =
-			typeof cell.attrs.colspan === 'number' ? cell.attrs.colspan : 1;
-		const at = edge.column - map.colCount(offset);
-		const current: unknown = cell.attrs.colwidth;
-		const widths: number[] = Array.isArray(current)
-			? current.map((value) => (typeof value === 'number' ? value : 0))
-			: Array.from({ length: span }, () => 0);
-		widths[at] = width ?? 0;
-		const next = widths.some((value) => value > 0) ? widths : null;
-		if (JSON.stringify(next) === JSON.stringify(current ?? null)) continue;
-		tr.setNodeAttribute(start + offset, 'colwidth', next);
+		const { left } = map.findCell(offset);
+		const stored = cellWidths(cell);
+		stored.forEach((width, index) => {
+			if (width !== null && widths[left + index] === null) {
+				widths[left + index] = width;
+			}
+		});
+		// A cell covering one column is the only exact measure of it.
+		if (stored.length !== 1 || measured[left] !== null) continue;
+		const dom = view.nodeDOM(tablePos + 1 + offset);
+		const width =
+			dom instanceof HTMLElement ? dom.getBoundingClientRect().width : 0;
+		if (width > 0) measured[left] = Math.round(width);
+	}
+	return widths.map((width, column) => width ?? measured[column] ?? null);
+};
+
+/**
+ * Stores every column's width, on every cell. A cell spanning a column with
+ * no width writes 0 in that slot, which means "none", as Tiptap's table
+ * reads it.
+ */
+const writeColumnWidths = (
+	tr: Transaction,
+	tablePos: number,
+	widths: ColumnWidths
+): Transaction => {
+	const table = tableAt(tr.doc, tablePos);
+	if (!table) return tr;
+	const map = TableMap.get(table);
+	const seen = new Set<number>();
+	for (const offset of map.map) {
+		if (seen.has(offset)) continue;
+		seen.add(offset);
+		const cell = table.nodeAt(offset);
+		if (!cell) continue;
+		const { left, right } = map.findCell(offset);
+		const slots = widths.slice(left, right).map((width) => width ?? 0);
+		const next = slots.some((width) => width > 0) ? slots : null;
+		const current: unknown = cell.attrs.colwidth ?? null;
+		if (JSON.stringify(next) === JSON.stringify(current)) continue;
+		tr.setNodeAttribute(tablePos + 1 + offset, 'colwidth', next);
 	}
 	return tr;
 };
+
+/**
+ * The widths after one column is set to `width`. Every other column keeps
+ * the width it is drawn at, so it does not move: the table grows or shrinks
+ * by the difference, as a spreadsheet's does. `null` takes only this
+ * column's width away.
+ */
+const resized = (
+	widths: ColumnWidths,
+	column: number,
+	width: number | null
+): ColumnWidths =>
+	widths.map((current, index) => (index === column ? width : current));
 
 /** The widget drawn on the end edge of one cell. */
 const handleWidget = (
@@ -280,28 +301,33 @@ const pageWidth = (view: EditorView): number => {
 	return Math.max(view.dom.clientWidth - padding, MIN_COLUMN_WIDTH);
 };
 
-/** The `<table>` and `<colgroup>` Tiptap's table view draws. */
+/** The `<table>` and its `<col>`s, as Tiptap's table view draws them. */
 const tableElements = (
 	view: EditorView,
 	pos: number
-): { table: HTMLTableElement; colgroup: HTMLTableColElement } | null => {
+): { table: HTMLTableElement; cols: HTMLTableColElement[] } | null => {
 	const dom = view.nodeDOM(pos);
 	if (!(dom instanceof HTMLElement)) return null;
 	const table =
 		dom instanceof HTMLTableElement ? dom : dom.querySelector('table');
-	const colgroup = table?.querySelector(':scope > colgroup');
-	return table && colgroup instanceof HTMLTableColElement
-		? { table, colgroup }
-		: null;
+	if (!table) return null;
+	const cols = Array.from(
+		table.querySelectorAll(':scope > colgroup > col')
+	).filter((col) => col instanceof HTMLTableColElement);
+	return { table, cols };
 };
 
 /** One drag of a handle, from press to release. */
 class ColumnDrag {
 	private readonly startX: number;
 	private readonly startWidth: number;
+	private readonly startWidths: ColumnWidths;
 	private readonly direction: number;
 	private readonly view: EditorView;
 	private readonly edge: ColumnEdge;
+	/** The table's inline style before the drag, put back after it. */
+	private readonly startStyle: string;
+	private readonly startColStyles: string[];
 	private width: number;
 
 	constructor(
@@ -313,12 +339,19 @@ class ColumnDrag {
 		this.view = view;
 		this.edge = edge;
 		const table = tableAt(view.state.doc, edge.table);
+		this.startWidths = table ? drawnWidths(view, edge.table, table) : [];
 		this.startX = event.clientX;
-		this.startWidth = table
-			? drawnWidth(view, edge, table)
-			: CELL_MIN_WIDTH;
+		this.startWidth = this.startWidths[edge.column] ?? CELL_MIN_WIDTH;
 		this.width = this.startWidth;
-		this.direction = getComputedStyle(handle).direction === 'rtl' ? -1 : 1;
+		this.direction =
+			view.dom.ownerDocument.defaultView?.getComputedStyle(handle)
+				.direction === 'rtl'
+				? -1
+				: 1;
+		const elements = tableElements(view, edge.table);
+		this.startStyle = elements?.table.style.cssText ?? '';
+		this.startColStyles =
+			elements?.cols.map((col) => col.style.cssText) ?? [];
 
 		const window_ = view.dom.ownerDocument.defaultView;
 		window_?.addEventListener('pointermove', this.move);
@@ -338,21 +371,39 @@ class ColumnDrag {
 		window_?.removeEventListener('keydown', this.cancel, true);
 	}
 
-	/** Draws a width without storing it. */
-	private preview(width: number | undefined) {
-		const table = tableAt(this.view.state.doc, this.edge.table);
-		const elements = this.view.dom.isConnected
-			? tableElements(this.view, this.edge.table)
-			: null;
-		if (!table || !elements) return;
-		updateColumnsOnResize(
-			table,
-			elements.colgroup,
-			elements.table,
-			CELL_MIN_WIDTH,
-			this.edge.column,
-			width
-		);
+	/**
+	 * Draws the widths without storing them: every column at its own width,
+	 * and the table as wide as they add up to, as Tiptap's table view will
+	 * draw them once they are stored.
+	 */
+	private preview(widths: ColumnWidths) {
+		const elements = tableElements(this.view, this.edge.table);
+		if (!elements) return;
+		elements.cols.forEach((col, index) => {
+			const width = widths[index];
+			if (width !== null && width !== undefined) {
+				col.style.width = `${width}px`;
+				col.style.removeProperty('min-width');
+			}
+		});
+		if (widths.every((width) => width !== null)) {
+			const total = widths.reduce<number>(
+				(sum, width) => sum + (width ?? 0),
+				0
+			);
+			elements.table.style.width = `${total}px`;
+			elements.table.style.removeProperty('min-width');
+		}
+	}
+
+	/** Puts the table back as it was drawn before the drag. */
+	private restore() {
+		const elements = tableElements(this.view, this.edge.table);
+		if (!elements) return;
+		elements.table.style.cssText = this.startStyle;
+		elements.cols.forEach((col, index) => {
+			col.style.cssText = this.startColStyles[index] ?? '';
+		});
 	}
 
 	private move = (event: PointerEvent) => {
@@ -362,7 +413,7 @@ class ColumnDrag {
 		);
 		// Shown straight away, stored once on release: one undo step and one
 		// `onChange` per drag, not one per pixel.
-		this.preview(this.width);
+		this.preview(resized(this.startWidths, this.edge.column, this.width));
 	};
 
 	private end = (event: PointerEvent) => {
@@ -370,9 +421,13 @@ class ColumnDrag {
 		const { state } = this.view;
 		const tr = state.tr.setMeta(resizeKey, { dragging: false });
 		if (event.type === 'pointerup' && this.width !== this.startWidth) {
-			writeColumnWidth(tr, this.edge, this.width);
+			writeColumnWidths(
+				tr,
+				this.edge.table,
+				resized(this.startWidths, this.edge.column, this.width)
+			);
 		} else {
-			this.preview(undefined);
+			this.restore();
 		}
 		this.view.dispatch(tr);
 	};
@@ -383,7 +438,7 @@ class ColumnDrag {
 		event.preventDefault();
 		event.stopPropagation();
 		this.stop();
-		this.preview(undefined);
+		this.restore();
 		this.view.dispatch(
 			this.view.state.tr.setMeta(resizeKey, { dragging: false })
 		);
@@ -395,6 +450,10 @@ class ColumnDrag {
  * stored in each cell's `colwidth`, in pixels, the field the schema has
  * always had for it.
  *
+ * Only the resized column changes: the others keep the width they are drawn
+ * at, and the table grows or shrinks by the difference, as a spreadsheet's
+ * does.
+ *
  * With a mouse, a handle shows on the column edge under the pointer. On a
  * touch screen nothing hovers, so the handle sits on the edge of the column
  * the caret is in. `Alt-Shift-ArrowLeft` and `Alt-Shift-ArrowRight` narrow
@@ -405,20 +464,33 @@ export const TableResize = /* @__PURE__ */ Extension.create({
 	name: TABLE_RESIZE_EXTENSION_NAME,
 
 	addCommands() {
+		const editor = this.editor;
 		return {
 			setColumnWidth:
 				(width) =>
 				({ state, tr, dispatch }) => {
 					const edge = caretEdge(state);
-					if (!edge) return false;
+					const table = edge ? tableAt(state.doc, edge.table) : null;
+					if (!edge || !table) return false;
 					if (width !== null && !Number.isFinite(width)) return false;
 					if (dispatch) {
-						writeColumnWidth(
+						const widths = drawnWidths(
+							editor.view,
+							edge.table,
+							table
+						);
+						writeColumnWidths(
 							tr,
-							edge,
-							width === null
-								? null
-								: Math.round(Math.max(width, MIN_COLUMN_WIDTH))
+							edge.table,
+							resized(
+								widths,
+								edge.column,
+								width === null
+									? null
+									: Math.round(
+											Math.max(width, MIN_COLUMN_WIDTH)
+										)
+							)
 						);
 					}
 					return true;
@@ -432,7 +504,9 @@ export const TableResize = /* @__PURE__ */ Extension.create({
 			const edge = caretEdge(state);
 			const table = edge ? tableAt(state.doc, edge.table) : null;
 			if (!edge || !table) return false;
-			const current = drawnWidth(view, edge, table);
+			const current =
+				drawnWidths(view, edge.table, table)[edge.column] ??
+				CELL_MIN_WIDTH;
 			return this.editor.commands.setColumnWidth(
 				current + direction * pageWidth(view) * KEY_STEP
 			);
