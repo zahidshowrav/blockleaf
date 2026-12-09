@@ -662,17 +662,17 @@ entry; a subpath for one feature of a block the core ships would be a strange
 shape. Each row is measured before it lands, against the 160 kB budget, and
 anything that does not fit ships as a subpath after all.
 
-| Id    | Task                                                                                    | Status      | Commit | Completed  |
-| ----- | --------------------------------------------------------------------------------------- | ----------- | ------ | ---------- |
-| TB-01 | Column resize by drag, writing the `colwidth` the schema already stores (`F22`)         | Done        | —      | 2026-12-09 |
-| TB-02 | Move a row or column, from the handles and from the keyboard                            | Not started | —      | —          |
-| TB-03 | Add a column or a row from the table's right and bottom edges, one tap, no menu         | Not started | —      | —          |
-| TB-04 | Cell background, stored as a tone token                                                 | Not started | —      | —          |
-| TB-05 | Vertical and horizontal alignment, for a cell or across selected rows and columns       | Not started | —      | —          |
-| TB-06 | Bubble menu on a cell selection — one format applied to every cell in a row or column   | Not started | —      | —          |
-| TB-07 | Equal column widths restored in one command, after any column was resized               | Not started | —      | —          |
-| TB-08 | Table width follows its columns, with a named full width; the renderer matches          | Not started | —      | —          |
-| TB-09 | Renderer: a wide table scrolls by touch, trackpad and pointer drag, proven in a browser | Not started | —      | —          |
+| Id    | Task                                                                                    | Status      | Commit    | Completed  |
+| ----- | --------------------------------------------------------------------------------------- | ----------- | --------- | ---------- |
+| TB-01 | Column resize by drag, writing the `colwidth` the schema already stores (`F22`)         | Done        | `94b0ebf` | 2026-12-09 |
+| TB-02 | Move a row or column, from the handles and from the keyboard                            | Not started | —         | —          |
+| TB-03 | Add a column or a row from the table's right and bottom edges, one tap, no menu         | Not started | —         | —          |
+| TB-04 | Cell background, stored as a tone token                                                 | Not started | —         | —          |
+| TB-05 | Vertical and horizontal alignment, for a cell or across selected rows and columns       | Not started | —         | —          |
+| TB-06 | Bubble menu on a cell selection — one format applied to every cell in a row or column   | Not started | —         | —          |
+| TB-07 | Equal column widths restored in one command, after any column was resized               | Not started | —         | —          |
+| TB-08 | Table width follows its columns, with a named full width; the renderer matches          | Not started | —         | —          |
+| TB-09 | Renderer: a wide table scrolls by touch, trackpad and pointer drag, proven in a browser | Not started | —         | —          |
 
 `TB-01` changes nothing in the stored shape. `colwidth` has been in the
 schema since `EC-11`, `@blockleaf/renderer` has honoured it since `RD-07`,
