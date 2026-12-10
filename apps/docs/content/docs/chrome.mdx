@@ -345,14 +345,18 @@ for that axis.
 | `tableControls` | `true`  | Turns the handles off entirely.                  |
 | `tableActions`  | —       | An array of actions, or `(defaults) => actions`. |
 
-**Row menu:** insert above, insert below, move up, move down, toggle header
+**Row menu:** insert above, insert below, move up, move down, header
 row, merge cells, split cell, delete row.
 **Column menu:** insert left, insert right, move left, move right, equal
-column widths, toggle header column, merge cells, split cell, delete column.
+column widths, header column, merge cells, split cell, delete column.
 
 The two menus act on rows and columns only. The caption and deleting the
 whole table are in the [block menu](#the-block-menu), since they act on the
 table as one block.
+
+**Header row** and **Header column** are on/off items. Each shows a check
+mark while it is on, and choosing it switches it. A screen reader hears each
+as a checkbox item with its state.
 
 A thin line splits each menu into groups: insert, move, header and widths,
 merge and split, delete. An action's `group` says which group it is in; the
@@ -389,6 +393,7 @@ type TableAction = {
 	axis: 'row' | 'column' | 'both';
 	group?: string;
 	icon?: ReactNode | ComponentType<IconProps> | (() => ReactNode);
+	isActive?: (editor: Editor) => boolean;
 	isAvailable?: (editor: Editor) => boolean;
 	danger?: boolean;
 	run: (editor: Editor) => void;
@@ -398,7 +403,7 @@ type TableAction = {
 ### The cell menu
 
 Select across cells and a second bubble menu appears, offering merge, split,
-toggle header cell, insert row or column, delete row, and delete table.
+header cell, insert row or column, delete row, and delete table.
 
 | Prop          | Default | What it does                                     |
 | ------------- | ------- | ------------------------------------------------ |

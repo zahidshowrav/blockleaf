@@ -3,6 +3,7 @@ import { Fragment, useEffect, useRef, useState } from 'react';
 import { actionsForAxis } from './actions.js';
 import type { TableAction, TableMenuProps } from './types.js';
 import { defaultLabels } from '../../core/labels.js';
+import { CheckIcon } from '../bubble-menu/icons.js';
 
 const renderIcon = (icon: TableAction['icon']) => {
 	if (!icon) return null;
@@ -103,7 +104,12 @@ export const TableMenu = ({
 					<button
 						id={`blockleaf-table-action-${action.id}`}
 						type="button"
-						role="menuitem"
+						role={action.isActive ? 'menuitemcheckbox' : 'menuitem'}
+						aria-checked={
+							action.isActive
+								? action.isActive(editor)
+								: undefined
+						}
 						data-active={index === activeIndex}
 						data-danger={action.danger ? '' : undefined}
 						tabIndex={-1}
@@ -120,6 +126,14 @@ export const TableMenu = ({
 							</span>
 						)}
 						<span>{action.title}</span>
+						{action.isActive?.(editor) && (
+							<span
+								className="blockleaf-table-menu__check"
+								aria-hidden="true"
+							>
+								<CheckIcon />
+							</span>
+						)}
 					</button>
 				</Fragment>
 			))}

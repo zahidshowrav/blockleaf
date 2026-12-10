@@ -2821,6 +2821,12 @@
 	color: inherit;
 }
 
+.blockleaf-table-menu__check {
+	display: inline-flex;
+	margin-inline-start: auto;
+	padding-inline-start: 12px;
+}
+
 .blockleaf-table-menu__separator {
 	height: 1px;
 	margin: 4px 0;

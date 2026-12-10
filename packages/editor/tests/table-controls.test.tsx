@@ -232,10 +232,61 @@ describe('Table menu', () => {
 			'Move row up',
 			'Move row down',
 			'|',
-			'Toggle header row',
+			'Header row',
 			'|',
 			'Delete row'
 		]);
+	});
+
+	it('shows the header row as a checked item, and switches it', () => {
+		const editor = createTableEditor();
+		focusBodyCell(editor);
+
+		const { unmount } = render(
+			<TableMenu
+				editor={editor}
+				actions={defaultTableActions}
+				axis="row"
+				onClose={vi.fn()}
+			/>
+		);
+		const item = screen.getByRole('menuitemcheckbox', {
+			name: 'Header row'
+		});
+		expect(item.getAttribute('aria-checked')).toBe('true');
+		fireEvent.click(item);
+		unmount();
+
+		render(
+			<TableMenu
+				editor={editor}
+				actions={defaultTableActions}
+				axis="column"
+				onClose={vi.fn()}
+			/>
+		);
+		expect(
+			screen
+				.getByRole('menuitemcheckbox', { name: 'Header column' })
+				.getAttribute('aria-checked')
+		).toBe('false');
+	});
+
+	it('reports the header row off once it is switched off', () => {
+		const editor = createTableEditor();
+		focusBodyCell(editor);
+		const headerRow = defaultTableActions.find(
+			(a) => a.id === 'toggle-header-row'
+		)!;
+		expect(headerRow.isActive?.(editor)).toBe(true);
+		headerRow.run(editor);
+		expect(headerRow.isActive?.(editor)).toBe(false);
+		const headerColumn = defaultTableActions.find(
+			(a) => a.id === 'toggle-header-column'
+		)!;
+		expect(headerColumn.isActive?.(editor)).toBe(false);
+		headerColumn.run(editor);
+		expect(headerColumn.isActive?.(editor)).toBe(true);
 	});
 
 	it('hides an entry whose command cannot run', () => {

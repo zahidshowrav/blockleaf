@@ -24,6 +24,11 @@ export type TableAction = {
 	 */
 	group?: string;
 	icon?: ReactNode | ComponentType<IconProps> | (() => ReactNode);
+	/**
+	 * Makes the entry an on/off item: the menu shows a check mark while it
+	 * returns `true`, and running the entry switches it.
+	 */
+	isActive?: (editor: Editor) => boolean;
 	/** Hides the entry when the command cannot run on this selection. */
 	isAvailable?: (editor: Editor) => boolean;
 	danger?: boolean;

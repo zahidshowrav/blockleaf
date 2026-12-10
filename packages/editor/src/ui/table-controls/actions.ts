@@ -1,3 +1,6 @@
+import { findParentNode, type Editor } from '@tiptap/core';
+import type { Node as ProseMirrorNode } from '@tiptap/pm/model';
+
 import {
 	ArrowLeftIcon,
 	ArrowRightIcon,
@@ -15,6 +18,37 @@ import type { TableAction } from './types.js';
 import { defaultLabels, type TableLabels } from '../../core/labels.js';
 import { ArrowDownIcon, ArrowUpIcon, TrashIcon } from '../drag-handle/icons.js';
 import { whenNodeExists } from '../schema-guard.js';
+
+/** The table around the selection, if there is one. */
+const tableAround = (editor: Editor): ProseMirrorNode | null =>
+	findParentNode((node) => node.type.spec.tableRole === 'table')(
+		editor.state.selection
+	)?.node ?? null;
+
+const isHeader = (cell: ProseMirrorNode | null | undefined) =>
+	cell?.type.spec.tableRole === 'header_cell';
+
+/** Whether every cell of the first row is a header cell. */
+const hasHeaderRow = (editor: Editor): boolean => {
+	const row = tableAround(editor)?.firstChild;
+	if (!row || row.childCount === 0) return false;
+	let all = true;
+	row.forEach((cell) => {
+		if (!isHeader(cell)) all = false;
+	});
+	return all;
+};
+
+/** Whether every row starts with a header cell. */
+const hasHeaderColumn = (editor: Editor): boolean => {
+	const table = tableAround(editor);
+	if (!table || table.childCount === 0) return false;
+	let all = true;
+	table.forEach((row) => {
+		if (!isHeader(row.firstChild)) all = false;
+	});
+	return all;
+};
 
 /**
  * Row and column operations, in the order the handle menus show them.
@@ -127,6 +161,7 @@ export const createTableActions = (
 		axis: 'row',
 		group: 'layout',
 		icon: HeaderIcon,
+		isActive: hasHeaderRow,
 		isAvailable: whenNodeExists('table', (editor) =>
 			editor.can().toggleHeaderRow()
 		),
@@ -138,6 +173,7 @@ export const createTableActions = (
 		axis: 'column',
 		group: 'layout',
 		icon: HeaderIcon,
+		isActive: hasHeaderColumn,
 		isAvailable: whenNodeExists('table', (editor) =>
 			editor.can().toggleHeaderColumn()
 		),
