@@ -254,6 +254,18 @@ Two groups. **Turn into** converts the block — Text, Heading 1–3, Bullet lis
 Numbered list, To-do list, Quote, Code — and marks the current type with
 `aria-current`. **Actions** holds Move up, Move down, Duplicate and Delete.
 
+**Turn into** is offered only on the blocks it converts between: a
+paragraph, heading, list, quote or code block. A table, image, video, file,
+embed, divider, callout, toggle or column layout is not text, so its menu
+has no **Turn into** group.
+
+A table's **Actions** group adds **Add caption**, or **Remove caption** once it has one.
+Delete removes the table with its caption.
+
+Once any column of the table has a width of its own, the table's **Actions**
+group also offers **Equal column widths**, the same item as in the column
+menu.
+
 With [`@blockleaf/editor/text-style`](./text-style.mdx#text-alignment) loaded,
 a paragraph or heading gets a third group between them, **Align**: Left,
 Center, Right and Justify. Without the subpath it is not offered.
@@ -337,12 +349,25 @@ for that axis.
 | `tableControls` | `true`  | Turns the handles off entirely.                  |
 | `tableActions`  | —       | An array of actions, or `(defaults) => actions`. |
 
-**Row menu:** insert above, insert below, toggle header row, merge cells,
-split cell, delete row, toggle caption, delete table.
-**Column menu:** insert left, insert right, toggle header column, merge cells,
-split cell, delete column, add or remove caption, delete table.
+**Row menu:** insert above, insert below, move up, move down, header
+row, merge cells, split cell, delete row.
+**Column menu:** insert left, insert right, move left, move right, equal
+column widths, header column, merge cells, split cell, delete column.
 
-**Add caption** puts a caption under the table and the caret in it. Once
+The two menus act on rows and columns only. The caption and deleting the
+whole table are in the [block menu](#the-block-menu), since they act on the
+table as one block.
+
+**Header row** and **Header column** are on/off items. Each shows a check
+mark while it is on, and choosing it switches it. A screen reader hears each
+as a checkbox item with its state.
+
+Drag a handle to move its row or column. See
+[Moving a row or column](./tables.mdx#moving-a-row-or-column). Strips along
+the table's bottom and end side add a row or column in one click. See
+[Adding from the edge](./tables.mdx#adding-a-row-or-column-from-the-edge).
+
+**Add caption**, in the block menu, puts a caption under the table and the caret in it. Once
 the table has one, the item reads **Remove caption**, which takes the
 caption away with its text; undo brings it back. In the caption, Enter moves to a new paragraph below, and
 Backspace in an empty caption removes it. Deleting the table deletes its
@@ -366,6 +391,7 @@ type TableAction = {
 	title: string;
 	axis: 'row' | 'column' | 'both';
 	icon?: ReactNode | ComponentType<IconProps> | (() => ReactNode);
+	isActive?: (editor: Editor) => boolean;
 	isAvailable?: (editor: Editor) => boolean;
 	danger?: boolean;
 	run: (editor: Editor) => void;
@@ -375,7 +401,8 @@ type TableAction = {
 ### The cell menu
 
 Select across cells and a second bubble menu appears, offering merge, split,
-toggle header cell, insert row or column, delete row, and delete table.
+header cell, insert row or column, and delete row. To delete the whole table, use its
+[block menu](#the-block-menu).
 
 | Prop          | Default | What it does                                     |
 | ------------- | ------- | ------------------------------------------------ |

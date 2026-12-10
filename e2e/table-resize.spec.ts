@@ -180,6 +180,7 @@ test.describe('resizing a table column', () => {
 
 	test('one drag is one undo step, and moves no caret', async ({ page }) => {
 		const cells = await openTable(page);
+		const before = await drawn(page);
 		await page.keyboard.type('x');
 		await dragEdge(page, cells.nth(1), 60);
 		await expect
@@ -189,6 +190,8 @@ test.describe('resizing a table column', () => {
 		await page.keyboard.press('ControlOrMeta+z');
 		await expect.poll(() => storedWidths(page)).toEqual([null, null, null]);
 		await expect(cells.first()).toHaveText('x');
+		// And the columns are drawn as they were, not at the undone width.
+		expect(close((await drawn(page)).columns, before.columns)).toBe(true);
 	});
 
 	test('Escape during a drag puts the column back', async ({ page }) => {
@@ -237,5 +240,55 @@ test.describe('resizing a table column', () => {
 		await expect
 			.poll(async () => (await storedColumns(page))[0])
 			.toBe(Math.round(box.width + 50));
+	});
+
+	test('"Equal column widths" puts the columns back to equal', async ({
+		page
+	}) => {
+		await openTable(page);
+		const before = await drawn(page);
+		await page.keyboard.press('Alt+Shift+ArrowRight');
+		await expect
+			.poll(async () => (await storedColumns(page))[0])
+			.not.toBeNull();
+		await page.keyboard.press('ControlOrMeta+Alt+c');
+		await page
+			.getByRole('menu', { name: 'Column actions' })
+			.getByRole('menuitem', { name: 'Equal column widths' })
+			.click();
+		await expect.poll(() => storedWidths(page)).toEqual([null, null, null]);
+		const after = await drawn(page);
+		expect(Math.abs(after.table - before.table)).toBeLessThanOrEqual(2);
+		const [a = 0, b = 0, c = 0] = after.columns;
+		expect(Math.max(a, b, c) - Math.min(a, b, c)).toBeLessThanOrEqual(2);
+	});
+	test('equal widths from the block menu redraw the table with the caret outside it', async ({
+		page
+	}) => {
+		await openTable(page);
+		await page.keyboard.press('Alt+Shift+ArrowRight');
+		await page.keyboard.press('Alt+Shift+ArrowRight');
+		await expect
+			.poll(async () => (await storedColumns(page))[0])
+			.not.toBeNull();
+
+		// The caret leaves the table, as when the menu is opened by mouse.
+		await page.locator(`${EDITOR} > p`).last().click();
+		const table = page.locator(`${EDITOR} table`);
+		const box = (await table.boundingBox())!;
+		await page.mouse.move(box.x + 10, box.y + box.height / 2);
+		await page.getByRole('button', { name: 'Block actions' }).click();
+		await page
+			.getByRole('menu', { name: 'Block actions' })
+			.getByRole('menuitem', { name: 'Equal column widths' })
+			.click();
+
+		await expect.poll(() => storedWidths(page)).toEqual([null, null, null]);
+		await expect
+			.poll(async () => {
+				const [a = 0, b = 0, c = 0] = (await drawn(page)).columns;
+				return Math.max(a, b, c) - Math.min(a, b, c);
+			})
+			.toBeLessThanOrEqual(2);
 	});
 });

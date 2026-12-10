@@ -24,7 +24,7 @@ Blocks run in the order listed: `SC` → `EC` → `CH` → `MC` → `RD` → `HD
 `HD-10`, `HD-12` to `HD-14` are done; only `HD-11` is left. `FC` is closed: `FC-01` to `FC-05` are done. Both packages are live on npm and the docs
 site is deployed at `blockleaf.dev`. `PA` is closed: `PA-01` to `PA-24` are done.
 
-**Next:** `TB-02`. `TB-01` (2026-12-09) shipped column resize in the core, after the ceiling moved to 170 kB so every `TB` row can land there (`F35`); the core grew 1.74 kB to 161.18 kB. `PA-17` (2026-11-28) put columns in `./layout` (`F34`); the core grew 0.26 kB, for the two slash items, to 155.47 kB. PA work runs as short stacks of PRs, one per dependency chain (decided 2026-11-23), with the tracker updated once, in each stack's top PR. The early release shipped `PA-01` and `PA-19` as
+**Next:** `TB-04`, `TB-05`, `TB-06` and `TB-08`, the rows that share the schema bump. `TB-02`, `TB-03` and `TB-07` (2026-12-09) shipped together in the core: the core grew 2.94 kB to 164.12 kB. `TB-01` (2026-12-09) shipped column resize in the core, after the ceiling moved to 170 kB so every `TB` row can land there (`F35`); the core grew 1.74 kB to 161.18 kB. `PA-17` (2026-11-28) put columns in `./layout` (`F34`); the core grew 0.26 kB, for the two slash items, to 155.47 kB. PA work runs as short stacks of PRs, one per dependency chain (decided 2026-11-23), with the tracker updated once, in each stack's top PR. The early release shipped `PA-01` and `PA-19` as
 editor `0.10.0` and renderer `0.4.0` on 2026-11-22. `PA-02` then moved
 `SCHEMA_VERSION` to 2 on `main` (`F24`), with a migration from 1 that
 changes nothing. Every other `PA` and `TB` task joins version 2 without
@@ -665,12 +665,12 @@ anything that does not fit ships as a subpath after all.
 | Id    | Task                                                                                    | Status      | Commit    | Completed  |
 | ----- | --------------------------------------------------------------------------------------- | ----------- | --------- | ---------- |
 | TB-01 | Column resize by drag, writing the `colwidth` the schema already stores (`F22`)         | Done        | `94b0ebf` | 2026-12-09 |
-| TB-02 | Move a row or column, from the handles and from the keyboard                            | Not started | —         | —          |
-| TB-03 | Add a column or a row from the table's right and bottom edges, one tap, no menu         | Not started | —         | —          |
+| TB-02 | Move a row or column, from the handles and from the keyboard                            | Done        | `860391b` | 2026-12-09 |
+| TB-03 | Add a column or a row from the table's right and bottom edges, one tap, no menu         | Done        | `82d0e85` | 2026-12-09 |
 | TB-04 | Cell background, stored as a tone token                                                 | Not started | —         | —          |
 | TB-05 | Vertical and horizontal alignment, for a cell or across selected rows and columns       | Not started | —         | —          |
 | TB-06 | Bubble menu on a cell selection — one format applied to every cell in a row or column   | Not started | —         | —          |
-| TB-07 | Equal column widths restored in one command, after any column was resized               | Not started | —         | —          |
+| TB-07 | Equal column widths restored in one command, after any column was resized               | Done        | `228b636` | 2026-12-09 |
 | TB-08 | Table width follows its columns, with a named full width; the renderer matches          | Not started | —         | —          |
 | TB-09 | Renderer: a wide table scrolls by touch, trackpad and pointer drag, proven in a browser | Not started | —         | —          |
 
@@ -703,6 +703,25 @@ renderer gained two fixes so it draws what the editor draws: a stored `0`
 (prosemirror-tables' "no width" for one column of a spanning cell) is no
 width, and a table whose columns all have a width is exactly that wide, as
 Tiptap's table view sets it.
+
+**Built (2026-12-09): `TB-02`, `TB-03`, `TB-07`.** One PR, a commit each,
+all in the core as `F35` decided, measured row by row: `TB-02` 1.96 kB,
+`TB-03` 0.75 kB, `TB-07` 0.23 kB, 164.12 kB in all. The commands live in
+`TableCommands` (`src/core/table-commands.ts`): `moveRowTo`, `moveColumnTo`,
+`addRowAtEnd`, `addColumnAtEnd` and `equalColumnWidths`. Moving uses
+prosemirror-tables' own `moveTableRow` and `moveTableColumn`, which refuse a
+move across a merged cell, so the menus leave it out there. The handles
+drag: past 4px a press becomes a drag with a drop line, a plain click still
+opens the menu, and `Escape` cancels. The keyboard path is the menus, which
+`Mod-Alt-R` and `Mod-Alt-C` already open; no new shortcut was needed. "Move
+column left" follows the screen in a right-to-left table. The edge strips
+follow the mouse on any table, not only the caret's, and keep the caret
+where it was; on a coarse pointer they follow the caret and are 44px. A new
+column in a table whose columns all have widths takes its neighbour's, as a
+spreadsheet would. `TB-07` found a Tiptap bug: its table view sets a
+`<col>`'s width when a column gains one but never clears it, so equal
+widths, and an undone resize, stayed drawn at the old width. `TableResize`
+now clears the stale `<col>` widths of the caret's table after a change.
 
 `TB-03` is the edge affordance: a strip down the table's right side adds a
 column, a strip along its bottom adds a row, and the corner where they meet

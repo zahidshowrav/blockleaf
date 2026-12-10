@@ -1,6 +1,8 @@
 import { Plugin, PluginKey, type PluginView } from '@tiptap/pm/state';
 import type { EditorView } from '@tiptap/pm/view';
 
+import { measureEdges, type TableEdges } from './edges.js';
+
 export const TABLE_CONTROLS_PLUGIN_KEY = /* @__PURE__ */ new PluginKey(
 	'blockleafTableControls'
 );
@@ -17,7 +19,8 @@ export type TablePlacement = {
 
 const CELL_TYPES = ['tableCell', 'tableHeader'];
 
-const findTableDOM = (view: EditorView): HTMLElement | null => {
+/** The `<table>` element holding the selection. */
+export const findTableDOM = (view: EditorView): HTMLElement | null => {
 	const { $anchor } = view.state.selection;
 
 	for (let depth = $anchor.depth; depth > 0; depth -= 1) {
@@ -53,6 +56,11 @@ const findCellDOM = (view: EditorView): HTMLElement | null => {
  * table's own edges in a way that fights text selection. The cursor already
  * says which row and column the user means.
  */
+/** The element the controls are positioned in. */
+export const controlsContainer = (view: EditorView): HTMLElement =>
+	(view.dom.closest('.blockleaf-editor') as HTMLElement | null) ??
+	(view.dom.parentElement as HTMLElement);
+
 export const measurePlacement = (
 	view: EditorView,
 	container: HTMLElement
@@ -81,23 +89,80 @@ class TableControlsView implements PluginView {
 	private element: HTMLElement;
 	private onChange: (placement: TablePlacement | null) => void;
 	private container: HTMLElement;
+	private onEdges: (edges: TableEdges | null) => void;
 	private locked = false;
 	private visible = false;
+	/** The table under the mouse, if any. */
+	private hoverTable: HTMLElement | null = null;
+	private edgesShown = false;
 
 	constructor(
 		view: EditorView,
 		element: HTMLElement,
-		onChange: (placement: TablePlacement | null) => void
+		onChange: (placement: TablePlacement | null) => void,
+		onEdges: (edges: TableEdges | null) => void
 	) {
 		this.view = view;
 		this.element = element;
 		this.onChange = onChange;
-		this.container =
-			(view.dom.closest('.blockleaf-editor') as HTMLElement | null) ??
-			(view.dom.parentElement as HTMLElement);
+		this.onEdges = onEdges;
+		this.container = controlsContainer(view);
 
 		this.container.appendChild(this.element);
+		this.container.addEventListener('pointermove', this.onPointerMove);
+		this.container.addEventListener('pointerleave', this.onPointerLeave);
 		this.sync();
+	}
+
+	/**
+	 * Follows the mouse from table to table. A touch screen has no hover,
+	 * so there the strips follow the caret instead.
+	 */
+	private onPointerMove = (event: PointerEvent) => {
+		if (event.pointerType !== 'mouse') return;
+		const target = event.target;
+		if (!(target instanceof Element)) return;
+		// Over the strips themselves: the table they belong to stays.
+		if (this.element.contains(target)) return;
+		const table = this.view.dom.contains(target)
+			? target.closest('table')
+			: null;
+		if (table === this.hoverTable) return;
+		this.hoverTable = table;
+		this.syncEdges();
+	};
+
+	private onPointerLeave = () => {
+		if (!this.hoverTable) return;
+		this.hoverTable = null;
+		this.syncEdges();
+	};
+
+	private syncEdges() {
+		if (this.locked) return;
+		let edges: TableEdges | null = null;
+		if (this.view.editable) {
+			if (this.hoverTable) {
+				edges = measureEdges(
+					this.view,
+					this.container,
+					this.hoverTable,
+					true
+				);
+			}
+			const caretTable = edges ? null : findTableDOM(this.view);
+			if (caretTable) {
+				edges = measureEdges(
+					this.view,
+					this.container,
+					caretTable,
+					false
+				);
+			}
+		}
+		if (!edges && !this.edgesShown) return;
+		this.edgesShown = edges !== null;
+		this.onEdges(edges);
 	}
 
 	setLocked = (locked: boolean) => {
@@ -107,6 +172,7 @@ class TableControlsView implements PluginView {
 
 	private sync() {
 		if (this.locked) return;
+		this.syncEdges();
 
 		const placement = this.view.editable
 			? measurePlacement(this.view, this.container)
@@ -130,6 +196,8 @@ class TableControlsView implements PluginView {
 	}
 
 	destroy() {
+		this.container.removeEventListener('pointermove', this.onPointerMove);
+		this.container.removeEventListener('pointerleave', this.onPointerLeave);
 		this.element.remove();
 	}
 }
@@ -137,16 +205,23 @@ class TableControlsView implements PluginView {
 export const createTableControlsPlugin = ({
 	element,
 	onChange,
+	onEdges,
 	onReady
 }: {
 	element: HTMLElement;
 	onChange: (placement: TablePlacement | null) => void;
+	onEdges: (edges: TableEdges | null) => void;
 	onReady: (setLocked: (locked: boolean) => void) => void;
 }) =>
 	new Plugin({
 		key: TABLE_CONTROLS_PLUGIN_KEY,
 		view(view) {
-			const controls = new TableControlsView(view, element, onChange);
+			const controls = new TableControlsView(
+				view,
+				element,
+				onChange,
+				onEdges
+			);
 			onReady(controls.setLocked);
 			return controls;
 		}

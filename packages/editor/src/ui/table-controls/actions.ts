@@ -1,8 +1,10 @@
-import type { Editor } from '@tiptap/core';
+import { findParentNode, type Editor } from '@tiptap/core';
+import type { Node as ProseMirrorNode } from '@tiptap/pm/model';
 
 import {
-	CaptionIcon,
-	DeleteTableIcon,
+	ArrowLeftIcon,
+	ArrowRightIcon,
+	EqualWidthsIcon,
 	HeaderIcon,
 	InsertAboveIcon,
 	InsertBelowIcon,
@@ -11,11 +13,42 @@ import {
 	MergeIcon,
 	SplitIcon
 } from './icons.js';
+import { canMoveColumn, canMoveRow, moveColumn, moveRow } from './move.js';
 import type { TableAction } from './types.js';
-import { FIGURE_NODE } from '../../core/constants.js';
 import { defaultLabels, type TableLabels } from '../../core/labels.js';
-import { TrashIcon } from '../drag-handle/icons.js';
+import { ArrowDownIcon, ArrowUpIcon, TrashIcon } from '../drag-handle/icons.js';
 import { whenNodeExists } from '../schema-guard.js';
+
+/** The table around the selection, if there is one. */
+const tableAround = (editor: Editor): ProseMirrorNode | null =>
+	findParentNode((node) => node.type.spec.tableRole === 'table')(
+		editor.state.selection
+	)?.node ?? null;
+
+const isHeader = (cell: ProseMirrorNode | null | undefined) =>
+	cell?.type.spec.tableRole === 'header_cell';
+
+/** Whether every cell of the first row is a header cell. */
+const hasHeaderRow = (editor: Editor): boolean => {
+	const row = tableAround(editor)?.firstChild;
+	if (!row || row.childCount === 0) return false;
+	let all = true;
+	row.forEach((cell) => {
+		if (!isHeader(cell)) all = false;
+	});
+	return all;
+};
+
+/** Whether every row starts with a header cell. */
+const hasHeaderColumn = (editor: Editor): boolean => {
+	const table = tableAround(editor);
+	if (!table || table.childCount === 0) return false;
+	let all = true;
+	table.forEach((row) => {
+		if (!isHeader(row.firstChild)) all = false;
+	});
+	return all;
+};
 
 /**
  * Row and column operations, in the order the handle menus show them.
@@ -24,20 +57,10 @@ import { whenNodeExists } from '../schema-guard.js';
  * command whether it can run, rather than re-deriving the answer — the
  * command already knows, and two implementations of "can you delete this
  * column" would eventually disagree.
+ *
+ * Whole-table operations — a caption, deleting the table — live in the
+ * block menu instead: they act on the block, not on a row or column.
  */
-/** The default row and column actions, built against a label set. */
-/** Whether the table holding the selection sits in a figure, with a caption. */
-const tableHasCaption = (editor: Editor): boolean => {
-	const { $from } = editor.state.selection;
-	for (let depth = $from.depth; depth > 0; depth--) {
-		const node = $from.node(depth);
-		if (node.type.name === 'table') {
-			return depth > 1 && $from.node(depth - 1).type.name === FIGURE_NODE;
-		}
-	}
-	return false;
-};
-
 export const createTableActions = (
 	labels: TableLabels = defaultLabels.table
 ): TableAction[] => [
@@ -82,10 +105,53 @@ export const createTableActions = (
 		run: (editor) => editor.chain().focus().addColumnAfter().run()
 	},
 	{
+		id: 'move-row-up',
+		title: labels.actions['move-row-up'],
+		axis: 'row',
+		icon: ArrowUpIcon,
+		isAvailable: (editor) => canMoveRow(editor, -1),
+		run: (editor) => moveRow(editor, -1)
+	},
+	{
+		id: 'move-row-down',
+		title: labels.actions['move-row-down'],
+		axis: 'row',
+		icon: ArrowDownIcon,
+		isAvailable: (editor) => canMoveRow(editor, 1),
+		run: (editor) => moveRow(editor, 1)
+	},
+	{
+		id: 'move-column-left',
+		title: labels.actions['move-column-left'],
+		axis: 'column',
+		icon: ArrowLeftIcon,
+		isAvailable: (editor) => canMoveColumn(editor, -1),
+		run: (editor) => moveColumn(editor, -1)
+	},
+	{
+		id: 'move-column-right',
+		title: labels.actions['move-column-right'],
+		axis: 'column',
+		icon: ArrowRightIcon,
+		isAvailable: (editor) => canMoveColumn(editor, 1),
+		run: (editor) => moveColumn(editor, 1)
+	},
+	{
+		id: 'equal-column-widths',
+		title: labels.actions['equal-column-widths'],
+		axis: 'column',
+		icon: EqualWidthsIcon,
+		isAvailable: (editor) =>
+			'equalColumnWidths' in editor.commands &&
+			editor.can().equalColumnWidths(),
+		run: (editor) => editor.chain().focus().equalColumnWidths().run()
+	},
+	{
 		id: 'toggle-header-row',
 		title: labels.actions['toggle-header-row'],
 		axis: 'row',
 		icon: HeaderIcon,
+		isActive: hasHeaderRow,
 		isAvailable: whenNodeExists('table', (editor) =>
 			editor.can().toggleHeaderRow()
 		),
@@ -96,6 +162,7 @@ export const createTableActions = (
 		title: labels.actions['toggle-header-column'],
 		axis: 'column',
 		icon: HeaderIcon,
+		isActive: hasHeaderColumn,
 		isAvailable: whenNodeExists('table', (editor) =>
 			editor.can().toggleHeaderColumn()
 		),
@@ -142,41 +209,6 @@ export const createTableActions = (
 			editor.can().deleteColumn()
 		),
 		run: (editor) => editor.chain().focus().deleteColumn().run()
-	},
-	{
-		id: 'add-caption',
-		title: labels.actions['add-caption'],
-		axis: 'both',
-		icon: CaptionIcon,
-		isAvailable: whenNodeExists(
-			'figure',
-			(editor) =>
-				!tableHasCaption(editor) && editor.can().toggleTableCaption()
-		),
-		run: (editor) => editor.chain().focus().toggleTableCaption().run()
-	},
-	{
-		id: 'remove-caption',
-		title: labels.actions['remove-caption'],
-		axis: 'both',
-		icon: CaptionIcon,
-		isAvailable: whenNodeExists(
-			'figure',
-			(editor) =>
-				tableHasCaption(editor) && editor.can().toggleTableCaption()
-		),
-		run: (editor) => editor.chain().focus().toggleTableCaption().run()
-	},
-	{
-		id: 'delete-table',
-		title: labels.actions['delete-table'],
-		axis: 'both',
-		icon: DeleteTableIcon,
-		danger: true,
-		isAvailable: whenNodeExists('table', (editor) =>
-			editor.can().deleteTable()
-		),
-		run: (editor) => editor.chain().focus().deleteTable().run()
 	}
 ];
 

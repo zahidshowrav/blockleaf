@@ -114,3 +114,30 @@ export const CaptionIcon = (props: IconProps) => (
 		<path d="M3 9h18M7 20h10" />
 	</svg>
 );
+
+export const EqualWidthsIcon = (props: IconProps) => (
+	<svg
+		{...strokeProps}
+		{...props}
+	>
+		<path d="M3 5v14M21 5v14M12 5v14M5 12h5M14 12h5" />
+	</svg>
+);
+
+export const ArrowLeftIcon = (props: IconProps) => (
+	<svg
+		{...strokeProps}
+		{...props}
+	>
+		<path d="M19 12H5M12 19l-7-7 7-7" />
+	</svg>
+);
+
+export const ArrowRightIcon = (props: IconProps) => (
+	<svg
+		{...strokeProps}
+		{...props}
+	>
+		<path d="M5 12h14M12 5l7 7-7 7" />
+	</svg>
+);

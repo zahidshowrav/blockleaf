@@ -216,3 +216,56 @@ test.describe('Resizing a table column on a phone', () => {
 		expect(await page.evaluate(() => window.scrollX)).toBe(0);
 	});
 });
+
+test.describe('Moving a table row on a phone', () => {
+	test('a finger drags the row handle', async ({ page }) => {
+		await page.goto('/');
+		await page.locator(EDITOR).tap();
+		await page.keyboard.press('ControlOrMeta+Alt+t');
+		const bodyRows = page.locator(`${EDITOR} tr`);
+		await bodyRows.nth(1).locator('td').first().tap();
+		await page.keyboard.type('moved');
+
+		const handle = page.locator(
+			'.blockleaf-table-controls__handle[data-axis="row"]'
+		);
+		const start = await handle.boundingBox();
+		const last = await bodyRows.nth(2).boundingBox();
+		if (!start || !last) throw new Error('no box');
+		const x = start.x + start.width / 2;
+		const y = start.y + start.height / 2;
+		const to = last.y + last.height - 4;
+
+		const cdp = await page.context().newCDPSession(page);
+		const touch = (type: string, at: number) =>
+			cdp.send('Input.dispatchTouchEvent', {
+				type,
+				touchPoints: type === 'touchEnd' ? [] : [{ x, y: at }]
+			});
+		await touch('touchStart', y);
+		for (let step = 1; step <= 5; step += 1) {
+			await touch('touchMove', y + ((to - y) * step) / 5);
+		}
+		await touch('touchEnd', to);
+
+		await expect(bodyRows.nth(2)).toContainText('moved');
+		await expect(bodyRows.nth(1)).not.toContainText('moved');
+	});
+});
+
+test.describe('Adding a table row on a phone', () => {
+	test('the bottom strip shows with the caret, and one tap adds a row', async ({
+		page
+	}) => {
+		await page.goto('/');
+		await page.locator(EDITOR).tap();
+		await page.keyboard.press('ControlOrMeta+Alt+t');
+		await page.locator(`${EDITOR} td`).first().tap();
+
+		const selector = '.blockleaf-table-edge[data-edge="row"]';
+		await expect(page.locator(selector)).toBeVisible();
+		expect(await smallestSide(page, selector)).toBeGreaterThanOrEqual(44);
+		await page.locator(selector).tap();
+		await expect(page.locator(`${EDITOR} tr`)).toHaveCount(4);
+	});
+});

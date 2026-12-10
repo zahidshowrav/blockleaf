@@ -1,6 +1,6 @@
 ---
 title: Tables
-description: Resize a table's columns by mouse, touch or keyboard.
+description: Resize, move and add a table's rows and columns by mouse, touch or keyboard.
 icon: Table
 ---
 
@@ -9,7 +9,7 @@ Tables are in the core editor. Type `/table` in the slash menu, or press
 and remove rows and columns, merge and split cells, and toggle headers and
 captions.
 
-Column resizing is on in the `standard` preset, so it needs no setup.
+Resizing, moving and the edge strips are on in the `standard` preset, so they need no setup.
 
 ## Resizing a column
 
@@ -36,6 +36,65 @@ editor.commands.setColumnWidth(240); // pixels
 editor.commands.setColumnWidth(null); // no stored width for this column
 ```
 
+### Equal widths again
+
+To undo every resize at once, open the column menu and choose **Equal column
+widths**. The menu offers it once any column has a width. It takes every
+stored width away, so the columns share the table's width equally again, as
+one undo step. From the keyboard, press `Mod`+`Alt`+`C` to open the menu.
+
+```ts
+editor.commands.equalColumnWidths(); // the table the caret is in
+```
+
+## Moving a row or column
+
+- **With a mouse or a finger,** put the caret in the row or column, then drag
+  its handle: the one left of the row, or the one above the column. A line
+  shows where it will land. Let go to move it there.
+- **From the keyboard,** press `Mod`+`Alt`+`R` for the row menu or
+  `Mod`+`Alt`+`C` for the column menu, then choose **Move row up**,
+  **Move row down**, **Move column left** or **Move column right**.
+
+A click on a handle without dragging still opens its menu. Press `Escape`
+during a drag to leave the table as it was. The caret moves with its cell,
+and a move is one undo step.
+
+In a right-to-left table, **Move column left** moves the column left on the
+screen, which is towards the table's end.
+
+A row or column that crosses a merged cell cannot move, so its menu leaves
+the move out.
+
+Or with a command, for the row or column the caret is in:
+
+```ts
+editor.commands.moveRowTo(0); // to the top
+editor.commands.moveColumnTo(2); // to the third column
+```
+
+## Adding a row or column from the edge
+
+Move the mouse over a table and two strips appear: one along its bottom,
+one down its end side. Click the bottom strip to add a row, the side strip
+to add a column, or the corner where they meet to add both. On a touch
+screen nothing hovers, so the strips show while the caret is in the table.
+
+The caret stays where it was, and the strips work on any table, not only the
+one the caret is in. In a right-to-left table, the column strip is on the
+left. If every column has a stored width, a new column takes the width of
+the one beside it, so the table grows as a spreadsheet's does.
+
+From the keyboard, the row and column menus add a row or column next to the
+caret, and `Tab` in the last cell adds a row.
+
+Or with a command, for the table the caret is in or the one at `pos`:
+
+```ts
+editor.commands.addRowAtEnd();
+editor.commands.addColumnAtEnd(pos);
+```
+
 ## What is stored
 
 The width goes in the `colwidth` field of every cell in the column, in
@@ -60,12 +119,22 @@ edge, so together they read as one line. Its width is
 the same as every other touch target. The line is drawn in
 `--bl-color-accent`.
 
+The edge strips are `.blockleaf-table-edge`, with `data-edge` set to
+`row`, `column` or `both`. Their thickness is `--bl-table-edge-size`: 16px
+for a mouse and 44px on a touch screen.
+
+While a row or column is dragged, `.blockleaf-table-controls__drop` marks
+where it will land, drawn in `--bl-color-accent`.
+
 ## Exports
 
 These come from `@blockleaf/editor`.
 
-| Export                        | What it is                                           |
-| ----------------------------- | ---------------------------------------------------- |
-| `TableResize`                 | The extension, already in the `standard` preset.     |
-| `MIN_COLUMN_WIDTH`            | `48`, the narrowest a column can be made, in pixels. |
-| `TABLE_RESIZE_EXTENSION_NAME` | The extension's name.                                |
+| Export                          | What it is                                           |
+| ------------------------------- | ---------------------------------------------------- |
+| `TableResize`                   | Column resizing, already in the `standard` preset.   |
+| `TableCommands`                 | Moving rows and columns, already in the preset too.  |
+| `tableCaret(state)`             | The caret's row and column, and the table's size.    |
+| `MIN_COLUMN_WIDTH`              | `48`, the narrowest a column can be made, in pixels. |
+| `TABLE_RESIZE_EXTENSION_NAME`   | The resize extension's name.                         |
+| `TABLE_COMMANDS_EXTENSION_NAME` | The commands extension's name.                       |

@@ -93,6 +93,9 @@ export type BlockMenuLabels = {
 		| 'move-down'
 		| 'duplicate'
 		| 'delete'
+		| 'add-caption'
+		| 'remove-caption'
+		| 'equal-column-widths'
 		| 'align-left'
 		| 'align-center'
 		| 'align-right'
@@ -109,13 +112,15 @@ export type TableActionId =
 	| 'toggle-header-row'
 	| 'toggle-header-column'
 	| 'toggle-header-cell'
-	| 'add-caption'
-	| 'remove-caption'
 	| 'merge-cells'
 	| 'split-cell'
 	| 'delete-row'
 	| 'delete-column'
-	| 'delete-table';
+	| 'move-row-up'
+	| 'move-row-down'
+	| 'move-column-left'
+	| 'move-column-right'
+	| 'equal-column-widths';
 
 export type TableLabels = {
 	rowActions: string;
@@ -133,6 +138,12 @@ export type TableLabels = {
 	emptyHeader: string;
 	/** Accessible name of the toolbar shown over selected cells. */
 	cellMenu: string;
+	/** The strip along a table's bottom that adds a row. */
+	addRow: string;
+	/** The strip down a table's end side that adds a column. */
+	addColumn: string;
+	/** The corner where the two strips meet, which adds both. */
+	addRowAndColumn: string;
 	actions: Record<TableActionId, string>;
 };
 
@@ -611,6 +622,9 @@ export const defaultLabels: ResolvedLabels = {
 			'move-down': 'Move down',
 			duplicate: 'Duplicate',
 			delete: 'Delete',
+			'add-caption': 'Add caption',
+			'remove-caption': 'Remove caption',
+			'equal-column-widths': 'Equal column widths',
 			'align-left': 'Left',
 			'align-center': 'Center',
 			'align-right': 'Right',
@@ -625,21 +639,26 @@ export const defaultLabels: ResolvedLabels = {
 		scrollRegion: 'Table, scrollable',
 		emptyHeader: 'Empty header',
 		cellMenu: 'Cell actions',
+		addRow: 'Add row',
+		addColumn: 'Add column',
+		addRowAndColumn: 'Add row and column',
 		actions: {
 			'add-row-before': 'Insert row above',
 			'add-row-after': 'Insert row below',
 			'add-column-before': 'Insert column left',
 			'add-column-after': 'Insert column right',
-			'toggle-header-row': 'Toggle header row',
-			'toggle-header-column': 'Toggle header column',
-			'toggle-header-cell': 'Toggle header cell',
-			'add-caption': 'Add caption',
-			'remove-caption': 'Remove caption',
+			'toggle-header-row': 'Header row',
+			'toggle-header-column': 'Header column',
+			'toggle-header-cell': 'Header cell',
 			'merge-cells': 'Merge cells',
 			'split-cell': 'Split cell',
 			'delete-row': 'Delete row',
 			'delete-column': 'Delete column',
-			'delete-table': 'Delete table'
+			'move-row-up': 'Move row up',
+			'move-row-down': 'Move row down',
+			'move-column-left': 'Move column left',
+			'move-column-right': 'Move column right',
+			'equal-column-widths': 'Equal column widths'
 		}
 	},
 	image: {

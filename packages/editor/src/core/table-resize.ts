@@ -99,7 +99,7 @@ const caretEdge = (state: EditorState): ColumnEdge | null => {
 };
 
 /** Widths per column; null for a column with no width. */
-type ColumnWidths = (number | null)[];
+export type ColumnWidths = (number | null)[];
 
 /** The `colwidth` a cell stores, one slot per column it spans. */
 const cellWidths = (cell: ProseMirrorNode): ColumnWidths => {
@@ -110,6 +110,26 @@ const cellWidths = (cell: ProseMirrorNode): ColumnWidths => {
 		const width = Array.isArray(stored) ? stored[index] : undefined;
 		return typeof width === 'number' && width > 0 ? width : null;
 	});
+};
+
+/** Every column's stored width; null for a column with none. */
+export const storedWidths = (table: ProseMirrorNode): ColumnWidths => {
+	const map = TableMap.get(table);
+	const widths: ColumnWidths = Array.from({ length: map.width }, () => null);
+	const seen = new Set<number>();
+	for (const offset of map.map) {
+		if (seen.has(offset)) continue;
+		seen.add(offset);
+		const cell = table.nodeAt(offset);
+		if (!cell) continue;
+		const { left } = map.findCell(offset);
+		cellWidths(cell).forEach((width, index) => {
+			if (width !== null && widths[left + index] === null) {
+				widths[left + index] = width;
+			}
+		});
+	}
+	return widths;
 };
 
 /**
@@ -123,7 +143,6 @@ const drawnWidths = (
 	table: ProseMirrorNode
 ): ColumnWidths => {
 	const map = TableMap.get(table);
-	const widths: ColumnWidths = Array.from({ length: map.width }, () => null);
 	const measured: ColumnWidths = Array.from(
 		{ length: map.width },
 		() => null
@@ -133,22 +152,18 @@ const drawnWidths = (
 		if (seen.has(offset)) continue;
 		seen.add(offset);
 		const cell = table.nodeAt(offset);
-		if (!cell) continue;
-		const { left } = map.findCell(offset);
-		const stored = cellWidths(cell);
-		stored.forEach((width, index) => {
-			if (width !== null && widths[left + index] === null) {
-				widths[left + index] = width;
-			}
-		});
 		// A cell covering one column is the only exact measure of it.
-		if (stored.length !== 1 || measured[left] !== null) continue;
+		if (!cell || cellWidths(cell).length !== 1) continue;
+		const { left } = map.findCell(offset);
+		if (measured[left] !== null) continue;
 		const dom = view.nodeDOM(tablePos + 1 + offset);
 		const width =
 			dom instanceof HTMLElement ? dom.getBoundingClientRect().width : 0;
 		if (width > 0) measured[left] = Math.round(width);
 	}
-	return widths.map((width, column) => width ?? measured[column] ?? null);
+	return storedWidths(table).map(
+		(width, column) => width ?? measured[column] ?? null
+	);
 };
 
 /**
@@ -156,7 +171,7 @@ const drawnWidths = (
  * no width writes 0 in that slot, which means "none", as Tiptap's table
  * reads it.
  */
-const writeColumnWidths = (
+export const writeColumnWidths = (
 	tr: Transaction,
 	tablePos: number,
 	widths: ColumnWidths
@@ -192,6 +207,23 @@ const resized = (
 	width: number | null
 ): ColumnWidths =>
 	widths.map((current, index) => (index === column ? width : current));
+
+/**
+ * Takes a drawn width off every `<col>` whose column no longer stores one.
+ * Tiptap's table view writes a `<col>`'s width when a column gains one but
+ * not when it loses it, so equal widths, or an undone resize, would stay
+ * drawn at the old width until the page reloads.
+ */
+export const clearStaleColumns = (view: EditorView, tablePos: number) => {
+	const table = tableAt(view.state.doc, tablePos);
+	const dom = view.nodeDOM(tablePos);
+	if (!table || !(dom instanceof HTMLElement)) return;
+	const cols = dom.querySelectorAll<HTMLElement>(':scope colgroup > col');
+	storedWidths(table).forEach((width, column) => {
+		const col = cols[column];
+		if (width === null && col && col.style.width) col.style.width = '';
+	});
+};
 
 /** The widget drawn on the end edge of one cell. */
 const handleWidget = (
@@ -544,6 +576,21 @@ export const TableResize = /* @__PURE__ */ Extension.create({
 							: { hover, dragging };
 					}
 				},
+				view: () => ({
+					update: (view, previous) => {
+						if (previous.doc.eq(view.state.doc)) return;
+						// Every table, not only the caret's: equal widths from
+						// the block menu, or an undo, can change a table the
+						// caret is not in. Text is not walked into.
+						view.state.doc.descendants((node, pos) => {
+							if (node.type.spec.tableRole === 'table') {
+								clearStaleColumns(view, pos);
+								return false;
+							}
+							return !node.isTextblock;
+						});
+					}
+				}),
 				props: {
 					decorations: (state) => {
 						if (!editor.isEditable) return null;

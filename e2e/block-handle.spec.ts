@@ -77,6 +77,8 @@ test.describe('the block handle', () => {
 
 		await page.mouse.move(box.x + 10, box.y + box.height / 2);
 		await page.locator(`${HANDLE} button`).first().click();
+		// The new line takes focus a frame later; keys typed before it are lost.
+		await expect(page.locator(EDITOR)).toBeFocused();
 		await page.keyboard.type('after');
 		const children = page.locator(`${EDITOR} > *`);
 		const index = await children.evaluateAll((elements) =>

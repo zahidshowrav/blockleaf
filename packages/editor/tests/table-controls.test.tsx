@@ -57,40 +57,24 @@ const focusBodyCell = (editor: Editor) => {
 };
 
 describe('Table actions (CH-07)', () => {
-	it('ships row, column and whole-table operations', () => {
+	it('ships row and column operations, and nothing for the whole table', () => {
 		expect(defaultTableActions.map((a) => a.id)).toEqual([
 			'add-row-before',
 			'add-row-after',
 			'add-column-before',
 			'add-column-after',
+			'move-row-up',
+			'move-row-down',
+			'move-column-left',
+			'move-column-right',
+			'equal-column-widths',
 			'toggle-header-row',
 			'toggle-header-column',
 			'merge-cells',
 			'split-cell',
 			'delete-row',
-			'delete-column',
-			'add-caption',
-			'remove-caption',
-			'delete-table'
+			'delete-column'
 		]);
-	});
-
-	it('offers Add caption, then Remove caption once the table has one', () => {
-		const editor = createTableEditor();
-		const find = (id: string) =>
-			defaultTableActions.find((action) => action.id === id);
-		expect(find('add-caption')?.isAvailable?.(editor)).toBe(true);
-		expect(find('remove-caption')?.isAvailable?.(editor)).toBe(false);
-
-		find('add-caption')?.run(editor);
-		expect(editor.state.doc.firstChild?.type.name).toBe('figure');
-		// The caret went to the caption; back into the table.
-		editor.commands.setTextSelection(4);
-		expect(find('add-caption')?.isAvailable?.(editor)).toBe(false);
-		expect(find('remove-caption')?.isAvailable?.(editor)).toBe(true);
-
-		find('remove-caption')?.run(editor);
-		expect(editor.state.doc.firstChild?.type.name).toBe('table');
 	});
 
 	it('splits actions by axis, with both-axis entries in each', () => {
@@ -107,7 +91,7 @@ describe('Table actions (CH-07)', () => {
 		expect(columnIds).not.toContain('add-row-after');
 
 		// `both` entries appear in each list.
-		for (const id of ['merge-cells', 'split-cell', 'delete-table']) {
+		for (const id of ['merge-cells', 'split-cell']) {
 			expect(rowIds).toContain(id);
 			expect(columnIds).toContain(id);
 		}
@@ -160,14 +144,6 @@ describe('Table actions (CH-07)', () => {
 		expect(table(editor)?.firstChild?.firstChild?.type.name).toBe(
 			'tableCell'
 		);
-	});
-
-	it('deletes the whole table', () => {
-		const editor = createTableEditor();
-		focusBodyCell(editor);
-
-		defaultTableActions.find((a) => a.id === 'delete-table')!.run(editor);
-		expect(table(editor)).toBeUndefined();
 	});
 
 	it('reports merge as unavailable for a single-cell selection', () => {
@@ -227,6 +203,57 @@ describe('Table menu', () => {
 		expect(
 			screen.queryByRole('menuitem', { name: 'Insert column left' })
 		).toBeNull();
+	});
+
+	it('shows the header row as a checked item, and switches it', () => {
+		const editor = createTableEditor();
+		focusBodyCell(editor);
+
+		const { unmount } = render(
+			<TableMenu
+				editor={editor}
+				actions={defaultTableActions}
+				axis="row"
+				onClose={vi.fn()}
+			/>
+		);
+		const item = screen.getByRole('menuitemcheckbox', {
+			name: 'Header row'
+		});
+		expect(item.getAttribute('aria-checked')).toBe('true');
+		fireEvent.click(item);
+		unmount();
+
+		render(
+			<TableMenu
+				editor={editor}
+				actions={defaultTableActions}
+				axis="column"
+				onClose={vi.fn()}
+			/>
+		);
+		expect(
+			screen
+				.getByRole('menuitemcheckbox', { name: 'Header column' })
+				.getAttribute('aria-checked')
+		).toBe('false');
+	});
+
+	it('reports the header row off once it is switched off', () => {
+		const editor = createTableEditor();
+		focusBodyCell(editor);
+		const headerRow = defaultTableActions.find(
+			(a) => a.id === 'toggle-header-row'
+		)!;
+		expect(headerRow.isActive?.(editor)).toBe(true);
+		headerRow.run(editor);
+		expect(headerRow.isActive?.(editor)).toBe(false);
+		const headerColumn = defaultTableActions.find(
+			(a) => a.id === 'toggle-header-column'
+		)!;
+		expect(headerColumn.isActive?.(editor)).toBe(false);
+		headerColumn.run(editor);
+		expect(headerColumn.isActive?.(editor)).toBe(true);
 	});
 
 	it('hides an entry whose command cannot run', () => {

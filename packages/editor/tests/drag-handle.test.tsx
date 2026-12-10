@@ -69,6 +69,9 @@ describe('Block actions (CH-03)', () => {
 			'move-up',
 			'move-down',
 			'duplicate',
+			'add-caption',
+			'remove-caption',
+			'equal-column-widths',
 			'delete'
 		]);
 	});
@@ -150,6 +153,127 @@ describe('Block actions (CH-03)', () => {
 		expect(
 			editor.state.doc.content.content[tableIndex - 1]?.type.name
 		).toBe('table');
+	});
+
+	describe('on a table', () => {
+		const tableEditor = () => {
+			const editor = createEditor('<p>A</p>');
+			editor.commands.insertTable({
+				rows: 2,
+				cols: 2,
+				withHeaderRow: true
+			});
+			return editor;
+		};
+		const find = (id: string) =>
+			defaultBlockActions.find((action) => action.id === id);
+		const shown = (editor: Editor, pos: number) =>
+			defaultBlockActions
+				.filter((action) => action.isAvailable?.(editor, pos) !== false)
+				.map((action) => action.id);
+		const tableIndex = (editor: Editor, name: string) =>
+			editor.state.doc.content.content.findIndex(
+				(node) => node.type.name === name
+			);
+
+		it('offers no Turn into entries, with or without a caption', () => {
+			const editor = tableEditor();
+			const pos = blockPos(editor, tableIndex(editor, 'table'));
+			expect(
+				shown(editor, pos).filter((id) => id.startsWith('turn-'))
+			).toEqual([]);
+
+			find('add-caption')?.run(editor, pos);
+			const figure = blockPos(editor, tableIndex(editor, 'figure'));
+			expect(
+				shown(editor, figure).filter((id) => id.startsWith('turn-'))
+			).toEqual([]);
+		});
+
+		it('adds a caption, then offers to remove it', () => {
+			const editor = tableEditor();
+			const pos = blockPos(editor, tableIndex(editor, 'table'));
+			expect(shown(editor, pos)).toContain('add-caption');
+			expect(shown(editor, pos)).not.toContain('remove-caption');
+
+			find('add-caption')?.run(editor, pos);
+			const index = tableIndex(editor, 'figure');
+			expect(index).toBeGreaterThan(-1);
+			// The caret waits in the new caption.
+			expect(editor.state.selection.$from.parent.type.name).toBe(
+				'caption'
+			);
+
+			const figure = blockPos(editor, index);
+			expect(shown(editor, figure)).toContain('remove-caption');
+			expect(shown(editor, figure)).not.toContain('add-caption');
+
+			find('remove-caption')?.run(editor, figure);
+			expect(tableIndex(editor, 'figure')).toBe(-1);
+			expect(tableIndex(editor, 'table')).toBeGreaterThan(-1);
+		});
+
+		it('makes the columns equal again, with or without a caption', () => {
+			const editor = tableEditor();
+			const pos = blockPos(editor, tableIndex(editor, 'table'));
+			expect(shown(editor, pos)).not.toContain('equal-column-widths');
+
+			const widths = (name: string) => {
+				const node = editor.state.doc.child(tableIndex(editor, name));
+				const table = name === 'table' ? node : node.firstChild!;
+				return table.firstChild!.firstChild!.attrs.colwidth as unknown;
+			};
+			editor.commands.command(({ tr }) => {
+				tr.setNodeAttribute(pos + 2, 'colwidth', [200]);
+				return true;
+			});
+			expect(widths('table')).toEqual([200]);
+			expect(shown(editor, pos)).toContain('equal-column-widths');
+
+			find('add-caption')?.run(editor, pos);
+			const figure = blockPos(editor, tableIndex(editor, 'figure'));
+			expect(shown(editor, figure)).toContain('equal-column-widths');
+			find('equal-column-widths')?.run(editor, figure);
+			expect(widths('figure')).toBeNull();
+			expect(shown(editor, figure)).not.toContain('equal-column-widths');
+		});
+
+		it('offers no caption entries on a paragraph', () => {
+			const editor = tableEditor();
+			const ids = shown(
+				editor,
+				blockPos(editor, tableIndex(editor, 'paragraph'))
+			);
+			expect(ids).not.toContain('add-caption');
+			expect(ids).not.toContain('remove-caption');
+			expect(ids).toContain('turn-heading-1');
+		});
+	});
+
+	it('offers Turn into on text blocks only', () => {
+		const editor = createEditor(
+			'<p>A</p><hr><blockquote><p>B</p></blockquote><img src="https://cdn.test/a.png">'
+		);
+		const turnIds = (index: number) =>
+			defaultBlockActions
+				.filter(
+					(action) =>
+						action.id.startsWith('turn-') &&
+						action.isAvailable?.(
+							editor,
+							blockPos(editor, index)
+						) !== false
+				)
+				.map((action) => action.id);
+
+		expect(turnIds(0)).toContain('turn-heading-1');
+		expect(turnIds(1)).toEqual([]);
+		expect(turnIds(2)).toContain('turn-paragraph');
+		const image = editor.state.doc.content.content.findIndex(
+			(node) => node.type.name === 'image'
+		);
+		expect(image).toBeGreaterThan(-1);
+		expect(turnIds(image)).toEqual([]);
 	});
 
 	it('resolves custom actions from an array or a function', () => {

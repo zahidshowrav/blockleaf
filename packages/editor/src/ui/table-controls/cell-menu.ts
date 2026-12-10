@@ -1,7 +1,6 @@
 import type { Selection } from '@tiptap/pm/state';
 
 import {
-	DeleteTableIcon,
 	HeaderIcon,
 	InsertAboveIcon,
 	InsertLeftIcon,
@@ -116,16 +115,6 @@ export const createCellActions = (
 			editor.can().deleteRow()
 		),
 		run: (editor) => editor.chain().focus().deleteRow().run()
-	},
-	{
-		id: 'delete-table',
-		title: labels.actions['delete-table'],
-		icon: DeleteTableIcon,
-		isActive: () => false,
-		isAvailable: whenNodeExists('table', (editor) =>
-			editor.can().deleteTable()
-		),
-		run: (editor) => editor.chain().focus().deleteTable().run()
 	}
 ];
 

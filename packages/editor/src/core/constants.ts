@@ -156,6 +156,9 @@ export const MEDIA_MENU_EXTENSION_NAME = 'mediaMenu';
 /** Resizing and full width for images, videos and embeds. */
 export const MEDIA_RESIZE_EXTENSION_NAME = 'mediaResize';
 
+/** Moving a table's rows and columns, and the other structure commands. */
+export const TABLE_COMMANDS_EXTENSION_NAME = 'blockleafTableCommands';
+
 /** Column resizing for tables, by mouse, touch and keyboard. */
 export const TABLE_RESIZE_EXTENSION_NAME = 'blockleafTableResize';
 
@@ -210,6 +213,21 @@ export const BLOCK_BACKGROUND_TYPES = [
 	'orderedList',
 	'taskList',
 	'details'
+] as const;
+
+/**
+ * The blocks the block menu's "Turn into" list converts between. Any other
+ * block — a table, media, a divider, columns, a callout — is not text, so
+ * the list is not offered on it.
+ */
+export const TURN_INTO_TYPES = [
+	'paragraph',
+	'heading',
+	'bulletList',
+	'orderedList',
+	'taskList',
+	'blockquote',
+	'codeBlock'
 ] as const;
 
 /**

@@ -1,4 +1,5 @@
 import type { Editor } from '@tiptap/core';
+import { Selection } from '@tiptap/pm/state';
 import { createElement } from 'react';
 
 import {
@@ -14,8 +15,10 @@ import {
 import type { BlockAction } from './types.js';
 import {
 	BLOCK_BACKGROUND_TYPES,
+	FIGURE_NODE,
 	TEXT_ALIGN_TYPES,
-	TEXT_COLORS
+	TEXT_COLORS,
+	TURN_INTO_TYPES
 } from '../../core/constants.js';
 import {
 	defaultLabels,
@@ -23,7 +26,6 @@ import {
 	type BlockTypeLabels,
 	type TextColorLabels
 } from '../../core/labels.js';
-import { whenNodeExists } from '../schema-guard.js';
 import {
 	BulletListIcon,
 	CodeIcon,
@@ -35,6 +37,7 @@ import {
 	TaskListIcon,
 	TextIcon
 } from '../slash-menu/icons.js';
+import { CaptionIcon, EqualWidthsIcon } from '../table-controls/icons.js';
 
 /** Puts the cursor inside the block so the node commands act on the right one. */
 const focusBlock = (editor: Editor, pos: number) =>
@@ -57,6 +60,55 @@ const isBlockType = (
 	return Object.entries(attrs).every(
 		([key, value]) => node.attrs[key] === value
 	);
+};
+
+/** Whether the block is a table, on its own or in a figure with a caption. */
+const tableBlock = (
+	editor: Editor,
+	pos: number
+): 'plain' | 'captioned' | null => {
+	const node = blockAt(editor, pos);
+	if (node?.type.name === 'table') return 'plain';
+	if (
+		node?.type.name === FIGURE_NODE &&
+		node.firstChild?.type.name === 'table'
+	) {
+		return 'captioned';
+	}
+	return null;
+};
+
+/**
+ * Whether the table caption command is loaded. A host's own extension
+ * list may have tables and no figure at all.
+ */
+const canCaptionTables = (editor: Editor) =>
+	FIGURE_NODE in editor.schema.nodes &&
+	'toggleTableCaption' in editor.commands;
+
+/** Where the table of a table block starts: the block, or inside its figure. */
+const tablePos = (editor: Editor, pos: number): number | null => {
+	const kind = tableBlock(editor, pos);
+	if (kind === 'plain') return pos;
+	if (kind === 'captioned') return pos + 1;
+	return null;
+};
+
+/**
+ * Adds or removes the caption of the table block at `pos`. The caret goes
+ * into the table first, because the caption command acts on the table
+ * around the selection. A new caption then gets the caret.
+ */
+const toggleTableCaption = (editor: Editor, pos: number) => {
+	editor
+		.chain()
+		.focus()
+		.command(({ tr }) => {
+			tr.setSelection(Selection.near(tr.doc.resolve(pos + 1)));
+			return true;
+		})
+		.toggleTableCaption()
+		.run();
 };
 
 /**
@@ -98,6 +150,8 @@ const canMove = (editor: Editor, pos: number, direction: -1 | 1) => {
 		: Boolean(editor.state.doc.childAfter(pos + node.nodeSize).node);
 };
 
+const CONVERTIBLE: ReadonlySet<string> = new Set(TURN_INTO_TYPES);
+
 const turnInto = (
 	group: string,
 	id: string,
@@ -112,7 +166,10 @@ const turnInto = (
 	group,
 	icon,
 	isActive: (editor, pos) => isBlockType(editor, pos, typeName, attrs),
-	isAvailable: whenNodeExists(typeName, () => true),
+	// Only text converts: a table or an image has no meaning as a heading.
+	isAvailable: (editor, pos) =>
+		typeName in editor.schema.nodes &&
+		CONVERTIBLE.has(blockAt(editor, pos)?.type.name ?? ''),
 	run: apply
 });
 
@@ -294,6 +351,43 @@ export const createBlockActions = (
 			if (!node) return;
 			const to = pos + node.nodeSize;
 			editor.view.dispatch(editor.state.tr.insert(to, node));
+		}
+	},
+	{
+		id: 'add-caption',
+		title: labels.actions['add-caption'],
+		group: labels.groups.actions,
+		icon: CaptionIcon,
+		isAvailable: (editor, pos) =>
+			canCaptionTables(editor) && tableBlock(editor, pos) === 'plain',
+		run: toggleTableCaption
+	},
+	{
+		id: 'remove-caption',
+		title: labels.actions['remove-caption'],
+		group: labels.groups.actions,
+		icon: CaptionIcon,
+		isAvailable: (editor, pos) =>
+			canCaptionTables(editor) && tableBlock(editor, pos) === 'captioned',
+		run: toggleTableCaption
+	},
+	{
+		id: 'equal-column-widths',
+		title: labels.actions['equal-column-widths'],
+		group: labels.groups.actions,
+		icon: EqualWidthsIcon,
+		isAvailable: (editor, pos) => {
+			const table = tablePos(editor, pos);
+			return (
+				table !== null &&
+				'equalColumnWidths' in editor.commands &&
+				editor.can().equalColumnWidths(table)
+			);
+		},
+		run: (editor, pos) => {
+			const table = tablePos(editor, pos);
+			if (table === null) return;
+			editor.chain().focus().equalColumnWidths(table).run();
 		}
 	},
 	{

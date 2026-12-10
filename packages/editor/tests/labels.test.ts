@@ -49,7 +49,7 @@ describe('resolving a label set (HD-02)', () => {
 		expect(labels.blockMenu.actions.delete).toBe('Supprimer');
 		expect(labels.blockMenu.actions.duplicate).toBe('Duplicate');
 		expect(labels.table.actions['delete-row']).toBe('Supprimer la ligne');
-		expect(labels.table.actions['delete-table']).toBe('Delete table');
+		expect(labels.table.actions['delete-column']).toBe('Delete column');
 		expect(labels.image.actions['align-left']).toBe('À gauche');
 		expect(labels.bubbleMenu.actions.bold).toBe('Gras');
 		expect(labels.bubbleMenu.toolbar).toBe('Text formatting');
@@ -111,7 +111,7 @@ describe('registries built from a label set (HD-02)', () => {
 			table: {
 				actions: {
 					'add-row-before': 'Insérer au-dessus',
-					'delete-table': 'Supprimer'
+					'delete-column': 'Supprimer'
 				}
 			}
 		});
@@ -120,7 +120,7 @@ describe('registries built from a label set (HD-02)', () => {
 		expect(actions.find((a) => a.id === 'add-row-before')?.title).toBe(
 			'Insérer au-dessus'
 		);
-		expect(actions.find((a) => a.id === 'delete-table')?.title).toBe(
+		expect(actions.find((a) => a.id === 'delete-column')?.title).toBe(
 			'Supprimer'
 		);
 		expect(actions.find((a) => a.id === 'delete-row')?.title).toBe(
