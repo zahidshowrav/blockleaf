@@ -116,7 +116,6 @@ export type TableActionId =
 	| 'split-cell'
 	| 'delete-row'
 	| 'delete-column'
-	| 'delete-table'
 	| 'move-row-up'
 	| 'move-row-down'
 	| 'move-column-left'
@@ -655,7 +654,6 @@ export const defaultLabels: ResolvedLabels = {
 			'split-cell': 'Split cell',
 			'delete-row': 'Delete row',
 			'delete-column': 'Delete column',
-			'delete-table': 'Delete table',
 			'move-row-up': 'Move row up',
 			'move-row-down': 'Move row down',
 			'move-column-left': 'Move column left',

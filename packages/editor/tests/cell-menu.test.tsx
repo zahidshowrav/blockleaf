@@ -120,8 +120,7 @@ describe('Cell menu (CH-08)', () => {
 			'toggle-header-cell',
 			'add-row-after',
 			'add-column-after',
-			'delete-row',
-			'delete-table'
+			'delete-row'
 		]);
 	});
 

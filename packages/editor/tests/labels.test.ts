@@ -49,7 +49,7 @@ describe('resolving a label set (HD-02)', () => {
 		expect(labels.blockMenu.actions.delete).toBe('Supprimer');
 		expect(labels.blockMenu.actions.duplicate).toBe('Duplicate');
 		expect(labels.table.actions['delete-row']).toBe('Supprimer la ligne');
-		expect(labels.table.actions['delete-table']).toBe('Delete table');
+		expect(labels.table.actions['delete-column']).toBe('Delete column');
 		expect(labels.image.actions['align-left']).toBe('À gauche');
 		expect(labels.bubbleMenu.actions.bold).toBe('Gras');
 		expect(labels.bubbleMenu.toolbar).toBe('Text formatting');
