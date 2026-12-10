@@ -362,11 +362,6 @@ table as one block.
 mark while it is on, and choosing it switches it. A screen reader hears each
 as a checkbox item with its state.
 
-A thin line splits each menu into groups: insert, move, header and widths,
-merge and split, delete. An action's `group` says which group it is in; the
-menu draws a line wherever two neighbours' groups differ. Give your own
-actions a `group` to join a group, or a new name to start one.
-
 Drag a handle to move its row or column. See
 [Moving a row or column](./tables.mdx#moving-a-row-or-column). Strips along
 the table's bottom and end side add a row or column in one click. See
@@ -395,7 +390,6 @@ type TableAction = {
 	id: string;
 	title: string;
 	axis: 'row' | 'column' | 'both';
-	group?: string;
 	icon?: ReactNode | ComponentType<IconProps> | (() => ReactNode);
 	isActive?: (editor: Editor) => boolean;
 	isAvailable?: (editor: Editor) => boolean;

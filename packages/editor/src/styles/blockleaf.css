@@ -2827,12 +2827,6 @@
 	padding-inline-start: 12px;
 }
 
-.blockleaf-table-menu__separator {
-	height: 1px;
-	margin: 4px 0;
-	background: var(--bl-table-menu-border);
-}
-
 /*
  * Touch
  *

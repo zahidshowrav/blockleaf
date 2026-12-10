@@ -205,39 +205,6 @@ describe('Table menu', () => {
 		).toBeNull();
 	});
 
-	it('draws a line between groups, and none inside one', () => {
-		const editor = createTableEditor();
-		focusBodyCell(editor);
-
-		render(
-			<TableMenu
-				editor={editor}
-				actions={defaultTableActions}
-				axis="row"
-				onClose={vi.fn()}
-			/>
-		);
-
-		// Insert, move, header, delete: four groups, three lines.
-		const menu = screen.getByRole('menu', { name: 'Row actions' });
-		const order = Array.from(menu.children).map((child) =>
-			child.getAttribute('role') === 'separator'
-				? '|'
-				: (child.textContent ?? '')
-		);
-		expect(order).toEqual([
-			'Insert row above',
-			'Insert row below',
-			'|',
-			'Move row up',
-			'Move row down',
-			'|',
-			'Header row',
-			'|',
-			'Delete row'
-		]);
-	});
-
 	it('shows the header row as a checked item, and switches it', () => {
 		const editor = createTableEditor();
 		focusBodyCell(editor);
