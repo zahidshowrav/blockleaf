@@ -287,7 +287,7 @@ test.describe('Chrome accessibility in a real browser', () => {
 			await page.keyboard.type(heading);
 			await page.keyboard.press('Tab');
 		}
-		await page.keyboard.press('Control+Alt+r');
+		await page.keyboard.press('Shift+F10');
 		await page.getByRole('menuitem', { name: 'Add caption' }).click();
 		// Tiptap's `focus()` lands a frame later; keys typed before it are lost.
 		await expect(page.locator(EDITOR)).toBeFocused();

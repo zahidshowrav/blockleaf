@@ -14,9 +14,10 @@ const captionedTable = async (page: Page) => {
 	await page.keyboard.type('||| ');
 	await expect(page.locator(`${EDITOR} table`)).toBeVisible();
 
-	await page.keyboard.press('Control+Alt+r');
+	// The caption belongs to the whole table, so it is in the block menu.
+	await page.keyboard.press('Shift+F10');
 	await page
-		.getByRole('menu', { name: 'Row actions' })
+		.getByRole('menu', { name: 'Block actions' })
 		.getByRole('menuitem', { name: 'Add caption' })
 		.click();
 	// Tiptap's `focus()` lands a frame later. Keys typed before it go to the
@@ -73,15 +74,10 @@ test.describe('table caption', () => {
 		await page.keyboard.type('Goes too');
 
 		await page.locator(`${EDITOR} td`).first().click();
-		// The controls follow the selection a frame later; the shortcut is
-		// theirs, so it is only heard once their handle is up.
-		await expect(
-			page.locator('.blockleaf-table-controls__handle[data-axis="row"]')
-		).toBeVisible();
-		await page.keyboard.press('Control+Alt+r');
+		await page.keyboard.press('Shift+F10');
 		await page
-			.getByRole('menu', { name: 'Row actions' })
-			.getByRole('menuitem', { name: 'Delete table' })
+			.getByRole('menu', { name: 'Block actions' })
+			.getByRole('menuitem', { name: 'Delete', exact: true })
 			.click();
 
 		const editor = page.locator(EDITOR);
@@ -90,6 +86,53 @@ test.describe('table caption', () => {
 		await expect(page.locator('.sandbox__json')).not.toContainText(
 			'Goes too'
 		);
+	});
+
+	test('the block menu of a table offers only whole-table actions', async ({
+		page
+	}) => {
+		await page.goto('/');
+		await page.locator(EDITOR).click();
+		await page.keyboard.type('||| ');
+		await expect(page.locator(`${EDITOR} table`)).toBeVisible();
+
+		await page.keyboard.press('Shift+F10');
+		const menu = page.getByRole('menu', { name: 'Block actions' });
+		await expect(menu).toBeVisible();
+		await expect(
+			menu.getByRole('group', { name: 'Turn into' })
+		).toHaveCount(0);
+		await expect(
+			menu.getByRole('menuitem', { name: 'Add caption' })
+		).toBeVisible();
+		await expect(
+			menu.getByRole('menuitem', { name: 'Remove caption' })
+		).toHaveCount(0);
+		await menu.getByRole('menuitem', { name: 'Add caption' }).click();
+		await expect(page.locator(EDITOR)).toBeFocused();
+
+		await page.locator(`${EDITOR} td`).first().click();
+		await page.keyboard.press('Shift+F10');
+		await expect(
+			menu.getByRole('menuitem', { name: 'Remove caption' })
+		).toBeVisible();
+		await expect(
+			menu.getByRole('menuitem', { name: 'Add caption' })
+		).toHaveCount(0);
+		await page.keyboard.press('Escape');
+
+		// The row and column menus keep to rows and columns.
+		await expect(
+			page.locator('.blockleaf-table-controls__handle[data-axis="row"]')
+		).toBeVisible();
+		await page.keyboard.press('Control+Alt+r');
+		const rowMenu = page.getByRole('menu', { name: 'Row actions' });
+		await expect(rowMenu).toBeVisible();
+		for (const name of ['Delete table', 'Add caption', 'Remove caption']) {
+			await expect(rowMenu.getByRole('menuitem', { name })).toHaveCount(
+				0
+			);
+		}
 	});
 });
 

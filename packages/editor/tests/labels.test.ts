@@ -111,7 +111,7 @@ describe('registries built from a label set (HD-02)', () => {
 			table: {
 				actions: {
 					'add-row-before': 'Insérer au-dessus',
-					'delete-table': 'Supprimer'
+					'delete-column': 'Supprimer'
 				}
 			}
 		});
@@ -120,7 +120,7 @@ describe('registries built from a label set (HD-02)', () => {
 		expect(actions.find((a) => a.id === 'add-row-before')?.title).toBe(
 			'Insérer au-dessus'
 		);
-		expect(actions.find((a) => a.id === 'delete-table')?.title).toBe(
+		expect(actions.find((a) => a.id === 'delete-column')?.title).toBe(
 			'Supprimer'
 		);
 		expect(actions.find((a) => a.id === 'delete-row')?.title).toBe(

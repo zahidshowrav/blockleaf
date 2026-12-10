@@ -1,11 +1,7 @@
-import type { Editor } from '@tiptap/core';
-
 import {
 	ArrowLeftIcon,
 	ArrowRightIcon,
-	CaptionIcon,
 	EqualWidthsIcon,
-	DeleteTableIcon,
 	HeaderIcon,
 	InsertAboveIcon,
 	InsertBelowIcon,
@@ -16,7 +12,6 @@ import {
 } from './icons.js';
 import { canMoveColumn, canMoveRow, moveColumn, moveRow } from './move.js';
 import type { TableAction } from './types.js';
-import { FIGURE_NODE } from '../../core/constants.js';
 import { defaultLabels, type TableLabels } from '../../core/labels.js';
 import { ArrowDownIcon, ArrowUpIcon, TrashIcon } from '../drag-handle/icons.js';
 import { whenNodeExists } from '../schema-guard.js';
@@ -28,20 +23,10 @@ import { whenNodeExists } from '../schema-guard.js';
  * command whether it can run, rather than re-deriving the answer — the
  * command already knows, and two implementations of "can you delete this
  * column" would eventually disagree.
+ *
+ * Whole-table operations — a caption, deleting the table — live in the
+ * block menu instead: they act on the block, not on a row or column.
  */
-/** The default row and column actions, built against a label set. */
-/** Whether the table holding the selection sits in a figure, with a caption. */
-const tableHasCaption = (editor: Editor): boolean => {
-	const { $from } = editor.state.selection;
-	for (let depth = $from.depth; depth > 0; depth--) {
-		const node = $from.node(depth);
-		if (node.type.name === 'table') {
-			return depth > 1 && $from.node(depth - 1).type.name === FIGURE_NODE;
-		}
-	}
-	return false;
-};
-
 export const createTableActions = (
 	labels: TableLabels = defaultLabels.table
 ): TableAction[] => [
@@ -188,41 +173,6 @@ export const createTableActions = (
 			editor.can().deleteColumn()
 		),
 		run: (editor) => editor.chain().focus().deleteColumn().run()
-	},
-	{
-		id: 'add-caption',
-		title: labels.actions['add-caption'],
-		axis: 'both',
-		icon: CaptionIcon,
-		isAvailable: whenNodeExists(
-			'figure',
-			(editor) =>
-				!tableHasCaption(editor) && editor.can().toggleTableCaption()
-		),
-		run: (editor) => editor.chain().focus().toggleTableCaption().run()
-	},
-	{
-		id: 'remove-caption',
-		title: labels.actions['remove-caption'],
-		axis: 'both',
-		icon: CaptionIcon,
-		isAvailable: whenNodeExists(
-			'figure',
-			(editor) =>
-				tableHasCaption(editor) && editor.can().toggleTableCaption()
-		),
-		run: (editor) => editor.chain().focus().toggleTableCaption().run()
-	},
-	{
-		id: 'delete-table',
-		title: labels.actions['delete-table'],
-		axis: 'both',
-		icon: DeleteTableIcon,
-		danger: true,
-		isAvailable: whenNodeExists('table', (editor) =>
-			editor.can().deleteTable()
-		),
-		run: (editor) => editor.chain().focus().deleteTable().run()
 	}
 ];
 

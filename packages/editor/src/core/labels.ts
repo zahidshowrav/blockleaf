@@ -93,6 +93,8 @@ export type BlockMenuLabels = {
 		| 'move-down'
 		| 'duplicate'
 		| 'delete'
+		| 'add-caption'
+		| 'remove-caption'
 		| 'align-left'
 		| 'align-center'
 		| 'align-right'
@@ -109,8 +111,6 @@ export type TableActionId =
 	| 'toggle-header-row'
 	| 'toggle-header-column'
 	| 'toggle-header-cell'
-	| 'add-caption'
-	| 'remove-caption'
 	| 'merge-cells'
 	| 'split-cell'
 	| 'delete-row'
@@ -622,6 +622,8 @@ export const defaultLabels: ResolvedLabels = {
 			'move-down': 'Move down',
 			duplicate: 'Duplicate',
 			delete: 'Delete',
+			'add-caption': 'Add caption',
+			'remove-caption': 'Remove caption',
 			'align-left': 'Left',
 			'align-center': 'Center',
 			'align-right': 'Right',
@@ -647,8 +649,6 @@ export const defaultLabels: ResolvedLabels = {
 			'toggle-header-row': 'Toggle header row',
 			'toggle-header-column': 'Toggle header column',
 			'toggle-header-cell': 'Toggle header cell',
-			'add-caption': 'Add caption',
-			'remove-caption': 'Remove caption',
 			'merge-cells': 'Merge cells',
 			'split-cell': 'Split cell',
 			'delete-row': 'Delete row',

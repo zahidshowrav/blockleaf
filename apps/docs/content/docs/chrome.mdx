@@ -254,6 +254,10 @@ Two groups. **Turn into** converts the block — Text, Heading 1–3, Bullet lis
 Numbered list, To-do list, Quote, Code — and marks the current type with
 `aria-current`. **Actions** holds Move up, Move down, Duplicate and Delete.
 
+A table has no **Turn into** group, because a table cannot become text. Its
+**Actions** group adds **Add caption**, or **Remove caption** once it has one.
+Delete removes the table with its caption.
+
 With [`@blockleaf/editor/text-style`](./text-style.mdx#text-alignment) loaded,
 a paragraph or heading gets a third group between them, **Align**: Left,
 Center, Right and Justify. Without the subpath it is not offered.
@@ -338,17 +342,20 @@ for that axis.
 | `tableActions`  | —       | An array of actions, or `(defaults) => actions`. |
 
 **Row menu:** insert above, insert below, move up, move down, toggle header
-row, merge cells, split cell, delete row, toggle caption, delete table.
+row, merge cells, split cell, delete row.
 **Column menu:** insert left, insert right, move left, move right, equal
-column widths, toggle header column, merge cells, split cell, delete column, add or remove caption,
-delete table.
+column widths, toggle header column, merge cells, split cell, delete column.
+
+The two menus act on rows and columns only. The caption and deleting the
+whole table are in the [block menu](#the-block-menu), since they act on the
+table as one block.
 
 Drag a handle to move its row or column. See
 [Moving a row or column](./tables.mdx#moving-a-row-or-column). Strips along
 the table's bottom and end side add a row or column in one click. See
 [Adding from the edge](./tables.mdx#adding-a-row-or-column-from-the-edge).
 
-**Add caption** puts a caption under the table and the caret in it. Once
+**Add caption**, in the block menu, puts a caption under the table and the caret in it. Once
 the table has one, the item reads **Remove caption**, which takes the
 caption away with its text; undo brings it back. In the caption, Enter moves to a new paragraph below, and
 Backspace in an empty caption removes it. Deleting the table deletes its
