@@ -83,8 +83,11 @@ export {
 } from './table-commands.js';
 export {
 	TableCellFormat,
+	readVerticalAlign,
 	selectedCells,
 	sharedCellAttribute,
+	sharedCellTextAlign,
+	type CellVerticalAlignment,
 	type SelectedCell
 } from './table-cell-format.js';
 export {

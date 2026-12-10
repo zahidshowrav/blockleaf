@@ -26,6 +26,7 @@ import {
 	tableRows,
 	textAlign,
 	blockBackground,
+	cellVerticalAlign,
 	videoAttributes,
 	widthAttributes
 } from '../attrs.js';
@@ -58,6 +59,25 @@ const blockStyle = (node: RenderableNode) => {
 						backgroundColor: background
 							? `var(--bl-highlight-${background})`
 							: undefined
+					}
+				: undefined
+	};
+};
+
+/** A cell's background colour and vertical alignment, as the editor writes them. */
+const cellStyle = (node: RenderableNode) => {
+	const background = blockBackground(node);
+	const vertical = cellVerticalAlign(node);
+	return {
+		'data-background': background,
+		'data-vertical-align': vertical,
+		style:
+			background || vertical
+				? {
+						backgroundColor: background
+							? `var(--bl-highlight-${background})`
+							: undefined,
+						verticalAlign: vertical
 					}
 				: undefined
 	};
@@ -396,7 +416,7 @@ const TableHeader: NodeRenderer = ({ node, parent, dir, children }) => (
 		colSpan={colspan(node) > 1 ? colspan(node) : undefined}
 		rowSpan={rowspan(node) > 1 ? rowspan(node) : undefined}
 		scope={allHeaders(parent) ? 'col' : 'row'}
-		{...blockStyle(node)}
+		{...cellStyle(node)}
 		dir={dir}
 	>
 		{children}
@@ -407,7 +427,7 @@ const TableCell: NodeRenderer = ({ node, dir, children }) => (
 	<td
 		colSpan={colspan(node) > 1 ? colspan(node) : undefined}
 		rowSpan={rowspan(node) > 1 ? rowspan(node) : undefined}
-		{...blockStyle(node)}
+		{...cellStyle(node)}
 		dir={dir}
 	>
 		{children}

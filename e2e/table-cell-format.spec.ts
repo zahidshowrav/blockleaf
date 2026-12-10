@@ -95,3 +95,56 @@ test.describe('cell colour', () => {
 		);
 	});
 });
+
+/** Drags from one cell to another, making a cell selection. */
+const dragAcross = async (page: Page, from: string, to: string) => {
+	const start = (await cell(page, from).boundingBox())!;
+	const end = (await cell(page, to).boundingBox())!;
+	await page.mouse.move(start.x + 8, start.y + start.height / 2);
+	await page.mouse.down();
+	await page.mouse.move(end.x + 8, end.y + end.height / 2, { steps: 8 });
+	await page.mouse.up();
+};
+
+test.describe('cell alignment', () => {
+	test('the Align panel centres the text and the content of the selected cells', async ({
+		page
+	}) => {
+		await openTable(page);
+		await dragAcross(page, 'b2', 'c2');
+
+		const align = toolbar(page).getByRole('button', { name: 'Align' });
+		await align.click();
+		await page
+			.getByRole('radiogroup', { name: 'Horizontal' })
+			.getByRole('radio', { name: 'Center' })
+			.click();
+
+		await dragAcross(page, 'b2', 'c2');
+		await align.click();
+		await page
+			.getByRole('radiogroup', { name: 'Vertical' })
+			.getByRole('radio', { name: 'Middle' })
+			.click();
+
+		for (const name of ['b2', 'c2']) {
+			await expect(cell(page, name)).toHaveAttribute(
+				'data-vertical-align',
+				'middle'
+			);
+			await expect(cell(page, name)).toHaveCSS(
+				'vertical-align',
+				'middle'
+			);
+			await expect(cell(page, name).locator('p')).toHaveCSS(
+				'text-align',
+				'center'
+			);
+		}
+		await expect(cell(page, 'b1')).toHaveCSS('vertical-align', 'top');
+		await expect(cell(page, 'b1').locator('p')).not.toHaveCSS(
+			'text-align',
+			'center'
+		);
+	});
+});

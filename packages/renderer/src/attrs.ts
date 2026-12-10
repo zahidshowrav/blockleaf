@@ -609,6 +609,21 @@ export const linkPreviewAttributes = (
 	};
 };
 
+const VERTICAL_ALIGNMENTS: ReadonlySet<string> = new Set(['middle', 'bottom']);
+
+/**
+ * Where a cell's content sits, when it is not the top. The top is the
+ * default, so it is never written out.
+ */
+export const cellVerticalAlign = (
+	node: RenderableNode
+): 'middle' | 'bottom' | undefined => {
+	const value = node.attrs?.verticalAlign;
+	return typeof value === 'string' && VERTICAL_ALIGNMENTS.has(value)
+		? (value as 'middle' | 'bottom')
+		: undefined;
+};
+
 /** A block's background colour token, or none. */
 export const blockBackground = (node: RenderableNode): string | undefined => {
 	const value = node.attrs?.backgroundColor;

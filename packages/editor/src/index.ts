@@ -20,6 +20,8 @@ export {
 	TableCellFormat,
 	selectedCells,
 	sharedCellAttribute,
+	sharedCellTextAlign,
+	type CellVerticalAlignment,
 	type SelectedCell,
 	TableCommands,
 	tableCaret,

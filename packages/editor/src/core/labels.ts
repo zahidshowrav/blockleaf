@@ -146,6 +146,17 @@ export type TableLabels = {
 	addRowAndColumn: string;
 	/** The cell menu's button for a cell's background colour, and its group. */
 	cellColor: string;
+	/** The cell menu's button for alignment. */
+	cellAlign: string;
+	/** The group of left, center and right. */
+	horizontalAlign: string;
+	/** The group of top, middle and bottom. */
+	verticalAlign: string;
+	/** Each alignment's name. */
+	alignments: Record<
+		'left' | 'center' | 'right' | 'top' | 'middle' | 'bottom',
+		string
+	>;
 	actions: Record<TableActionId, string>;
 };
 
@@ -473,8 +484,9 @@ export type BlockleafLabels = {
 		groups?: Partial<BlockMenuLabels['groups']>;
 		actions?: Partial<BlockMenuLabels['actions']>;
 	};
-	table?: Partial<Omit<TableLabels, 'actions'>> & {
+	table?: Partial<Omit<TableLabels, 'actions' | 'alignments'>> & {
 		actions?: Partial<TableLabels['actions']>;
+		alignments?: Partial<TableLabels['alignments']>;
 	};
 	image?: Partial<Omit<ImageLabels, 'actions'>> & {
 		actions?: Partial<ImageLabels['actions']>;
@@ -645,6 +657,17 @@ export const defaultLabels: ResolvedLabels = {
 		addColumn: 'Add column',
 		addRowAndColumn: 'Add row and column',
 		cellColor: 'Cell color',
+		cellAlign: 'Align',
+		horizontalAlign: 'Horizontal',
+		verticalAlign: 'Vertical',
+		alignments: {
+			left: 'Left',
+			center: 'Center',
+			right: 'Right',
+			top: 'Top',
+			middle: 'Middle',
+			bottom: 'Bottom'
+		},
 		actions: {
 			'add-row-before': 'Insert row above',
 			'add-row-after': 'Insert row below',
@@ -918,7 +941,11 @@ export const resolveLabels = (labels?: BlockleafLabels): ResolvedLabels => ({
 	table: {
 		...defaultLabels.table,
 		...labels?.table,
-		actions: { ...defaultLabels.table.actions, ...labels?.table?.actions }
+		actions: { ...defaultLabels.table.actions, ...labels?.table?.actions },
+		alignments: {
+			...defaultLabels.table.alignments,
+			...labels?.table?.alignments
+		}
 	},
 	image: {
 		...defaultLabels.image,

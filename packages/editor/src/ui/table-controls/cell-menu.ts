@@ -20,6 +20,7 @@ import {
 } from '../bubble-menu/index.js';
 import { TrashIcon } from '../drag-handle/icons.js';
 import { whenNodeExists } from '../schema-guard.js';
+import { cellAlignPanel } from './cell-align-panel.js';
 import { cellColorPanel } from './cell-color-panel.js';
 
 export const CELL_MENU_PLUGIN_KEY = 'blockleafCellMenu';
@@ -137,7 +138,7 @@ export const createCellMenuExtension = ({
 	actions
 }: CellMenuOptions = {}) =>
 	createBubbleMenuExtension({
-		panel: [cellColorPanel(labels)],
+		panel: [cellColorPanel(labels), cellAlignPanel(labels)],
 		// `Alt+F10` with the caret in a cell selects that cell, so the
 		// keyboard reaches the cell menu without a pointer.
 		prepareFocus: (editor) =>

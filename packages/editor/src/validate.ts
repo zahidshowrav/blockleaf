@@ -673,7 +673,11 @@ export const tableHeaderNodeSchema: z.ZodType<TableHeaderNode> = z.object({
 			colspan: z.number().optional(),
 			rowspan: z.number().optional(),
 			colwidth: z.array(z.number()).nullable().optional(),
-			backgroundColor: backgroundColorSchema
+			backgroundColor: backgroundColorSchema,
+			verticalAlign: z
+				.enum(['top', 'middle', 'bottom'])
+				.nullable()
+				.optional()
 		})
 		.optional(),
 	content: z.array(tableCellContentNodeSchema).optional()
@@ -686,7 +690,11 @@ export const tableCellNodeSchema: z.ZodType<TableCellNode> = z.object({
 			colspan: z.number().optional(),
 			rowspan: z.number().optional(),
 			colwidth: z.array(z.number()).nullable().optional(),
-			backgroundColor: backgroundColorSchema
+			backgroundColor: backgroundColorSchema,
+			verticalAlign: z
+				.enum(['top', 'middle', 'bottom'])
+				.nullable()
+				.optional()
 		})
 		.optional(),
 	content: z.array(tableCellContentNodeSchema).optional()

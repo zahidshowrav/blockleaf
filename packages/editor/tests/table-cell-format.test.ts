@@ -3,7 +3,11 @@ import { CellSelection } from '@tiptap/pm/tables';
 import { afterEach, describe, expect, it } from 'vitest';
 
 import { createExtensions } from '../src/core/extensions.js';
-import { selectedCells, sharedCellAttribute } from '../src/index.js';
+import {
+	selectedCells,
+	sharedCellAttribute,
+	sharedCellTextAlign
+} from '../src/index.js';
 
 const editors: Editor[] = [];
 
@@ -152,5 +156,76 @@ describe('cell background colour', () => {
 		expect(
 			selectedCells(editor.state).map((c) => c.node.textContent)
 		).toEqual(['b1']);
+	});
+});
+
+describe('cell alignment', () => {
+	const verticals = (editor: Editor) =>
+		(json(editor).content?.[0]?.content ?? []).map((row) =>
+			(row.content ?? []).map((c) => c.attrs?.verticalAlign ?? null)
+		);
+	const aligns = (editor: Editor) =>
+		(json(editor).content?.[0]?.content ?? []).map((row) =>
+			(row.content ?? []).map(
+				(c) => c.content?.[0]?.attrs?.textAlign ?? null
+			)
+		);
+
+	it('sets a vertical alignment on every selected cell in one step', () => {
+		const editor = open();
+		select(editor, 'a2', 'b2');
+		expect(editor.commands.setCellVerticalAlign('middle')).toBe(true);
+		expect(verticals(editor)).toEqual([
+			[null, 'middle'],
+			[null, 'middle']
+		]);
+		editor.commands.undo();
+		expect(verticals(editor)).toEqual([
+			[null, null],
+			[null, null]
+		]);
+	});
+
+	it('stores nothing for the top, which is the default', () => {
+		const editor = open([grid({ verticalAlign: 'bottom' })]);
+		caretIn(editor, 'a1');
+		editor.commands.setCellVerticalAlign('top');
+		const stored = json(editor).content?.[0]?.content?.[0]?.content?.[0];
+		expect(JSON.stringify(stored)).not.toContain('verticalAlign');
+		expect(editor.commands.setCellVerticalAlign('sideways' as 'top')).toBe(
+			false
+		);
+	});
+
+	it('draws and reads back a vertical alignment from HTML', () => {
+		const editor = open([grid({ verticalAlign: 'middle' })]);
+		const html = editor.getHTML();
+		expect(html).toContain('data-vertical-align="middle"');
+		expect(html).toContain('vertical-align: middle');
+		const copy = new Editor({
+			extensions: createExtensions('standard'),
+			content: html
+		});
+		editors.push(copy);
+		expect(verticals(copy)[1]).toEqual(['middle', 'middle']);
+	});
+
+	it('aligns the text of every selected cell, and only those', () => {
+		const editor = open();
+		select(editor, 'a1', 'b1');
+		expect(editor.commands.setCellTextAlign('center')).toBe(true);
+		expect(aligns(editor)).toEqual([
+			['center', null],
+			['center', null]
+		]);
+		expect(sharedCellTextAlign(editor.state)).toBe('center');
+		select(editor, 'a1', 'a2');
+		expect(sharedCellTextAlign(editor.state)).toBe(null);
+		select(editor, 'a1', 'b1');
+		editor.commands.setCellTextAlign(null);
+		expect(aligns(editor)).toEqual([
+			[null, null],
+			[null, null]
+		]);
 	});
 });

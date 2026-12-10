@@ -165,3 +165,46 @@ export const CellColorIcon = (props: IconProps) => (
 		/>
 	</svg>
 );
+
+export const AlignTopIcon = (props: IconProps) => (
+	<svg
+		{...strokeProps}
+		{...props}
+	>
+		<path d="M4 4h16M9 8h6v12H9z" />
+	</svg>
+);
+
+export const AlignMiddleIcon = (props: IconProps) => (
+	<svg
+		{...strokeProps}
+		{...props}
+	>
+		<path d="M4 12h5M15 12h5M9 6h6v12H9z" />
+	</svg>
+);
+
+export const AlignBottomIcon = (props: IconProps) => (
+	<svg
+		{...strokeProps}
+		{...props}
+	>
+		<path d="M4 20h16M9 4h6v12H9z" />
+	</svg>
+);
+
+export const CellAlignIcon = (props: IconProps) => (
+	<svg
+		{...strokeProps}
+		{...props}
+	>
+		<rect
+			x="3"
+			y="3"
+			width="18"
+			height="18"
+			rx="2"
+		/>
+		<path d="M7 9h10M9 13h6M7 17h10" />
+	</svg>
+);

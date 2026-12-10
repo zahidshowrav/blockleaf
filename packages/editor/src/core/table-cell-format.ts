@@ -5,9 +5,26 @@ import { CellSelection } from '@tiptap/pm/tables';
 
 import { readBlockBackground } from './block-background.js';
 import {
+	CELL_TEXT_ALIGN_TYPES,
+	CELL_VERTICAL_ALIGNMENTS,
 	TABLE_CELL_FORMAT_EXTENSION_NAME,
 	TABLE_CELL_TYPES
 } from './constants.js';
+import { readTextAlign, type TextAlignment } from './text-align.js';
+
+/** Where a cell's content sits, top to bottom. */
+export type CellVerticalAlignment = (typeof CELL_VERTICAL_ALIGNMENTS)[number];
+
+const VERTICAL: ReadonlySet<string> = new Set(CELL_VERTICAL_ALIGNMENTS);
+const TEXT_ALIGNABLE: ReadonlySet<string> = new Set(CELL_TEXT_ALIGN_TYPES);
+
+/** A stored or pasted value, kept only if it is a vertical alignment. */
+export const readVerticalAlign = (
+	value: unknown
+): CellVerticalAlignment | undefined =>
+	typeof value === 'string' && VERTICAL.has(value)
+		? (value as CellVerticalAlignment)
+		: undefined;
 
 declare module '@tiptap/core' {
 	interface Commands<ReturnType> {
@@ -18,6 +35,19 @@ declare module '@tiptap/core' {
 			 * selection, the cell the caret is in.
 			 */
 			setCellBackground: (color: string | null) => ReturnType;
+			/**
+			 * Sets where the selected cells' content sits, top to bottom.
+			 * `'top'` or `null` stores nothing, since the top is the default.
+			 */
+			setCellVerticalAlign: (
+				alignment: CellVerticalAlignment | null
+			) => ReturnType;
+			/**
+			 * Aligns every paragraph and heading in the selected cells, or
+			 * with `null` takes their alignment off. The alignment is the
+			 * paragraph's own, so it stays with the text.
+			 */
+			setCellTextAlign: (alignment: TextAlignment | null) => ReturnType;
 			/** Selects the cell the caret is in, as a cell selection. */
 			selectCell: () => ReturnType;
 		};
@@ -70,11 +100,29 @@ export const sharedCellAttribute = (
 };
 
 /**
- * A table cell's own format: its background colour. Stored on `tableCell`
- * and `tableHeader` as a token and drawn through `--bl-highlight-<token>`,
- * the palette a block background uses, so a colour reads the same in a
- * cell as on a paragraph. Unset, nothing is stored. In every preset, so no
- * editor drops a stored colour.
+ * The horizontal alignment every paragraph and heading in the selected cells
+ * shares, or `null` when they differ or none has one.
+ */
+export const sharedCellTextAlign = (state: EditorState): string | null => {
+	const values = new Set<string | null>();
+	for (const { node } of selectedCells(state)) {
+		node.descendants((child) => {
+			if (TEXT_ALIGNABLE.has(child.type.name)) {
+				values.add(readTextAlign(child.attrs.textAlign) ?? null);
+			}
+			return !child.isTextblock;
+		});
+	}
+	const [only] = values;
+	return values.size === 1 && only !== undefined ? only : null;
+};
+
+/**
+ * A table cell's own format: its background colour and where its content
+ * sits, top to bottom. Stored on `tableCell` and `tableHeader`. The colour is
+ * a token drawn through `--bl-highlight-<token>`, the palette a block
+ * background uses, so it reads the same in a cell as on a paragraph. Unset,
+ * neither is stored. In every preset, so no editor drops a stored value.
  */
 export const TableCellFormat = /* @__PURE__ */ Extension.create({
 	name: TABLE_CELL_FORMAT_EXTENSION_NAME,
@@ -99,6 +147,22 @@ export const TableCellFormat = /* @__PURE__ */ Extension.create({
 									}
 								: {};
 						}
+					},
+					verticalAlign: {
+						default: undefined,
+						parseHTML: (element) =>
+							readVerticalAlign(element.style.verticalAlign),
+						renderHTML: (attributes) => {
+							const align = readVerticalAlign(
+								attributes.verticalAlign
+							);
+							return align
+								? {
+										'data-vertical-align': align,
+										style: `vertical-align: ${align}`
+									}
+								: {};
+						}
 					}
 				}
 			}
@@ -118,6 +182,56 @@ export const TableCellFormat = /* @__PURE__ */ Extension.create({
 					if (dispatch) {
 						for (const { pos } of cells) {
 							tr.setNodeAttribute(pos, 'backgroundColor', value);
+						}
+					}
+					return true;
+				},
+
+			setCellVerticalAlign:
+				(alignment) =>
+				({ state, tr, dispatch }) => {
+					const value =
+						alignment === null || alignment === 'top'
+							? undefined
+							: readVerticalAlign(alignment);
+					if (
+						alignment !== null &&
+						readVerticalAlign(alignment) === undefined
+					) {
+						return false;
+					}
+					const cells = selectedCells(state);
+					if (cells.length === 0) return false;
+					if (dispatch) {
+						for (const { pos } of cells) {
+							tr.setNodeAttribute(pos, 'verticalAlign', value);
+						}
+					}
+					return true;
+				},
+
+			setCellTextAlign:
+				(alignment) =>
+				({ state, tr, dispatch }) => {
+					const value =
+						alignment === null
+							? undefined
+							: readTextAlign(alignment);
+					if (alignment !== null && value === undefined) return false;
+					const cells = selectedCells(state);
+					if (cells.length === 0) return false;
+					if (dispatch) {
+						for (const { node, pos } of cells) {
+							node.descendants((child, offset) => {
+								if (TEXT_ALIGNABLE.has(child.type.name)) {
+									tr.setNodeAttribute(
+										pos + 1 + offset,
+										'textAlign',
+										value
+									);
+								}
+								return !child.isTextblock;
+							});
 						}
 					}
 					return true;

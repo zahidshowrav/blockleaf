@@ -494,6 +494,8 @@ export interface TableHeaderNode {
 		colwidth?: number[] | null;
 		/** Version 2: a colour token, such as `'yellow'`. */
 		backgroundColor?: string | null;
+		/** Version 2: where the content sits. Absent is the top. */
+		verticalAlign?: 'top' | 'middle' | 'bottom' | null;
 	};
 	content?: TableCellContentNode[];
 }
@@ -506,6 +508,8 @@ export interface TableCellNode {
 		colwidth?: number[] | null;
 		/** Version 2: a colour token, such as `'yellow'`. */
 		backgroundColor?: string | null;
+		/** Version 2: where the content sits. Absent is the top. */
+		verticalAlign?: 'top' | 'middle' | 'bottom' | null;
 	};
 	content?: TableCellContentNode[];
 }

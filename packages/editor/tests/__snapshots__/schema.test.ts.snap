@@ -584,6 +584,7 @@ exports[`document schema > matches committed schema snapshot fixture (EC-10) 1`]
                   150,
                 ],
                 "rowspan": 1,
+                "verticalAlign": "middle",
               },
               "content": [
                 {

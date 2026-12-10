@@ -119,9 +119,29 @@ editor.commands.setCellBackground('yellow');
 editor.commands.setCellBackground(null);
 ```
 
+## Cell alignment
+
+The cell menu's **Align** button opens two groups. **Horizontal** sets
+left, center or right for the text of every selected cell. **Vertical**
+sets where that text sits in the cell: top, middle or bottom. Each pick
+applies to every selected cell in one undo step.
+
+Horizontal alignment is the paragraph's own `textAlign`, the same one a
+paragraph outside a table has, so it stays with the text if the text moves.
+Vertical alignment is the cell's `verticalAlign`: `"middle"` or `"bottom"`.
+The top is the default and stores nothing.
+
+```ts
+editor.commands.setCellTextAlign('center');
+editor.commands.setCellVerticalAlign('middle');
+editor.commands.setCellVerticalAlign(null); // back to the top
+```
+
 ## What is stored
 
-A cell's colour is its `backgroundColor`; see [Cell colour](#cell-colour).
+A cell's colour is its `backgroundColor` and its vertical alignment its
+`verticalAlign`; see [Cell colour](#cell-colour) and
+[Cell alignment](#cell-alignment).
 
 The width goes in the `colwidth` field of every cell in the column, in
 pixels. The schema has always had this field, so no schema version changes

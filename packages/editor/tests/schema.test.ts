@@ -571,7 +571,8 @@ describe('document schema', () => {
 										colspan: 1,
 										rowspan: 1,
 										colwidth: [150],
-										backgroundColor: 'blue'
+										backgroundColor: 'blue',
+										verticalAlign: 'middle' as const
 									},
 									content: [
 										{

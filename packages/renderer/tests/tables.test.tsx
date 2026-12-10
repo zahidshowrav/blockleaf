@@ -300,6 +300,25 @@ describe('cell format', () => {
 		expect(html.match(/data-background/g)).toHaveLength(2);
 	});
 
+	it('writes a middle or bottom vertical alignment, and never the top', () => {
+		const doc = table(
+			row(
+				cell('m', { verticalAlign: 'middle', backgroundColor: 'red' }),
+				cell('b', { verticalAlign: 'bottom' }),
+				cell('t', { verticalAlign: 'top' }),
+				cell('x', { verticalAlign: 'sideways' })
+			)
+		);
+		const [react = '', html = ''] = both(doc);
+		expect(react).toBe(html);
+		expect(html).toContain('data-vertical-align="middle"');
+		expect(html).toContain(
+			'background-color: var(--bl-highlight-red); vertical-align: middle'
+		);
+		expect(html).toContain('data-vertical-align="bottom"');
+		expect(html.match(/vertical-align/g)).toHaveLength(4);
+	});
+
 	it('drops a colour that is not a token', () => {
 		const doc = table(row(cell('x', { backgroundColor: 'red;color:x' })));
 		for (const html of both(doc)) {

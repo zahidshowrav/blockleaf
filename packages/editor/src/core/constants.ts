@@ -162,8 +162,14 @@ export const TABLE_COMMANDS_EXTENSION_NAME = 'blockleafTableCommands';
 /** Column resizing for tables, by mouse, touch and keyboard. */
 export const TABLE_RESIZE_EXTENSION_NAME = 'blockleafTableResize';
 
-/** A table cell's own format: its background colour. */
+/** A table cell's own format: its background colour and vertical alignment. */
 export const TABLE_CELL_FORMAT_EXTENSION_NAME = 'blockleafTableCellFormat';
+
+/** Where a cell's content sits, top to bottom. Absent is the top. */
+export const CELL_VERTICAL_ALIGNMENTS = ['top', 'middle', 'bottom'] as const;
+
+/** The blocks in a cell that take a horizontal alignment. */
+export const CELL_TEXT_ALIGN_TYPES = ['paragraph', 'heading'] as const;
 
 /** The two kinds of table cell. */
 export const TABLE_CELL_TYPES = ['tableCell', 'tableHeader'] as const;

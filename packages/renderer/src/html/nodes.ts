@@ -26,6 +26,7 @@ import {
 	tableRows,
 	textAlign,
 	blockBackground,
+	cellVerticalAlign,
 	videoAttributes,
 	widthAttributes,
 	boxWidthAttributes
@@ -500,7 +501,7 @@ export const createHtmlNodes = (
 				colspan: colspan(node) > 1 ? colspan(node) : undefined,
 				rowspan: rowspan(node) > 1 ? rowspan(node) : undefined,
 				scope: allHeaders(parent) ? 'col' : 'row',
-				...blockStyle(node),
+				...cellStyle(node),
 				dir
 			},
 			children
@@ -512,7 +513,7 @@ export const createHtmlNodes = (
 			{
 				colspan: colspan(node) > 1 ? colspan(node) : undefined,
 				rowspan: rowspan(node) > 1 ? rowspan(node) : undefined,
-				...blockStyle(node),
+				...cellStyle(node),
 				dir
 			},
 			children
@@ -552,6 +553,23 @@ const blockStyle = (node: RenderableNode) => {
 		.filter(Boolean)
 		.join('; ');
 	return { 'data-background': background, style: style || undefined };
+};
+
+/** A cell's background colour and vertical alignment, as the editor writes them. */
+const cellStyle = (node: RenderableNode) => {
+	const background = blockBackground(node);
+	const vertical = cellVerticalAlign(node);
+	const style = [
+		background && `background-color: var(--bl-highlight-${background})`,
+		vertical && `vertical-align: ${vertical}`
+	]
+		.filter(Boolean)
+		.join('; ');
+	return {
+		'data-background': background,
+		'data-vertical-align': vertical,
+		style: style || undefined
+	};
 };
 
 /** Whether a row is made entirely of header cells, so its cells head columns. */
