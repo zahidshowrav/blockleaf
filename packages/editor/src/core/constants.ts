@@ -216,6 +216,21 @@ export const BLOCK_BACKGROUND_TYPES = [
 ] as const;
 
 /**
+ * The blocks the block menu's "Turn into" list converts between. Any other
+ * block — a table, media, a divider, columns, a callout — is not text, so
+ * the list is not offered on it.
+ */
+export const TURN_INTO_TYPES = [
+	'paragraph',
+	'heading',
+	'bulletList',
+	'orderedList',
+	'taskList',
+	'blockquote',
+	'codeBlock'
+] as const;
+
+/**
  * Gives each block the direction of its own first letter, so an Arabic or
  * Hebrew line reads right to left in an English document and the other way
  * round. Drawn only: nothing is stored.

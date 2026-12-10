@@ -224,6 +224,32 @@ describe('Block actions (CH-03)', () => {
 		});
 	});
 
+	it('offers Turn into on text blocks only', () => {
+		const editor = createEditor(
+			'<p>A</p><hr><blockquote><p>B</p></blockquote><img src="https://cdn.test/a.png">'
+		);
+		const turnIds = (index: number) =>
+			defaultBlockActions
+				.filter(
+					(action) =>
+						action.id.startsWith('turn-') &&
+						action.isAvailable?.(
+							editor,
+							blockPos(editor, index)
+						) !== false
+				)
+				.map((action) => action.id);
+
+		expect(turnIds(0)).toContain('turn-heading-1');
+		expect(turnIds(1)).toEqual([]);
+		expect(turnIds(2)).toContain('turn-paragraph');
+		const image = editor.state.doc.content.content.findIndex(
+			(node) => node.type.name === 'image'
+		);
+		expect(image).toBeGreaterThan(-1);
+		expect(turnIds(image)).toEqual([]);
+	});
+
 	it('resolves custom actions from an array or a function', () => {
 		const custom: BlockAction = {
 			id: 'custom',

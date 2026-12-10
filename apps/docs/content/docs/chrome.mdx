@@ -254,8 +254,12 @@ Two groups. **Turn into** converts the block — Text, Heading 1–3, Bullet lis
 Numbered list, To-do list, Quote, Code — and marks the current type with
 `aria-current`. **Actions** holds Move up, Move down, Duplicate and Delete.
 
-A table has no **Turn into** group, because a table cannot become text. Its
-**Actions** group adds **Add caption**, or **Remove caption** once it has one.
+**Turn into** is offered only on the blocks it converts between: a
+paragraph, heading, list, quote or code block. A table, image, video, file,
+embed, divider, callout, toggle or column layout is not text, so its menu
+has no **Turn into** group.
+
+A table's **Actions** group adds **Add caption**, or **Remove caption** once it has one.
 Delete removes the table with its caption.
 
 With [`@blockleaf/editor/text-style`](./text-style.mdx#text-alignment) loaded,

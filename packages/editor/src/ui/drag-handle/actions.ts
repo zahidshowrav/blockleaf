@@ -17,7 +17,8 @@ import {
 	BLOCK_BACKGROUND_TYPES,
 	FIGURE_NODE,
 	TEXT_ALIGN_TYPES,
-	TEXT_COLORS
+	TEXT_COLORS,
+	TURN_INTO_TYPES
 } from '../../core/constants.js';
 import {
 	defaultLabels,
@@ -141,6 +142,8 @@ const canMove = (editor: Editor, pos: number, direction: -1 | 1) => {
 		: Boolean(editor.state.doc.childAfter(pos + node.nodeSize).node);
 };
 
+const CONVERTIBLE: ReadonlySet<string> = new Set(TURN_INTO_TYPES);
+
 const turnInto = (
 	group: string,
 	id: string,
@@ -155,9 +158,10 @@ const turnInto = (
 	group,
 	icon,
 	isActive: (editor, pos) => isBlockType(editor, pos, typeName, attrs),
-	// A table is not text: turning it into a heading has no meaning.
+	// Only text converts: a table or an image has no meaning as a heading.
 	isAvailable: (editor, pos) =>
-		typeName in editor.schema.nodes && tableBlock(editor, pos) === null,
+		typeName in editor.schema.nodes &&
+		CONVERTIBLE.has(blockAt(editor, pos)?.type.name ?? ''),
 	run: apply
 });
 
