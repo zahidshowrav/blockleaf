@@ -19,7 +19,8 @@ export const TableMenu = ({
 	actions,
 	labels = defaultLabels,
 	axis,
-	onClose
+	onClose,
+	onBeforeRun
 }: TableMenuProps) => {
 	const [activeIndex, setActiveIndex] = useState(0);
 	const menuRef = useRef<HTMLDivElement>(null);
@@ -31,6 +32,7 @@ export const TableMenu = ({
 	const runAction = (index: number) => {
 		const action = visible[index];
 		if (!action) return;
+		onBeforeRun?.(action);
 		action.run(editor);
 		onClose();
 	};

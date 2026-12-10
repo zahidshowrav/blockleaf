@@ -50,6 +50,14 @@ declare module '@tiptap/core' {
 			setCellTextAlign: (alignment: TextAlignment | null) => ReturnType;
 			/** Selects the cell the caret is in, as a cell selection. */
 			selectCell: () => ReturnType;
+			/**
+			 * Selects the whole row or column of the cell around `pos`, or
+			 * around the caret, as a cell selection.
+			 */
+			selectTableAxis: (
+				axis: 'row' | 'column',
+				pos?: number
+			) => ReturnType;
 		};
 	}
 }
@@ -233,6 +241,28 @@ export const TableCellFormat = /* @__PURE__ */ Extension.create({
 								return !child.isTextblock;
 							});
 						}
+					}
+					return true;
+				},
+
+			selectTableAxis:
+				(axis, pos) =>
+				({ state, tr, dispatch }) => {
+					const $pos = state.doc.resolve(pos ?? state.selection.head);
+					let $cell = null;
+					for (let depth = $pos.depth; depth > 0; depth -= 1) {
+						if (isCell($pos.node(depth))) {
+							$cell = state.doc.resolve($pos.before(depth));
+							break;
+						}
+					}
+					if (!$cell) return false;
+					if (dispatch) {
+						tr.setSelection(
+							axis === 'row'
+								? CellSelection.rowSelection($cell)
+								: CellSelection.colSelection($cell)
+						);
 					}
 					return true;
 				},

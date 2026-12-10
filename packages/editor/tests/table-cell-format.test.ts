@@ -229,3 +229,25 @@ describe('cell alignment', () => {
 		]);
 	});
 });
+
+describe('formatting a whole row or column', () => {
+	it('bolds every cell of a column selection in one step', () => {
+		const editor = open();
+		select(editor, 'a2', 'b2');
+		editor.commands.toggleBold();
+		const bold = (json(editor).content?.[0]?.content ?? []).map((row) =>
+			(row.content ?? []).map((c) =>
+				Boolean(
+					c.content?.[0]?.content?.[0]?.marks?.some(
+						(mark) => mark.type === 'bold'
+					)
+				)
+			)
+		);
+		expect(bold).toEqual([
+			[false, true],
+			[false, true]
+		]);
+		expect(editor.isActive('bold')).toBe(true);
+	});
+});

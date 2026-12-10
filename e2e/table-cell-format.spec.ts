@@ -148,3 +148,52 @@ test.describe('cell alignment', () => {
 		);
 	});
 });
+
+test.describe('formatting a whole row or column', () => {
+	const ROW_HANDLE = '.blockleaf-table-controls__handle[data-axis="row"]';
+	const COLUMN_HANDLE =
+		'.blockleaf-table-controls__handle[data-axis="column"]';
+
+	test('the row handle selects the row, and the cell menu bolds all of it', async ({
+		page
+	}) => {
+		await openTable(page, 'b2');
+		await page.locator(ROW_HANDLE).click();
+		await expect(
+			page.getByRole('menu', { name: 'Row actions' })
+		).toBeVisible();
+		await expect(page.locator(`${EDITOR} .selectedCell`)).toHaveCount(3);
+		// The cell menu waits while the row menu is open.
+		await expect(toolbar(page)).toBeHidden();
+
+		await page.keyboard.press('Escape');
+		await expect(toolbar(page)).toBeVisible();
+		await toolbar(page).getByRole('button', { name: 'Bold' }).click();
+
+		for (const name of ['b1', 'b2', 'b3']) {
+			await expect(cell(page, name).locator('strong')).toHaveText(name);
+		}
+		await expect(cell(page, 'a2').locator('strong')).toHaveCount(0);
+	});
+
+	test('the column menu from the keyboard selects the column for the cell menu', async ({
+		page
+	}) => {
+		await openTable(page, 'b2');
+		await expect(page.locator(COLUMN_HANDLE)).toBeVisible();
+		await page.keyboard.press('ControlOrMeta+Alt+c');
+		await expect(
+			page.getByRole('menu', { name: 'Column actions' })
+		).toBeFocused();
+		await page.keyboard.press('Escape');
+		await expect(page.locator(`${EDITOR} .selectedCell`)).toHaveCount(3);
+
+		await page.keyboard.press('Alt+F10');
+		await expect(toolbar(page).locator(':focus')).toHaveCount(1);
+		await page.keyboard.press('ArrowRight');
+		await page.keyboard.press('Enter');
+		for (const name of ['a2', 'b2', 'c2']) {
+			await expect(cell(page, name).locator('em')).toHaveText(name);
+		}
+	});
+});

@@ -165,6 +165,31 @@ test.describe('Chrome accessibility in a real browser', () => {
 		expect(await violations(page, '.blockleaf-table-menu')).toEqual([]);
 	});
 
+	test('the cell menu and its colour and align panels have no violations', async ({
+		page
+	}) => {
+		await openEditor(page);
+		await page.keyboard.type('||| ');
+		await expect(page.locator(`${EDITOR} table`)).toBeVisible();
+		await page.keyboard.press('Alt+F10');
+		const menu = page.getByRole('toolbar', { name: 'Cell actions' });
+		await expect(menu).toBeVisible();
+		expect(await violations(page, '.blockleaf-bubble-menu')).toEqual([]);
+
+		await menu.getByRole('button', { name: 'Cell color' }).click();
+		await expect(
+			page.getByRole('radiogroup', { name: 'Cell color' })
+		).toBeVisible();
+		expect(await violations(page, '.blockleaf-bubble-menu')).toEqual([]);
+		await page.keyboard.press('Escape');
+
+		await menu.getByRole('button', { name: 'Align' }).click();
+		await expect(
+			page.getByRole('radiogroup', { name: 'Vertical' })
+		).toBeVisible();
+		expect(await violations(page, '.blockleaf-bubble-menu')).toEqual([]);
+	});
+
 	test('a toggle has no violations, open or closed', async ({ page }) => {
 		await openEditor(page);
 		await page.keyboard.type('/toggle');

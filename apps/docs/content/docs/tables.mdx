@@ -95,9 +95,27 @@ editor.commands.addRowAtEnd();
 editor.commands.addColumnAtEnd(pos);
 ```
 
+## Formatting a whole row or column
+
+Click or tap a row or column handle and that whole row or column is
+selected while its menu is open. Close the menu with `Escape`, or by
+clicking elsewhere in the table, and the row stays selected with the cell
+menu over it. Everything the cell menu does then reaches every cell in the
+row: bold, italic, underline, strikethrough, cell colour and alignment.
+With [`@blockleaf/editor/text-style`](./text-style.mdx) loaded, the text
+colour and font panels are there too.
+
+A drag across cells selects a block of cells, with the same menu. From the
+keyboard, `Mod`+`Alt`+`R` or `C` selects the row or column the caret is in,
+`Escape` closes the menu, and `Alt`+`F10` moves focus into the cell menu.
+
+The row and column menus still act from the cell the caret was in, so
+moving a row or adding one beside it works as it always has.
+
 ## Cell colour
 
-Select one or more cells and the cell menu appears. Its **Cell color**
+Select one or more cells and the cell menu appears; see
+[formatting a whole row or column](#formatting-a-whole-row-or-column). Its **Cell color**
 button opens the palette: Default and the nine colours text background
 uses. Picking one colours every selected cell in one undo step. Default
 takes the colour off.

@@ -115,6 +115,10 @@ describe('Cell menu (CH-08)', () => {
 
 	it('offers cell operations and no link editor', () => {
 		expect(defaultCellActions.map((a) => a.id)).toEqual([
+			'bold',
+			'italic',
+			'underline',
+			'strike',
 			'merge-cells',
 			'split-cell',
 			'toggle-header-cell',

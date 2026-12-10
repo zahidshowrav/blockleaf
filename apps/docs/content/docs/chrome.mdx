@@ -355,7 +355,9 @@ row, merge cells, split cell, delete row.
 **Column menu:** insert left, insert right, move left, move right, equal
 column widths, header column, merge cells, split cell, delete column.
 
-The two menus act on rows and columns only. The caption and deleting the
+Opening either menu selects its whole row or column, and the selection
+stays once the menu closes, so the [cell menu](#the-cell-menu) can format
+all of it. The two menus act on rows and columns only. The caption and deleting the
 whole table are in the [block menu](#the-block-menu), since they act on the
 table as one block.
 
@@ -401,8 +403,9 @@ type TableAction = {
 
 ### The cell menu
 
-Select across cells and a second bubble menu appears, offering merge, split,
-header cell, insert row or column, and delete row. To delete the whole table, use its
+Select across cells, or open a row or column menu, and a second bubble menu
+appears over the selected cells. It offers bold, italic, underline and
+strikethrough for every selected cell, then merge, split, header cell, insert row or column, and delete row. To delete the whole table, use its
 [block menu](#the-block-menu).
 
 Its **Cell color** button opens a palette that colours every selected cell,
