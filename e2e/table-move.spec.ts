@@ -25,6 +25,10 @@ const openTable = async (page: Page, caret: string, query = '') => {
 	}
 	await cellWith(page, caret).click();
 	await page.keyboard.press('End');
+	// The controls follow the selection a frame later, and the menu
+	// shortcuts are theirs: wait until they are up.
+	await expect(page.locator(ROW_HANDLE)).toBeVisible();
+	await expect(page.locator(COLUMN_HANDLE)).toBeVisible();
 };
 
 /** The table's text, row by row, as drawn. */
@@ -126,6 +130,11 @@ test.describe('moving a table row or column', () => {
 		const rowMenu = page.getByRole('menu', { name: 'Row actions' });
 		await expect(rowMenu).toBeFocused();
 		await rowMenu.getByRole('menuitem', { name: 'Move row up' }).click();
+		// Tiptap's `focus()` lands a frame later; a shortcut pressed before
+		// it goes to the closing menu and is lost.
+		await expect(rowMenu).toHaveCount(0);
+		await expect(page.locator(EDITOR)).toBeFocused();
+		await expect(page.locator(COLUMN_HANDLE)).toBeVisible();
 		await page.keyboard.press('ControlOrMeta+Alt+c');
 		const columnMenu = page.getByRole('menu', { name: 'Column actions' });
 		await columnMenu

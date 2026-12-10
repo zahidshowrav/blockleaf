@@ -121,7 +121,9 @@ test.describe('table caption', () => {
 		).toHaveCount(0);
 		await page.keyboard.press('Escape');
 
-		// The row and column menus keep to rows and columns.
+		// The row and column menus keep to rows and columns. Back into a
+		// cell first: the controls show only while the editor has focus.
+		await page.locator(`${EDITOR} td`).first().click();
 		await expect(
 			page.locator('.blockleaf-table-controls__handle[data-axis="row"]')
 		).toBeVisible();
