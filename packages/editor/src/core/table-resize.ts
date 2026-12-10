@@ -579,16 +579,16 @@ export const TableResize = /* @__PURE__ */ Extension.create({
 				view: () => ({
 					update: (view, previous) => {
 						if (previous.doc.eq(view.state.doc)) return;
-						const { $head } = view.state.selection;
-						for (let depth = $head.depth; depth > 0; depth -= 1) {
-							if (
-								$head.node(depth).type.spec.tableRole ===
-								'table'
-							) {
-								clearStaleColumns(view, $head.before(depth));
-								return;
+						// Every table, not only the caret's: equal widths from
+						// the block menu, or an undo, can change a table the
+						// caret is not in. Text is not walked into.
+						view.state.doc.descendants((node, pos) => {
+							if (node.type.spec.tableRole === 'table') {
+								clearStaleColumns(view, pos);
+								return false;
 							}
-						}
+							return !node.isTextblock;
+						});
 					}
 				}),
 				props: {

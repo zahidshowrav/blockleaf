@@ -262,4 +262,33 @@ test.describe('resizing a table column', () => {
 		const [a = 0, b = 0, c = 0] = after.columns;
 		expect(Math.max(a, b, c) - Math.min(a, b, c)).toBeLessThanOrEqual(2);
 	});
+	test('equal widths from the block menu redraw the table with the caret outside it', async ({
+		page
+	}) => {
+		await openTable(page);
+		await page.keyboard.press('Alt+Shift+ArrowRight');
+		await page.keyboard.press('Alt+Shift+ArrowRight');
+		await expect
+			.poll(async () => (await storedColumns(page))[0])
+			.not.toBeNull();
+
+		// The caret leaves the table, as when the menu is opened by mouse.
+		await page.locator(`${EDITOR} > p`).last().click();
+		const table = page.locator(`${EDITOR} table`);
+		const box = (await table.boundingBox())!;
+		await page.mouse.move(box.x + 10, box.y + box.height / 2);
+		await page.getByRole('button', { name: 'Block actions' }).click();
+		await page
+			.getByRole('menu', { name: 'Block actions' })
+			.getByRole('menuitem', { name: 'Equal column widths' })
+			.click();
+
+		await expect.poll(() => storedWidths(page)).toEqual([null, null, null]);
+		await expect
+			.poll(async () => {
+				const [a = 0, b = 0, c = 0] = (await drawn(page)).columns;
+				return Math.max(a, b, c) - Math.min(a, b, c);
+			})
+			.toBeLessThanOrEqual(2);
+	});
 });
