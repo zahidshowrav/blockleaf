@@ -70,7 +70,7 @@ Added on top of it:
 | `details`                                 | `open: boolean`                                | A toggle. Its first block is the title and the blocks after it are the body that `open` shows or hides.                                                                                 |
 | `table`                                   | —                                              | Contains `tableRow` and nothing else. Not nestable: a cell may not contain a table.                                                                                                     |
 | `tableRow`                                | —                                              | Contains `tableHeader` or `tableCell`. A header row is a row of `tableHeader`, not a flag on the table.                                                                                 |
-| `tableHeader` / `tableCell`               | `colspan, rowspan, colwidth`                   | Cells hold block content, so a cell can contain paragraphs and lists. `colwidth` is `number[] \| null` — pixel widths; see below.                                                       |
+| `tableHeader` / `tableCell`               | `colspan, rowspan, colwidth, backgroundColor`  | Cells hold block content, so a cell can contain paragraphs and lists. `colwidth` is `number[] \| null` — pixel widths; see below.                                                       |
 | `video`                                   | `id, src, poster, width, align`                | Version 2. `src` is `https:` or relative, never a `data:` URL. See [media](./media.mdx).                                                                                                |
 | `audio`                                   | `id, src, title, width, align`                 | Version 2. `title` is the player's accessible name. See [media](./media.mdx).                                                                                                           |
 | `attachment`                              | `id, src, name, size, mime, width, align`      | Version 2. A file to download; `size` in bytes. See [media](./media.mdx).                                                                                                               |
@@ -101,7 +101,7 @@ Added on top of it:
 
 `colwidth` stores pixel widths inside a document that otherwise stores meaning. It is here because ProseMirror's table implementation expects it, not because storing layout is a good idea. [Column resizing](./tables.mdx) writes a dragged width here, and it is shown exactly on every screen, phone included. A `0` in the array means that column has no width; it is written for the other columns of a cell that spans several. A table wider than its container scrolls inside its wrapper rather than squeezing, in the editor and in `@blockleaf/renderer` alike. It is not a precedent: no other node gains a layout attribute without the same argument being made in public, and the table's coming full-width setting stores a named value, not pixels.
 
-A table is a grid of rich-text cells with an optional header row. Nested tables and spreadsheet behaviour are out of scope. A cell background and a vertical alignment are on the roadmap, stored as tokens.
+A table is a grid of rich-text cells with an optional header row. Nested tables and spreadsheet behaviour are out of scope. A cell may have a background colour, stored as a token. A vertical alignment is on the roadmap, stored as a token too.
 
 ### Captions
 
@@ -146,6 +146,7 @@ Version 2 adds node and mark types, and one optional attribute.
 - **`fontFamily`** and **`fontSize`** — marks with `{ family }` and `{ size }`, tokens like `textColor`'s.
 - **`tableOfContents`** — a block with no attributes beyond its id. It never stores its entries, so it cannot go stale.
 - **`backgroundColor`** on `paragraph`, `heading`, `blockquote`, `bulletList`, `orderedList`, `taskList` and `details` — a colour token, such as `"yellow"`, or absent for none. Absent stores nothing. See [block background colour](./text-style.mdx#block-background-colour).
+- **`backgroundColor`** on `tableCell` and `tableHeader` — a colour token, as on a block, or absent for none. See [cell colour](./tables.mdx#cell-colour).
 - **`textAlign`** on `paragraph` and `heading` — `'left' | 'center' | 'right' | 'justify'`, or absent for the language's own direction. Absent is the default and stores nothing, so an unaligned block is stored exactly as in version 1. It is in every preset, unlike the commands that set it, so an editor without them still keeps it on save.
 - **`video`**, **`audio`** and **`attachment`** — media blocks, each captionable. Their sources are `https:` or relative, never `data:`. See [media](./media.mdx).
 - **`embed`** — a frame showing a page from a site on the provider list: a video, music, code, a design, a document, a board, a map or a diagram. Its `src` must be a player address on the provider list. See [embeds](./embeds.mdx).

@@ -284,6 +284,31 @@ describe('spans and widths', () => {
 	});
 });
 
+describe('cell format', () => {
+	it('colours a cell or a header through the highlight palette, in both targets', () => {
+		const doc = table(
+			row(header('Name', { backgroundColor: 'blue' }), header('Role')),
+			row(cell('Ada', { backgroundColor: 'yellow' }), cell('Engineer'))
+		);
+
+		const [react = '', html = ''] = both(doc);
+		expect(react).toBe(html);
+		expect(html).toMatch(
+			/<th[^>]*data-background="blue"[^>]*style="background-color: var\(--bl-highlight-blue\);?"/
+		);
+		expect(html).toMatch(/<td[^>]*data-background="yellow"/);
+		expect(html.match(/data-background/g)).toHaveLength(2);
+	});
+
+	it('drops a colour that is not a token', () => {
+		const doc = table(row(cell('x', { backgroundColor: 'red;color:x' })));
+		for (const html of both(doc)) {
+			expect(html).not.toContain('data-background');
+			expect(html).not.toContain('background-color');
+		}
+	});
+});
+
 describe('the two targets agree', () => {
 	it('writes identical markup for a table with everything in it', () => {
 		const doc = table(

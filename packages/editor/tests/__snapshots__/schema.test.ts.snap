@@ -578,6 +578,7 @@ exports[`document schema > matches committed schema snapshot fixture (EC-10) 1`]
           "content": [
             {
               "attrs": {
+                "backgroundColor": "blue",
                 "colspan": 1,
                 "colwidth": [
                   150,

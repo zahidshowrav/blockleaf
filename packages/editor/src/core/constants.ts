@@ -162,6 +162,12 @@ export const TABLE_COMMANDS_EXTENSION_NAME = 'blockleafTableCommands';
 /** Column resizing for tables, by mouse, touch and keyboard. */
 export const TABLE_RESIZE_EXTENSION_NAME = 'blockleafTableResize';
 
+/** A table cell's own format: its background colour. */
+export const TABLE_CELL_FORMAT_EXTENSION_NAME = 'blockleafTableCellFormat';
+
+/** The two kinds of table cell. */
+export const TABLE_CELL_TYPES = ['tableCell', 'tableHeader'] as const;
+
 /** A toggle block: its first child is the title, the rest open and close. */
 export const DETAILS_NODE = 'details';
 

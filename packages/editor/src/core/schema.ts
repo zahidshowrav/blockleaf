@@ -492,6 +492,8 @@ export interface TableHeaderNode {
 		colspan?: number;
 		rowspan?: number;
 		colwidth?: number[] | null;
+		/** Version 2: a colour token, such as `'yellow'`. */
+		backgroundColor?: string | null;
 	};
 	content?: TableCellContentNode[];
 }
@@ -502,6 +504,8 @@ export interface TableCellNode {
 		colspan?: number;
 		rowspan?: number;
 		colwidth?: number[] | null;
+		/** Version 2: a colour token, such as `'yellow'`. */
+		backgroundColor?: string | null;
 	};
 	content?: TableCellContentNode[];
 }

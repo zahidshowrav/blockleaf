@@ -95,7 +95,33 @@ editor.commands.addRowAtEnd();
 editor.commands.addColumnAtEnd(pos);
 ```
 
+## Cell colour
+
+Select one or more cells and the cell menu appears. Its **Cell color**
+button opens the palette: Default and the nine colours text background
+uses. Picking one colours every selected cell in one undo step. Default
+takes the colour off.
+
+To select cells, drag across them. From the keyboard, press `Alt`+`F10`
+with the caret in a cell: it selects that cell and moves focus into the
+cell menu. `Shift` with the arrow keys reaches past the cell's edge to
+select more.
+
+A colour is stored on the cell as a token, such as `"yellow"`, never a hex
+value. It is drawn through `--bl-highlight-<token>`, the same palette as a
+block's background, so a light and a dark theme each get their own shade.
+A cell with no colour stores nothing.
+
+Or with a command, for the selected cells or the caret's cell:
+
+```ts
+editor.commands.setCellBackground('yellow');
+editor.commands.setCellBackground(null);
+```
+
 ## What is stored
+
+A cell's colour is its `backgroundColor`; see [Cell colour](#cell-colour).
 
 The width goes in the `colwidth` field of every cell in the column, in
 pixels. The schema has always had this field, so no schema version changes
@@ -130,11 +156,14 @@ where it will land, drawn in `--bl-color-accent`.
 
 These come from `@blockleaf/editor`.
 
-| Export                          | What it is                                           |
-| ------------------------------- | ---------------------------------------------------- |
-| `TableResize`                   | Column resizing, already in the `standard` preset.   |
-| `TableCommands`                 | Moving rows and columns, already in the preset too.  |
-| `tableCaret(state)`             | The caret's row and column, and the table's size.    |
-| `MIN_COLUMN_WIDTH`              | `48`, the narrowest a column can be made, in pixels. |
-| `TABLE_RESIZE_EXTENSION_NAME`   | The resize extension's name.                         |
-| `TABLE_COMMANDS_EXTENSION_NAME` | The commands extension's name.                       |
+| Export                             | What it is                                           |
+| ---------------------------------- | ---------------------------------------------------- |
+| `TableResize`                      | Column resizing, already in the `standard` preset.   |
+| `TableCommands`                    | Moving rows and columns, already in the preset too.  |
+| `TableCellFormat`                  | A cell's colour, already in the preset too.          |
+| `selectedCells(state)`             | The cells a cell command acts on.                    |
+| `tableCaret(state)`                | The caret's row and column, and the table's size.    |
+| `MIN_COLUMN_WIDTH`                 | `48`, the narrowest a column can be made, in pixels. |
+| `TABLE_RESIZE_EXTENSION_NAME`      | The resize extension's name.                         |
+| `TABLE_COMMANDS_EXTENSION_NAME`    | The commands extension's name.                       |
+| `TABLE_CELL_FORMAT_EXTENSION_NAME` | The cell format extension's name.                    |

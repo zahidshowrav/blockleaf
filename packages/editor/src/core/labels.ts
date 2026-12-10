@@ -144,6 +144,8 @@ export type TableLabels = {
 	addColumn: string;
 	/** The corner where the two strips meet, which adds both. */
 	addRowAndColumn: string;
+	/** The cell menu's button for a cell's background colour, and its group. */
+	cellColor: string;
 	actions: Record<TableActionId, string>;
 };
 
@@ -642,6 +644,7 @@ export const defaultLabels: ResolvedLabels = {
 		addRow: 'Add row',
 		addColumn: 'Add column',
 		addRowAndColumn: 'Add row and column',
+		cellColor: 'Cell color',
 		actions: {
 			'add-row-before': 'Insert row above',
 			'add-row-after': 'Insert row below',

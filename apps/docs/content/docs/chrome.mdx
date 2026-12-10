@@ -149,6 +149,7 @@ a toolbar offering them there would be lying.
 | `Home` / `End` | First / last button.                         |
 | `Escape`       | Return focus to the document.                |
 | `Mod`+`K`      | Open the link editor for the selection.      |
+| `Alt`+`F10`    | Move focus into the toolbar.                 |
 
 The toolbar is a single tab stop — a roving `tabindex`, as the ARIA toolbar
 pattern specifies — so `Tab` moves past it rather than through every button.
@@ -404,6 +405,10 @@ Select across cells and a second bubble menu appears, offering merge, split,
 header cell, insert row or column, and delete row. To delete the whole table, use its
 [block menu](#the-block-menu).
 
+Its **Cell color** button opens a palette that colours every selected cell.
+See [cell colour](./tables.mdx#cell-colour). `Alt`+`F10` with the caret in a
+cell selects that cell and moves focus into this menu.
+
 | Prop          | Default | What it does                                     |
 | ------------- | ------- | ------------------------------------------------ |
 | `cellMenu`    | `true`  | Turns the cell toolbar off entirely.             |
@@ -579,6 +584,7 @@ using only the keys below.
 | `Escape`                      | Dismiss. Returns focus to the document.                          |
 | `Backspace`                   | In the grid picker, back to the list.                            |
 | `Mod`+`K`                     | Link editor for the selection.                                   |
+| `Alt`+`F10`                   | Focus the toolbar for the selection; in a table, the cell menu.  |
 | `Shift`+`F10`                 | Block menu for the current block.                                |
 | `Mod`+`Alt`+`M`               | Block menu, for keyboards without `F10`.                         |
 | `Mod`+`Alt`+`R` / `C`         | Row / column menu, inside a table.                               |

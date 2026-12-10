@@ -1730,6 +1730,11 @@
 	outline-offset: -2px;
 }
 
+/* "Default" in the cell colour panel: an empty square. */
+.blockleaf-color-panel__none {
+	border: 1px solid var(--bl-bubble-border);
+}
+
 /* A background swatch: the tint behind a letter, as it would look. */
 .blockleaf-color-panel__background {
 	display: flex;

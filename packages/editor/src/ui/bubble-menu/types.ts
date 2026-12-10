@@ -82,6 +82,13 @@ export type BubbleMenuOptions = {
 	updateDelay?: number;
 	shouldShow?: BubbleMenuShouldShow | null;
 	appendTo?: HTMLElement | (() => HTMLElement);
+	/**
+	 * Runs when `Alt+F10` asks for the toolbar, before focus moves into it.
+	 * May change the selection so the toolbar appears. Returns whether the
+	 * toolbar applies here; `false` lets the key go to anything else.
+	 * Defaults to a non-empty text selection.
+	 */
+	prepareFocus?: (editor: Editor) => boolean;
 };
 
 export type BubbleMenuProps = {
@@ -96,6 +103,8 @@ export type BubbleMenuProps = {
 	 * boolean so a second press reopens the editor after it was dismissed.
 	 */
 	openLinkRequest?: number;
+	/** Incremented by `Alt+F10`: moves focus into the toolbar. */
+	focusRequest?: number;
 };
 
 export type LinkEditorProps = BubbleMenuPanelProps;

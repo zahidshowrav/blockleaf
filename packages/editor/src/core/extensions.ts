@@ -22,6 +22,7 @@ import { Caption, Figure } from './nodes/figure.js';
 import { Image } from './nodes/image.js';
 import { PasteNormalizer } from './paste.js';
 import { TableAccessibility } from './table-a11y.js';
+import { TableCellFormat } from './table-cell-format.js';
 import { TableCommands } from './table-commands.js';
 import { TableResize } from './table-resize.js';
 import { TextAlignAttribute } from './text-align.js';
@@ -230,6 +231,8 @@ export const createExtensions = (
 		TableResize,
 		// Moving rows and columns.
 		TableCommands,
+		// A cell's background colour.
+		TableCellFormat,
 		Figure,
 		Caption,
 		UniqueID.configure({

@@ -141,3 +141,27 @@ export const ArrowRightIcon = (props: IconProps) => (
 		<path d="M5 12h14M12 5l7 7-7 7" />
 	</svg>
 );
+
+export const CellColorIcon = (props: IconProps) => (
+	<svg
+		{...strokeProps}
+		{...props}
+	>
+		<rect
+			x="3"
+			y="3"
+			width="18"
+			height="18"
+			rx="2"
+		/>
+		<path d="M3 12h18M12 3v18" />
+		<rect
+			x="12"
+			y="12"
+			width="9"
+			height="9"
+			fill="currentColor"
+			stroke="none"
+		/>
+	</svg>
+);

@@ -1,5 +1,6 @@
 import {
 	useCallback,
+	useEffect,
 	useMemo,
 	useRef,
 	useState,
@@ -128,7 +129,8 @@ export const BubbleMenu = ({
 	panel,
 	labels = defaultLabels,
 	label,
-	openLinkRequest = 0
+	openLinkRequest = 0,
+	focusRequest = 0
 }: BubbleMenuProps) => {
 	const [openPanelId, setOpenPanelId] = useState<string | null>(null);
 	const [focusedIndex, setFocusedIndex] = useState(0);
@@ -216,6 +218,30 @@ export const BubbleMenu = ({
 		},
 		[buttonCount, activeIndex, moveFocus, editor]
 	);
+
+	// `Alt+F10`. The menu may only just be appearing — the selection that
+	// shows it was set by the same key — so the focus is retried for a few
+	// frames until the toolbar is on screen.
+	useEffect(() => {
+		if (focusRequest === 0) return;
+		let frame = 0;
+		let tries = 0;
+		const attempt = () => {
+			const button =
+				toolbarRef.current?.querySelector<HTMLButtonElement>(
+					'[data-bubble-button][tabindex="0"]'
+				) ??
+				toolbarRef.current?.querySelector<HTMLButtonElement>(
+					'[data-bubble-button]'
+				);
+			button?.focus();
+			if (button && button.ownerDocument.activeElement === button) return;
+			tries += 1;
+			if (tries < 30) frame = requestAnimationFrame(attempt);
+		};
+		attempt();
+		return () => cancelAnimationFrame(frame);
+	}, [focusRequest]);
 
 	const closePanel = useCallback(() => {
 		pendingFocusRef.current = openPanelId;

@@ -396,6 +396,7 @@ const TableHeader: NodeRenderer = ({ node, parent, dir, children }) => (
 		colSpan={colspan(node) > 1 ? colspan(node) : undefined}
 		rowSpan={rowspan(node) > 1 ? rowspan(node) : undefined}
 		scope={allHeaders(parent) ? 'col' : 'row'}
+		{...blockStyle(node)}
 		dir={dir}
 	>
 		{children}
@@ -406,6 +407,7 @@ const TableCell: NodeRenderer = ({ node, dir, children }) => (
 	<td
 		colSpan={colspan(node) > 1 ? colspan(node) : undefined}
 		rowSpan={rowspan(node) > 1 ? rowspan(node) : undefined}
+		{...blockStyle(node)}
 		dir={dir}
 	>
 		{children}

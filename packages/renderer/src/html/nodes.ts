@@ -500,6 +500,7 @@ export const createHtmlNodes = (
 				colspan: colspan(node) > 1 ? colspan(node) : undefined,
 				rowspan: rowspan(node) > 1 ? rowspan(node) : undefined,
 				scope: allHeaders(parent) ? 'col' : 'row',
+				...blockStyle(node),
 				dir
 			},
 			children
@@ -511,6 +512,7 @@ export const createHtmlNodes = (
 			{
 				colspan: colspan(node) > 1 ? colspan(node) : undefined,
 				rowspan: rowspan(node) > 1 ? rowspan(node) : undefined,
+				...blockStyle(node),
 				dir
 			},
 			children

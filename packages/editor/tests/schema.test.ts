@@ -570,7 +570,8 @@ describe('document schema', () => {
 									attrs: {
 										colspan: 1,
 										rowspan: 1,
-										colwidth: [150]
+										colwidth: [150],
+										backgroundColor: 'blue'
 									},
 									content: [
 										{

@@ -20,6 +20,7 @@ import {
 } from '../bubble-menu/index.js';
 import { TrashIcon } from '../drag-handle/icons.js';
 import { whenNodeExists } from '../schema-guard.js';
+import { cellColorPanel } from './cell-color-panel.js';
 
 export const CELL_MENU_PLUGIN_KEY = 'blockleafCellMenu';
 
@@ -136,6 +137,12 @@ export const createCellMenuExtension = ({
 	actions
 }: CellMenuOptions = {}) =>
 	createBubbleMenuExtension({
+		panel: [cellColorPanel(labels)],
+		// `Alt+F10` with the caret in a cell selects that cell, so the
+		// keyboard reaches the cell menu without a pointer.
+		prepareFocus: (editor) =>
+			isCellSelection(editor.state.selection) ||
+			('selectCell' in editor.commands && editor.commands.selectCell()),
 		// Resolved here rather than handed on: the generic bubble extension
 		// would fall back to the text toolbar's actions, not the cell's.
 		actions: resolveBubbleActions(actions, createCellActions(labels.table)),
