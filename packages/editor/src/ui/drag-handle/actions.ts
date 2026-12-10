@@ -37,7 +37,7 @@ import {
 	TaskListIcon,
 	TextIcon
 } from '../slash-menu/icons.js';
-import { CaptionIcon } from '../table-controls/icons.js';
+import { CaptionIcon, EqualWidthsIcon } from '../table-controls/icons.js';
 
 /** Puts the cursor inside the block so the node commands act on the right one. */
 const focusBlock = (editor: Editor, pos: number) =>
@@ -85,6 +85,14 @@ const tableBlock = (
 const canCaptionTables = (editor: Editor) =>
 	FIGURE_NODE in editor.schema.nodes &&
 	'toggleTableCaption' in editor.commands;
+
+/** Where the table of a table block starts: the block, or inside its figure. */
+const tablePos = (editor: Editor, pos: number): number | null => {
+	const kind = tableBlock(editor, pos);
+	if (kind === 'plain') return pos;
+	if (kind === 'captioned') return pos + 1;
+	return null;
+};
 
 /**
  * Adds or removes the caption of the table block at `pos`. The caret goes
@@ -362,6 +370,25 @@ export const createBlockActions = (
 		isAvailable: (editor, pos) =>
 			canCaptionTables(editor) && tableBlock(editor, pos) === 'captioned',
 		run: toggleTableCaption
+	},
+	{
+		id: 'equal-column-widths',
+		title: labels.actions['equal-column-widths'],
+		group: labels.groups.actions,
+		icon: EqualWidthsIcon,
+		isAvailable: (editor, pos) => {
+			const table = tablePos(editor, pos);
+			return (
+				table !== null &&
+				'equalColumnWidths' in editor.commands &&
+				editor.can().equalColumnWidths(table)
+			);
+		},
+		run: (editor, pos) => {
+			const table = tablePos(editor, pos);
+			if (table === null) return;
+			editor.chain().focus().equalColumnWidths(table).run();
+		}
 	},
 	{
 		id: 'delete',

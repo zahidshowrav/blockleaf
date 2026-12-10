@@ -71,6 +71,7 @@ describe('Block actions (CH-03)', () => {
 			'duplicate',
 			'add-caption',
 			'remove-caption',
+			'equal-column-widths',
 			'delete'
 		]);
 	});
@@ -210,6 +211,31 @@ describe('Block actions (CH-03)', () => {
 			find('remove-caption')?.run(editor, figure);
 			expect(tableIndex(editor, 'figure')).toBe(-1);
 			expect(tableIndex(editor, 'table')).toBeGreaterThan(-1);
+		});
+
+		it('makes the columns equal again, with or without a caption', () => {
+			const editor = tableEditor();
+			const pos = blockPos(editor, tableIndex(editor, 'table'));
+			expect(shown(editor, pos)).not.toContain('equal-column-widths');
+
+			const widths = (name: string) => {
+				const node = editor.state.doc.child(tableIndex(editor, name));
+				const table = name === 'table' ? node : node.firstChild!;
+				return table.firstChild!.firstChild!.attrs.colwidth as unknown;
+			};
+			editor.commands.command(({ tr }) => {
+				tr.setNodeAttribute(pos + 2, 'colwidth', [200]);
+				return true;
+			});
+			expect(widths('table')).toEqual([200]);
+			expect(shown(editor, pos)).toContain('equal-column-widths');
+
+			find('add-caption')?.run(editor, pos);
+			const figure = blockPos(editor, tableIndex(editor, 'figure'));
+			expect(shown(editor, figure)).toContain('equal-column-widths');
+			find('equal-column-widths')?.run(editor, figure);
+			expect(widths('figure')).toBeNull();
+			expect(shown(editor, figure)).not.toContain('equal-column-widths');
 		});
 
 		it('offers no caption entries on a paragraph', () => {
