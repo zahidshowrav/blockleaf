@@ -18,6 +18,11 @@ export type TableAction = {
 	title: string;
 	/** Which handle menu it appears in. */
 	axis: TableAxis | 'both';
+	/**
+	 * Entries with the same group sit together. The menu draws a line
+	 * between two neighbours whose groups differ.
+	 */
+	group?: string;
 	icon?: ReactNode | ComponentType<IconProps> | (() => ReactNode);
 	/** Hides the entry when the command cannot run on this selection. */
 	isAvailable?: (editor: Editor) => boolean;

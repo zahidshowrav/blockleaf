@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { Fragment, useEffect, useRef, useState } from 'react';
 
 import { actionsForAxis } from './actions.js';
 import type { TableAction, TableMenuProps } from './types.js';
@@ -92,28 +92,36 @@ export const TableMenu = ({
 			onKeyDown={onKeyDown}
 		>
 			{visible.map((action, index) => (
-				<button
-					key={action.id}
-					id={`blockleaf-table-action-${action.id}`}
-					type="button"
-					role="menuitem"
-					data-active={index === activeIndex}
-					data-danger={action.danger ? '' : undefined}
-					tabIndex={-1}
-					className="blockleaf-table-menu__item"
-					onClick={() => runAction(index)}
-					onMouseEnter={() => setActiveIndex(index)}
-				>
-					{action.icon && (
-						<span
-							className="blockleaf-table-menu__icon"
-							aria-hidden="true"
-						>
-							{renderIcon(action.icon)}
-						</span>
-					)}
-					<span>{action.title}</span>
-				</button>
+				<Fragment key={action.id}>
+					{index > 0 &&
+						action.group !== visible[index - 1]?.group && (
+							<div
+								role="separator"
+								className="blockleaf-table-menu__separator"
+							/>
+						)}
+					<button
+						id={`blockleaf-table-action-${action.id}`}
+						type="button"
+						role="menuitem"
+						data-active={index === activeIndex}
+						data-danger={action.danger ? '' : undefined}
+						tabIndex={-1}
+						className="blockleaf-table-menu__item"
+						onClick={() => runAction(index)}
+						onMouseEnter={() => setActiveIndex(index)}
+					>
+						{action.icon && (
+							<span
+								className="blockleaf-table-menu__icon"
+								aria-hidden="true"
+							>
+								{renderIcon(action.icon)}
+							</span>
+						)}
+						<span>{action.title}</span>
+					</button>
+				</Fragment>
 			))}
 		</div>
 	);

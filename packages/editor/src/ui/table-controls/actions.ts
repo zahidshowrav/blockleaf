@@ -34,6 +34,7 @@ export const createTableActions = (
 		id: 'add-row-before',
 		title: labels.actions['add-row-before'],
 		axis: 'row',
+		group: 'insert',
 		icon: InsertAboveIcon,
 		isAvailable: whenNodeExists('table', (editor) =>
 			editor.can().addRowBefore()
@@ -44,6 +45,7 @@ export const createTableActions = (
 		id: 'add-row-after',
 		title: labels.actions['add-row-after'],
 		axis: 'row',
+		group: 'insert',
 		icon: InsertBelowIcon,
 		isAvailable: whenNodeExists('table', (editor) =>
 			editor.can().addRowAfter()
@@ -54,6 +56,7 @@ export const createTableActions = (
 		id: 'add-column-before',
 		title: labels.actions['add-column-before'],
 		axis: 'column',
+		group: 'insert',
 		icon: InsertLeftIcon,
 		isAvailable: whenNodeExists('table', (editor) =>
 			editor.can().addColumnBefore()
@@ -64,6 +67,7 @@ export const createTableActions = (
 		id: 'add-column-after',
 		title: labels.actions['add-column-after'],
 		axis: 'column',
+		group: 'insert',
 		icon: InsertRightIcon,
 		isAvailable: whenNodeExists('table', (editor) =>
 			editor.can().addColumnAfter()
@@ -74,6 +78,7 @@ export const createTableActions = (
 		id: 'move-row-up',
 		title: labels.actions['move-row-up'],
 		axis: 'row',
+		group: 'move',
 		icon: ArrowUpIcon,
 		isAvailable: (editor) => canMoveRow(editor, -1),
 		run: (editor) => moveRow(editor, -1)
@@ -82,6 +87,7 @@ export const createTableActions = (
 		id: 'move-row-down',
 		title: labels.actions['move-row-down'],
 		axis: 'row',
+		group: 'move',
 		icon: ArrowDownIcon,
 		isAvailable: (editor) => canMoveRow(editor, 1),
 		run: (editor) => moveRow(editor, 1)
@@ -90,6 +96,7 @@ export const createTableActions = (
 		id: 'move-column-left',
 		title: labels.actions['move-column-left'],
 		axis: 'column',
+		group: 'move',
 		icon: ArrowLeftIcon,
 		isAvailable: (editor) => canMoveColumn(editor, -1),
 		run: (editor) => moveColumn(editor, -1)
@@ -98,6 +105,7 @@ export const createTableActions = (
 		id: 'move-column-right',
 		title: labels.actions['move-column-right'],
 		axis: 'column',
+		group: 'move',
 		icon: ArrowRightIcon,
 		isAvailable: (editor) => canMoveColumn(editor, 1),
 		run: (editor) => moveColumn(editor, 1)
@@ -106,6 +114,7 @@ export const createTableActions = (
 		id: 'equal-column-widths',
 		title: labels.actions['equal-column-widths'],
 		axis: 'column',
+		group: 'layout',
 		icon: EqualWidthsIcon,
 		isAvailable: (editor) =>
 			'equalColumnWidths' in editor.commands &&
@@ -116,6 +125,7 @@ export const createTableActions = (
 		id: 'toggle-header-row',
 		title: labels.actions['toggle-header-row'],
 		axis: 'row',
+		group: 'layout',
 		icon: HeaderIcon,
 		isAvailable: whenNodeExists('table', (editor) =>
 			editor.can().toggleHeaderRow()
@@ -126,6 +136,7 @@ export const createTableActions = (
 		id: 'toggle-header-column',
 		title: labels.actions['toggle-header-column'],
 		axis: 'column',
+		group: 'layout',
 		icon: HeaderIcon,
 		isAvailable: whenNodeExists('table', (editor) =>
 			editor.can().toggleHeaderColumn()
@@ -136,6 +147,7 @@ export const createTableActions = (
 		id: 'merge-cells',
 		title: labels.actions['merge-cells'],
 		axis: 'both',
+		group: 'cells',
 		icon: MergeIcon,
 		isAvailable: whenNodeExists('table', (editor) =>
 			editor.can().mergeCells()
@@ -146,6 +158,7 @@ export const createTableActions = (
 		id: 'split-cell',
 		title: labels.actions['split-cell'],
 		axis: 'both',
+		group: 'cells',
 		icon: SplitIcon,
 		isAvailable: whenNodeExists('table', (editor) =>
 			editor.can().splitCell()
@@ -156,6 +169,7 @@ export const createTableActions = (
 		id: 'delete-row',
 		title: labels.actions['delete-row'],
 		axis: 'row',
+		group: 'delete',
 		icon: TrashIcon,
 		danger: true,
 		isAvailable: whenNodeExists('table', (editor) =>
@@ -167,6 +181,7 @@ export const createTableActions = (
 		id: 'delete-column',
 		title: labels.actions['delete-column'],
 		axis: 'column',
+		group: 'delete',
 		icon: TrashIcon,
 		danger: true,
 		isAvailable: whenNodeExists('table', (editor) =>
