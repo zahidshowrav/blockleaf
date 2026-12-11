@@ -23,7 +23,6 @@ import {
 	rowspan,
 	tableColumns,
 	tableWidth,
-	isFullWidthTable,
 	tableRows,
 	textAlign,
 	blockBackground,
@@ -423,7 +422,7 @@ export const createHtmlNodes = (
 		const rows = tableRows(node);
 		const columns = tableColumns(node);
 		const headerCount = headerRowCount(rows);
-		const full = isFullWidthTable(node);
+		const full = node.attrs?.width === 'full';
 		const size = tableWidth(columns, full);
 
 		const renderRows = (slice: RenderableNode[]) =>
@@ -434,13 +433,12 @@ export const createHtmlNodes = (
 					'colgroup',
 					{},
 					columns
-						.map((column) =>
-							voidElement('col', {
-								style: tableColumnWidth(column, full)
-									? `width: ${tableColumnWidth(column, full)}`
-									: undefined
-							})
-						)
+						.map((column) => {
+							const width = tableColumnWidth(column, full);
+							return voidElement('col', {
+								style: width && `width: ${width}`
+							});
+						})
 						.join('')
 				)
 			: '';
@@ -472,11 +470,12 @@ export const createHtmlNodes = (
 				{
 					'data-id': blockId(node),
 					'data-width': full ? 'full' : undefined,
-					style: !size
-						? undefined
-						: size.minWidth
-							? `width: ${size.width}; min-width: ${size.minWidth}`
-							: `width: ${size.width}`
+					style:
+						size &&
+						`width: ${size.width}` +
+							(size.minWidth
+								? `; min-width: ${size.minWidth}`
+								: '')
 				},
 				colgroup + head + body
 			)

@@ -451,10 +451,6 @@ export const tableColumns = (table: RenderableNode): TableColumn[] => {
 	return columns;
 };
 
-/** Whether the table fills its container, rather than its columns' width. */
-export const isFullWidthTable = (table: RenderableNode): boolean =>
-	table.attrs?.width === 'full';
-
 /**
  * The table's own width, as the editor draws it. A table is the sum of its
  * columns, each one without a stored width at the default width. A
@@ -472,18 +468,13 @@ export const tableWidth = (
 		if (column.width === undefined) unset += 1;
 		else pixels += column.width;
 	}
-	if (full) {
-		return {
-			width: '100%',
-			minWidth: `${pixels + unset * MIN_COLUMN_WIDTH}px`
-		};
-	}
-	return {
-		width:
-			unset === 0
-				? `${pixels}px`
-				: `calc(${pixels}px + ${unset} * ${DEFAULT_COLUMN_WIDTH})`
-	};
+	return full
+		? { width: '100%', minWidth: `${pixels + unset * MIN_COLUMN_WIDTH}px` }
+		: {
+				width: unset
+					? `calc(${pixels}px + ${unset} * ${DEFAULT_COLUMN_WIDTH})`
+					: `${pixels}px`
+			};
 };
 
 /**

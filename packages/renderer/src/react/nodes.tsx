@@ -23,7 +23,6 @@ import {
 	rowspan,
 	tableColumns,
 	tableWidth,
-	isFullWidthTable,
 	tableColumnWidth,
 	tableRows,
 	textAlign,
@@ -333,7 +332,7 @@ export const tableRenderer =
 		const rows = tableRows(node);
 		const columns = tableColumns(node);
 		const headerCount = headerRowCount(rows);
-		const full = isFullWidthTable(node);
+		const full = node.attrs?.width === 'full';
 		const size = tableWidth(columns, full);
 
 		const renderRows = (slice: RenderableNode[]) =>
