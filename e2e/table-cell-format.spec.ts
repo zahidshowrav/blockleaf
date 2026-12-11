@@ -170,51 +170,104 @@ test.describe('formatting a whole row or column', () => {
 	const COLUMN_HANDLE =
 		'.blockleaf-table-controls__handle[data-axis="column"]';
 
-	test('the row handle selects the row, and the cell menu bolds all of it', async ({
+	test('the row menu colours the whole row, then puts the caret back', async ({
 		page
 	}) => {
 		await openTable(page, 'b2');
 		await page.locator(ROW_HANDLE).click();
-		await expect(
-			page.getByRole('menu', { name: 'Row actions' })
-		).toBeVisible();
+		const menu = page.getByRole('menu', { name: 'Row actions' });
+		await expect(menu).toBeVisible();
 		await expect(page.locator(`${EDITOR} .selectedCell`)).toHaveCount(3);
-		// The cell menu waits while the row menu is open.
+		// The cell menu stays away while the row menu is open.
 		await expect(toolbar(page)).toBeHidden();
 
-		await page.keyboard.press('Escape');
-		await expect(toolbar(page)).toBeVisible();
-		await toolbar(page).getByRole('button', { name: 'Bold' }).click();
+		await menu.getByRole('menuitem', { name: 'Cell color' }).click();
+		await page
+			.getByRole('radiogroup', { name: 'Cell color' })
+			.getByRole('radio', { name: 'Yellow' })
+			.click();
 
 		for (const name of ['b1', 'b2', 'b3']) {
-			await expect(cell(page, name).locator('strong')).toHaveText(name);
+			await expect(cell(page, name)).toHaveAttribute(
+				'data-background',
+				'yellow'
+			);
 		}
-		await expect(cell(page, 'a2').locator('strong')).toHaveCount(0);
+		await expect(cell(page, 'a2')).not.toHaveAttribute(
+			'data-background',
+			/.*/
+		);
+		// Done: no row left selected, and no cell menu popping up over it.
+		await expect(menu).toBeHidden();
+		await expect(page.locator(`${EDITOR} .selectedCell`)).toHaveCount(0);
+		await expect(toolbar(page)).toBeHidden();
+		await caretIn(page, 'b2');
 	});
 
-	test('the column menu from the keyboard selects the column for the cell menu', async ({
+	test('the column menu aligns the whole column from the keyboard', async ({
 		page
 	}) => {
 		await openTable(page, 'b2');
 		await expect(page.locator(COLUMN_HANDLE)).toBeVisible();
 		await page.keyboard.press('ControlOrMeta+Alt+c');
-		await expect(
-			page.getByRole('menu', { name: 'Column actions' })
-		).toBeFocused();
-		await page.keyboard.press('Escape');
+		const menu = page.getByRole('menu', { name: 'Column actions' });
+		await expect(menu).toBeFocused();
 		await expect(page.locator(`${EDITOR} .selectedCell`)).toHaveCount(3);
-		// Focus goes back to the document a frame after the menu closes.
-		await expect(page.locator(EDITOR)).toBeFocused();
 
-		await page.keyboard.press('Alt+F10');
-		await expect(toolbar(page).locator(':focus')).toHaveCount(1);
+		// Cell color, then Align, which opens its panel in place.
+		await page.keyboard.press('ArrowDown');
+		await page.keyboard.press('Enter');
+		const horizontal = page.getByRole('radiogroup', { name: 'Horizontal' });
+		await expect(horizontal.locator(':focus')).toHaveCount(1);
 		await page.keyboard.press('ArrowRight');
 		await expect(
-			toolbar(page).getByRole('button', { name: 'Italic' })
+			horizontal.getByRole('radio', { name: 'Center' })
 		).toBeFocused();
 		await page.keyboard.press('Enter');
+
 		for (const name of ['a2', 'b2', 'c2']) {
-			await expect(cell(page, name).locator('em')).toHaveText(name);
+			await expect(cell(page, name).locator('p')).toHaveCSS(
+				'text-align',
+				'center'
+			);
 		}
+		await expect(cell(page, 'b1').locator('p')).not.toHaveCSS(
+			'text-align',
+			'center'
+		);
+		await expect(menu).toBeHidden();
+		await expect(page.locator(EDITOR)).toBeFocused();
+		await caretIn(page, 'b2');
+	});
+
+	test('the cell menu sits clear of the column handle and above it', async ({
+		page
+	}) => {
+		await openTable(page);
+		const from = (await cell(page, 'a1').boundingBox())!;
+		const to = (await cell(page, 'a2').boundingBox())!;
+		await page.mouse.move(from.x + 8, from.y + from.height / 2);
+		await page.mouse.down();
+		await page.mouse.move(to.x + 8, to.y + to.height / 2, { steps: 8 });
+		await page.mouse.up();
+		await expect(toolbar(page)).toBeVisible();
+
+		const menu = (await toolbar(page).boundingBox())!;
+		const handle = (await page.locator(COLUMN_HANDLE).boundingBox())!;
+		expect(menu.y + menu.height).toBeLessThanOrEqual(handle.y);
+
+		// A panel takes the toolbar's place over the selection, not off to
+		// one side.
+		await toolbar(page).getByRole('button', { name: 'Cell color' }).click();
+		const panel = page.locator('.blockleaf-bubble-menu', {
+			has: page.getByRole('radiogroup', { name: 'Cell color' })
+		});
+		await expect(panel).toBeVisible();
+		await expect(async () => {
+			const box = (await panel.boundingBox())!;
+			const centre = box.x + box.width / 2;
+			const selection = (from.x + to.x + to.width) / 2;
+			expect(Math.abs(centre - selection)).toBeLessThan(4);
+		}).toPass();
 	});
 });

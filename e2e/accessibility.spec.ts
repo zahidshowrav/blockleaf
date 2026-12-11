@@ -163,6 +163,12 @@ test.describe('Chrome accessibility in a real browser', () => {
 		).toBeVisible();
 
 		expect(await violations(page, '.blockleaf-table-menu')).toEqual([]);
+
+		await page.keyboard.press('Enter');
+		await expect(
+			page.getByRole('radiogroup', { name: 'Cell color' })
+		).toBeVisible();
+		expect(await violations(page, '.blockleaf-table-menu')).toEqual([]);
 	});
 
 	test('the cell menu and its colour and align panels have no violations', async ({
@@ -598,10 +604,13 @@ test.describe('A document built without touching the mouse', () => {
 		const menu = page.getByRole('menu', { name: 'Row actions' });
 		await expect(menu).toBeVisible();
 
-		await page.keyboard.press('ArrowDown');
+		// Past Cell color and Align, then "Insert row above", to the second
+		// action: "Insert row below".
+		for (let step = 0; step < 3; step += 1) {
+			await page.keyboard.press('ArrowDown');
+		}
 		await page.keyboard.press('Enter');
 
-		// "Insert row below" was the second entry.
 		await expect(page.locator(`${EDITOR} table tr`)).toHaveCount(4);
 	});
 

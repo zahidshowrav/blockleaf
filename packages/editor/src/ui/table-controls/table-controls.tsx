@@ -90,13 +90,18 @@ export const TableControls = ({
 	const close = useCallback(
 		(refocus = true) => {
 			setOpenAxis(null);
+			// The row or column was selected only for the menu. Its colour
+			// and alignment are in the menu itself, so the caret goes back
+			// rather than leaving a selection the cell toolbar would pop up
+			// over.
+			restoreCaret(editor);
 			onLockChange?.(false);
 			onMenuChange?.(false);
 			// Opened from the document, so focus returns there rather than to
 			// a handle that may be about to move.
 			if (refocus) editor.commands.focus();
-			// The row or column stays selected, so the cell toolbar can
-			// format it now the menu is out of the way.
+			// Tells the cell toolbar to look again, for when the selection
+			// was changed while the menu was open.
 			announceTableMenu(editor, false);
 		},
 		[onLockChange, onMenuChange, editor]

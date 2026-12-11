@@ -70,6 +70,7 @@ export const BubbleMenuExtension =
 				updateDelay: undefined,
 				shouldShow: undefined,
 				appendTo: undefined,
+				offset: undefined,
 				prepareFocus: undefined
 			};
 		},
@@ -137,6 +138,8 @@ export const BubbleMenuExtension =
 				BubbleMenu,
 				{
 					editor: this.editor,
+					// Positioned, and stacked above the table handles.
+					className: 'blockleaf-bubble-menu-root',
 					props: {
 						editor: this.editor,
 						actions,
@@ -150,18 +153,39 @@ export const BubbleMenuExtension =
 				}
 			);
 			storage.renderer = renderer;
+			const pluginKey = this.options.pluginKey ?? BUBBLE_MENU_PLUGIN_KEY;
+			const element = renderer.element as HTMLElement;
+
+			// A panel is a different size from the toolbar it replaces, so the
+			// menu is placed again whenever its size changes; otherwise it
+			// keeps the toolbar's position and lands off to one side.
+			if (typeof ResizeObserver !== 'undefined') {
+				new ResizeObserver(() => {
+					const { view } = this.editor;
+					if (
+						view.isDestroyed ||
+						element.style.visibility !== 'visible'
+					)
+						return;
+					view.dispatch(
+						view.state.tr
+							.setMeta(pluginKey, 'updatePosition')
+							.setMeta('addToHistory', false)
+					);
+				}).observe(element);
+			}
 
 			return [
 				BubbleMenuPlugin({
 					editor: this.editor,
-					element: renderer.element as HTMLElement,
-					pluginKey: this.options.pluginKey ?? BUBBLE_MENU_PLUGIN_KEY,
+					element,
+					pluginKey,
 					updateDelay: this.options.updateDelay,
 					shouldShow: this.options.shouldShow ?? defaultShouldShow,
 					appendTo: this.options.appendTo,
 					options: {
 						placement: 'top',
-						offset: 8,
+						offset: this.options.offset ?? 8,
 						flip: true,
 						shift: { padding: 8 }
 					}

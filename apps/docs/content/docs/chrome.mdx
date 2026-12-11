@@ -209,9 +209,12 @@ import {
 } from '@blockleaf/editor';
 ```
 
-`createBubbleMenuExtension({ actions, link, shouldShow, pluginKey, appendTo })`
+`createBubbleMenuExtension({ actions, link, shouldShow, pluginKey, appendTo, offset })`
 returns the Tiptap extension on its own, for when you are assembling
-`extensions` by hand rather than using `<BlockleafEditor />`.
+`extensions` by hand rather than using `<BlockleafEditor />`. `offset` is
+the gap between the selection and the menu in px, 8 by default. The menu
+places itself again when a panel opens, so a panel sits over the selection
+like the toolbar it replaces.
 
 ---
 
@@ -350,14 +353,16 @@ for that axis.
 | `tableControls` | `true`  | Turns the handles off entirely.                  |
 | `tableActions`  | —       | An array of actions, or `(defaults) => actions`. |
 
-**Row menu:** insert above, insert below, move up, move down, header
-row, merge cells, split cell, delete row.
-**Column menu:** insert left, insert right, move left, move right, equal
-column widths, header column, merge cells, split cell, delete column.
+**Row menu:** cell color, align, insert above, insert below, move up,
+move down, header row, merge cells, split cell, delete row.
+**Column menu:** cell color, align, insert left, insert right, move left,
+move right, equal column widths, header column, merge cells, split cell,
+delete column.
 
-Opening either menu selects its whole row or column, and the selection
-stays once the menu closes, so the [cell menu](#the-cell-menu) can format
-all of it. The two menus act on rows and columns only. The caption and deleting the
+Opening either menu selects its whole row or column while it is open.
+**Cell color** and **Align** open their panels in place of the list and
+apply to all of it; when the menu closes, the caret goes back to its
+cell. The two menus act on rows and columns only. The caption and deleting the
 whole table are in the [block menu](#the-block-menu), since they act on the
 table as one block.
 
@@ -403,8 +408,8 @@ type TableAction = {
 
 ### The cell menu
 
-Select across cells, or open a row or column menu, and a second bubble menu
-appears over the selected cells. It offers bold, italic, underline and
+Select across cells and a second bubble menu appears over them, clear of
+the column handles. It offers bold, italic, underline and
 strikethrough for every selected cell, then merge, split, header cell, insert row or column, and delete row. To delete the whole table, use its
 [block menu](#the-block-menu).
 

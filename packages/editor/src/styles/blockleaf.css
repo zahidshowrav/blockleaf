@@ -453,8 +453,9 @@
 }
 
 /* A block's background colour (PA-23): the text palette, a little inset
-   so the colour does not touch the letters. */
-.blockleaf-editor__content [data-background] {
+   so the colour does not touch the letters. A table cell keeps its own
+   padding and square corners. */
+.blockleaf-editor__content [data-background]:not(td, th) {
 	padding: 2px 6px;
 	border-radius: var(--bl-radius);
 }
@@ -1572,6 +1573,11 @@
  * Bubble menu
  */
 
+/* Tiptap positions this wrapper; the stacking keeps it above the table handles. */
+.blockleaf-bubble-menu-root {
+	z-index: 50;
+}
+
 .blockleaf-bubble-menu {
 	--bl-font-sans: var(--bl-font-body, ui-sans-serif, system-ui, sans-serif);
 	--bl-font-serif: ui-serif, Georgia, Cambria, 'Times New Roman', serif;
@@ -1739,7 +1745,10 @@
 	border: 1px solid var(--bl-bubble-border);
 }
 
-/* A background swatch: the tint behind a letter, as it would look. */
+/*
+ * A background swatch: the tint behind a letter, as it would look. The thin
+ * ring keeps the darker tints visible against a dark menu.
+ */
 .blockleaf-color-panel__background {
 	display: flex;
 	align-items: center;
@@ -1747,6 +1756,7 @@
 	width: 22px;
 	height: 22px;
 	border-radius: 4px;
+	box-shadow: inset 0 0 0 1px rgba(127, 127, 127, 0.35);
 }
 
 /*
@@ -2792,6 +2802,19 @@
 
 .blockleaf-table-menu:focus {
 	outline: none;
+}
+
+/* The colour or alignment panel, opened in place of the menu's list. */
+.blockleaf-table-menu--panel {
+	--bl-bubble-border: var(--bl-table-menu-border);
+	--bl-bubble-hover: var(--bl-table-menu-active);
+
+	width: auto;
+}
+
+/* The arrow on an entry that opens a panel points the reading way. */
+[dir='rtl'] .blockleaf-table-menu__more {
+	transform: scaleX(-1);
 }
 
 .blockleaf-table-menu__item {

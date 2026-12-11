@@ -82,6 +82,8 @@ export type BubbleMenuOptions = {
 	updateDelay?: number;
 	shouldShow?: BubbleMenuShouldShow | null;
 	appendTo?: HTMLElement | (() => HTMLElement);
+	/** The gap between the selection and the menu, in px. Defaults to 8. */
+	offset?: number;
 	/**
 	 * Runs when `Alt+F10` asks for the toolbar, before focus moves into it.
 	 * May change the selection so the toolbar appears. Returns whether the

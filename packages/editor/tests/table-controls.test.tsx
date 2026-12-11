@@ -311,10 +311,58 @@ describe('Table menu', () => {
 		);
 
 		const menu = screen.getByRole('menu');
+		// Past the colour and alignment entries, then the first action.
+		fireEvent.keyDown(menu, { key: 'ArrowDown' });
 		fireEvent.keyDown(menu, { key: 'ArrowDown' });
 		fireEvent.keyDown(menu, { key: 'Enter' });
 
 		expect(shape(editor).cols).toBe(4);
+		expect(onClose).toHaveBeenCalled();
+	});
+
+	it('offers the cell colour and alignment first, as entries that open a panel', () => {
+		const editor = createTableEditor();
+		focusBodyCell(editor);
+
+		render(
+			<TableMenu
+				editor={editor}
+				actions={defaultTableActions}
+				axis="column"
+				onClose={vi.fn()}
+			/>
+		);
+
+		const items = screen.getAllByRole('menuitem');
+		expect(items[0]?.textContent).toBe('Cell color');
+		expect(items[1]?.textContent).toBe('Align');
+		expect(items[0]?.getAttribute('aria-haspopup')).toBe('dialog');
+	});
+
+	it('opens the colour panel in place, and a pick colours the selection and closes', () => {
+		const editor = createTableEditor();
+		focusBodyCell(editor);
+		editor.commands.selectTableAxis('column');
+		const onClose = vi.fn();
+
+		render(
+			<TableMenu
+				editor={editor}
+				actions={defaultTableActions}
+				axis="column"
+				onClose={onClose}
+			/>
+		);
+
+		fireEvent.keyDown(screen.getByRole('menu'), { key: 'ArrowRight' });
+		expect(screen.queryByRole('menu')).toBeNull();
+		fireEvent.click(screen.getByRole('radio', { name: 'Blue' }));
+
+		const colours: unknown[] = [];
+		table(editor)?.forEach((row) =>
+			colours.push(row.firstChild?.attrs.backgroundColor)
+		);
+		expect(colours).toEqual(['blue', 'blue', 'blue']);
 		expect(onClose).toHaveBeenCalled();
 	});
 

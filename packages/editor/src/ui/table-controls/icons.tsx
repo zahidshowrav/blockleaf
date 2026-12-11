@@ -217,3 +217,14 @@ export const FitWidthIcon = (props: IconProps) => (
 		<path d="M4 4v16M20 4v16M8 12h8M10 9l-3 3 3 3M14 9l3 3-3 3" />
 	</svg>
 );
+
+export const ChevronRightIcon = (props: IconProps) => (
+	<svg
+		{...strokeProps}
+		width="14"
+		height="14"
+		{...props}
+	>
+		<path d="m9 18 6-6-6-6" />
+	</svg>
+);

@@ -180,6 +180,9 @@ export const createCellMenuExtension = ({
 		labels,
 		label: labels.table.cellMenu,
 		link: false,
+		// Clear of the column handle that sits just above the table, so the
+		// menu never covers it.
+		offset: 22,
 		pluginKey: CELL_MENU_PLUGIN_KEY,
 		shouldShow: cellMenuShouldShow
 	}).extend({ name: 'cellMenu' });
