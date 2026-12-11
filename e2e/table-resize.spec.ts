@@ -126,6 +126,51 @@ test.describe('resizing a table column', () => {
 		);
 	});
 
+	test('the handles and strips follow the table while a column is dragged', async ({
+		page
+	}) => {
+		const cells = await openTable(page);
+		// The caret in the second column, the drag on the first one's edge,
+		// from a lower row: nothing about the selection or the hover changes.
+		await cells.nth(1).click();
+		const table = page.locator(`${EDITOR} table`);
+		const strip = page.locator('.blockleaf-table-edge[data-edge="column"]');
+		const handle = page.locator(
+			'.blockleaf-table-controls__handle[data-axis="column"]'
+		);
+		const offsets = async () => {
+			const tableBox = (await table.boundingBox())!;
+			const stripBox = (await strip.boundingBox())!;
+			const handleBox = (await handle.boundingBox())!;
+			const cellBox = (await cells.nth(1).boundingBox())!;
+			return [
+				Math.round(stripBox.x - (tableBox.x + tableBox.width)),
+				Math.round(handleBox.x - cellBox.x)
+			];
+		};
+		const box = (await cells.first().boundingBox())!;
+		const x = box.x + box.width - 1;
+		const y = box.y + box.height * 1.5;
+		await page.mouse.move(x - 20, y);
+		await page.mouse.move(x, y);
+		await expect(
+			page.locator(`${HANDLE}[data-hover]`).first()
+		).toBeVisible();
+		const before = await offsets();
+
+		await page.mouse.down();
+		for (let step = 1; step <= 20; step += 1) {
+			await page.mouse.move(x + step * 8, y);
+		}
+		// Still held: nothing is stored yet, and the controls keep up.
+		await expect.poll(offsets).toEqual(before);
+		for (let step = 1; step <= 20; step += 1) {
+			await page.mouse.move(x + 160 - step * 12, y);
+		}
+		await expect.poll(offsets).toEqual(before);
+		await page.mouse.up();
+	});
+
 	test('narrowing a column moves no other column; the table shrinks', async ({
 		page
 	}) => {
