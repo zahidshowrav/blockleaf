@@ -715,7 +715,8 @@ export const tableNodeSchema: z.ZodType<TableNode> = z.object({
 	type: z.literal('table'),
 	attrs: z
 		.object({
-			id: z.string().optional()
+			id: z.string().optional(),
+			width: z.literal('full').nullable().optional()
 		})
 		.optional(),
 	content: z.array(orUnrecognisedNode(tableRowNodeSchema)).optional()

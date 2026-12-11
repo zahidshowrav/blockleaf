@@ -536,7 +536,7 @@ describe('document schema', () => {
 				},
 				{
 					type: 'table' as const,
-					attrs: { id: 'tbl-1' },
+					attrs: { id: 'tbl-1', width: 'full' as const },
 					content: [
 						{
 							type: 'tableRow' as const,

@@ -208,3 +208,12 @@ export const CellAlignIcon = (props: IconProps) => (
 		<path d="M7 9h10M9 13h6M7 17h10" />
 	</svg>
 );
+
+export const FitWidthIcon = (props: IconProps) => (
+	<svg
+		{...strokeProps}
+		{...props}
+	>
+		<path d="M4 4v16M20 4v16M8 12h8M10 9l-3 3 3 3M14 9l3 3-3 3" />
+	</svg>
+);

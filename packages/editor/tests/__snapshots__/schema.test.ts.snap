@@ -546,6 +546,7 @@ exports[`document schema > matches committed schema snapshot fixture (EC-10) 1`]
     {
       "attrs": {
         "id": "tbl-1",
+        "width": "full",
       },
       "content": [
         {

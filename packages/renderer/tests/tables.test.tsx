@@ -214,7 +214,9 @@ describe('spans and widths', () => {
 		for (const html of both(doc)) {
 			expect(html).toContain('<colgroup>');
 			expect(html).toContain('width: 120px');
-			expect(html).toContain('min-width: 25px');
+			expect(html).toContain(
+				'width: var(--bl-table-column-width, 160px)'
+			);
 		}
 	});
 
@@ -239,7 +241,7 @@ describe('spans and widths', () => {
 		}
 	});
 
-	it('sets the table min-width from the column widths, as the editor does', () => {
+	it('draws a column with no width at the default width, and the table as their sum', () => {
 		const doc = table(
 			row(
 				header('A', { colwidth: [120] }),
@@ -248,10 +250,36 @@ describe('spans and widths', () => {
 		);
 
 		for (const html of both(doc)) {
-			expect(html).toContain('min-width: 145px');
+			expect(html).toContain(
+				'<col style="width: var(--bl-table-column-width, 160px);">'
+			);
+			expect(html).toMatch(
+				/<table[^>]*style="width: calc\(120px \+ 1 \* var\(--bl-table-column-width, 160px\)\);?"/
+			);
+			expect(html).not.toContain('data-width');
 		}
+	});
 
-		expect(editorHTML(doc)).toContain('min-width: 145px');
+	it('fills the container for a full-width table, never narrower than its columns', () => {
+		const doc = docOf({
+			type: 'table',
+			attrs: { id: 't', width: 'full' },
+			content: [
+				row(
+					header('A', { colwidth: [120] }),
+					header('B', { colwidth: null })
+				)
+			]
+		});
+
+		const [react = '', html = ''] = both(doc);
+		expect(react).toBe(html);
+		expect(html).toMatch(
+			/<table[^>]*data-width="full"[^>]*style="width: 100%; min-width: 168px;?"/
+		);
+		// A column with no width shares what is left.
+		expect(html).toContain('<col></col>');
+		expect(html).toContain('<col style="width: 120px;">');
 	});
 
 	it('makes the table exactly as wide as its columns once all have a width', () => {
@@ -277,10 +305,10 @@ describe('spans and widths', () => {
 		for (const html of both(doc)) {
 			expect(html).not.toContain('width: 0px');
 			expect(html).toContain('width: 150px');
-			expect(html).toContain('min-width: 175px');
+			expect(html).toContain(
+				'width: calc(150px + 1 * var(--bl-table-column-width, 160px))'
+			);
 		}
-
-		expect(editorHTML(doc)).toContain('min-width: 175px');
 	});
 });
 

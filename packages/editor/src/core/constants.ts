@@ -156,6 +156,9 @@ export const MEDIA_MENU_EXTENSION_NAME = 'mediaMenu';
 /** Resizing and full width for images, videos and embeds. */
 export const MEDIA_RESIZE_EXTENSION_NAME = 'mediaResize';
 
+/** A table's stored width when it fills its container. */
+export const TABLE_FULL_WIDTH = 'full';
+
 /** Moving a table's rows and columns, and the other structure commands. */
 export const TABLE_COMMANDS_EXTENSION_NAME = 'blockleafTableCommands';
 

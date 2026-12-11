@@ -72,6 +72,8 @@ describe('Block actions (CH-03)', () => {
 			'add-caption',
 			'remove-caption',
 			'equal-column-widths',
+			'full-width',
+			'fit-width',
 			'delete'
 		]);
 	});

@@ -416,6 +416,8 @@ export interface TableNode {
 	type: 'table';
 	attrs?: {
 		id?: string;
+		/** Version 2: fills its container. Absent, as wide as its columns. */
+		width?: 'full' | null;
 	};
 	content?: TableRowNode[];
 }

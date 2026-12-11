@@ -23,6 +23,8 @@ import {
 	rowspan,
 	tableColumns,
 	tableWidth,
+	isFullWidthTable,
+	tableColumnWidth,
 	tableRows,
 	textAlign,
 	blockBackground,
@@ -331,7 +333,8 @@ export const tableRenderer =
 		const rows = tableRows(node);
 		const columns = tableColumns(node);
 		const headerCount = headerRowCount(rows);
-		const size = tableWidth(columns);
+		const full = isFullWidthTable(node);
+		const size = tableWidth(columns, full);
 
 		const renderRows = (slice: RenderableNode[]) =>
 			combine(slice.map((row) => renderNode(row, node)));
@@ -351,24 +354,24 @@ export const tableRenderer =
 			>
 				<table
 					data-id={blockId(node)}
-					style={
-						!size
-							? undefined
-							: 'width' in size
-								? { width: `${size.width}px` }
-								: { minWidth: `${size.minWidth}px` }
-					}
+					data-width={full ? 'full' : undefined}
+					style={size}
 				>
 					{columns.length > 0 && (
 						<colgroup>
 							{columns.map((column, index) => (
 								<col
 									key={index}
-									style={{
-										...(column.width !== undefined
-											? { width: `${column.width}px` }
-											: { minWidth: '25px' })
-									}}
+									style={
+										tableColumnWidth(column, full)
+											? {
+													width: tableColumnWidth(
+														column,
+														full
+													)
+												}
+											: undefined
+									}
 								/>
 							))}
 						</colgroup>

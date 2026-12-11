@@ -22,6 +22,8 @@
 	--bl-color-table-border: #e2e8f0;
 	--bl-color-table-header-bg: #f8fafc;
 	--bl-color-danger: #b42318;
+	/* a table column with no width of its own */
+	--bl-table-column-width: 160px;
 
 	/* text colours (PA-05): each at least 4.5:1 on --bl-color-bg */
 	--bl-text-gray: #6b7280;
@@ -776,9 +778,11 @@
 	text-align: end;
 }
 
+/* A table is as wide as its columns: the table view writes each column's
+   width, and the table's, inline. A column with no stored width is
+   `--bl-table-column-width`. A table stored as full width fills its box. */
 .blockleaf-editor__content table {
 	border-collapse: collapse;
-	width: 100%;
 	margin: 1em 0;
 	table-layout: fixed;
 	overflow: hidden;

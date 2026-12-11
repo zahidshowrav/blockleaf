@@ -40,12 +40,34 @@ editor.commands.setColumnWidth(null); // no stored width for this column
 
 To undo every resize at once, open the column menu and choose **Equal column
 widths**. The menu offers it once any column has a width. It takes every
-stored width away, so the columns share the table's width equally again, as
-one undo step. From the keyboard, press `Mod`+`Alt`+`C` to open the menu.
+stored width away, so every column is back at the default width, as one
+undo step. In a [full-width](#table-width) table they share its width
+equally. From the keyboard, press `Mod`+`Alt`+`C` to open the menu.
 
 ```ts
 editor.commands.equalColumnWidths(); // the table the caret is in
 ```
+
+## Table width
+
+A table is as wide as its columns. A column with no stored width is
+`--bl-table-column-width` wide, 160px by default, so a new table starts
+narrow and grows with each column you add. Once it is wider than the page it
+scrolls sideways inside its own box.
+
+To make a table fill the page, open its block menu (the six-dot handle) and
+choose **Full width**. The menu offers it only while the table is narrower
+than the page. **Fit to columns** puts it back. In a full-width table a
+column with a stored width keeps it, and the others share what is left.
+
+```ts
+editor.commands.setTableWidth('full'); // the table the caret is in
+editor.commands.setTableWidth(null); // as wide as its columns again
+```
+
+Tables saved before this release have no stored width, so they now draw at
+their columns' width instead of filling the page. Choose **Full width** on
+any that should fill it.
 
 ## Moving a row or column
 
@@ -170,8 +192,8 @@ the table grows or shrinks by the difference. To keep the other columns where
 they are, the first resize stores the width each column is drawn at, along
 with the new one.
 
-A table with no stored widths fills its container, as it always has. If the
-table is wider than the page, it scrolls sideways inside its own box rather
+A full-width table stores `width: "full"` on the `table` node; any other
+table stores nothing. If the table is wider than the page, it scrolls sideways inside its own box rather
 than squeezing, in the editor and in
 [`@blockleaf/renderer`](./rendering.mdx#a-table-wider-than-the-page) alike.
 

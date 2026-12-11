@@ -96,6 +96,8 @@ export type BlockMenuLabels = {
 		| 'add-caption'
 		| 'remove-caption'
 		| 'equal-column-widths'
+		| 'full-width'
+		| 'fit-width'
 		| 'align-left'
 		| 'align-center'
 		| 'align-right'
@@ -639,6 +641,8 @@ export const defaultLabels: ResolvedLabels = {
 			'add-caption': 'Add caption',
 			'remove-caption': 'Remove caption',
 			'equal-column-widths': 'Equal column widths',
+			'full-width': 'Full width',
+			'fit-width': 'Fit to columns',
 			'align-left': 'Left',
 			'align-center': 'Center',
 			'align-right': 'Right',
