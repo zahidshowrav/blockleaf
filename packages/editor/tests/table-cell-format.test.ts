@@ -6,7 +6,8 @@ import { createExtensions } from '../src/core/extensions.js';
 import {
 	selectedCells,
 	sharedCellAttribute,
-	sharedCellTextAlign
+	sharedCellTextAlign,
+	tableCells
 } from '../src/index.js';
 
 const editors: Editor[] = [];
@@ -156,6 +157,76 @@ describe('cell background colour', () => {
 		expect(
 			selectedCells(editor.state).map((c) => c.node.textContent)
 		).toEqual(['b1']);
+	});
+});
+
+describe('cell text colour', () => {
+	const textColours = (editor: Editor) =>
+		(json(editor).content?.[0]?.content ?? []).map((row) =>
+			(row.content ?? []).map((c) => c.attrs?.textColor ?? null)
+		);
+
+	it('colours the text of every selected cell, and takes it off with null', () => {
+		const editor = open();
+		select(editor, 'a1', 'b1');
+		expect(editor.commands.setCellTextColor('red')).toBe(true);
+		expect(textColours(editor)).toEqual([
+			['red', null],
+			['red', null]
+		]);
+		expect(editor.commands.setCellTextColor('#f00')).toBe(false);
+		editor.commands.setCellTextColor(null);
+		expect(textColours(editor)).toEqual([
+			[null, null],
+			[null, null]
+		]);
+	});
+
+	it('draws the colour through the text palette and reads it back from HTML', () => {
+		const editor = open([grid({ textColor: 'blue' })]);
+		const html = editor.getHTML();
+		expect(html).toContain('data-text-color="blue"');
+		expect(html).toContain('color: var(--bl-text-blue)');
+
+		const copy = new Editor({
+			extensions: createExtensions('standard'),
+			content: html
+		});
+		editors.push(copy);
+		expect(textColours(copy)[1]).toEqual(['blue', 'blue']);
+	});
+});
+
+describe('formatting a whole table', () => {
+	it('reaches every cell of the table at a position, wherever the caret is', () => {
+		const editor = open([
+			grid(),
+			{ type: 'paragraph', content: [{ type: 'text', text: 'after' }] }
+		]);
+		editor.commands.setTextSelection(editor.state.doc.content.size - 2);
+
+		expect(tableCells(editor.state, 0)).toHaveLength(4);
+		expect(editor.commands.setCellBackground('yellow', 0)).toBe(true);
+		expect(editor.commands.setCellTextColor('green', 0)).toBe(true);
+		expect(editor.commands.setCellVerticalAlign('bottom', 0)).toBe(true);
+		expect(editor.commands.setCellTextAlign('right', 0)).toBe(true);
+
+		expect(colours(editor)).toEqual([
+			['yellow', 'yellow'],
+			['yellow', 'yellow']
+		]);
+		expect(sharedCellAttribute(editor.state, 'textColor', 0)).toBe('green');
+		expect(sharedCellAttribute(editor.state, 'verticalAlign', 0)).toBe(
+			'bottom'
+		);
+		expect(sharedCellTextAlign(editor.state, 0)).toBe('right');
+		// Not a table there: nothing to do.
+		expect(
+			editor.commands.setCellBackground(
+				'red',
+				editor.state.doc.content.size - 7
+			)
+		).toBe(false);
 	});
 });
 

@@ -298,7 +298,11 @@ towards the scroll height. Two consequences worth knowing:
 | `↑` / `↓`      | Move through the entries. |
 | `Home` / `End` | First / last entry.       |
 | `Enter`        | Run the focused entry.    |
+| `→`            | Open the entry's submenu. |
 | `Escape`       | Close, running nothing.   |
+
+A table's block menu also offers **Cell color** and **Align**, which open a
+submenu beside the menu and format every cell of the table.
 
 ### Actions
 
@@ -311,11 +315,19 @@ type BlockAction = {
 	isActive?: (editor: Editor, pos: number) => boolean;
 	isAvailable?: (editor: Editor, pos: number) => boolean;
 	danger?: boolean;
+	panel?: ComponentType<BlockActionPanelProps>;
 	run: (editor: Editor, pos: number) => void;
 };
 ```
 
 `pos` is the position _before_ the top-level block the handle points at.
+
+With `panel`, the entry opens that component in a submenu beside the menu
+instead of acting at once, and the menu stays open behind it. The panel gets
+`editor`, `labels`, `pos`, an `onClose` that returns to the menu, `autoFocus`
+(false when it was opened by hovering) and `refocus: false`, which means a
+pick should leave the focus where it is. `run` is still called as the
+submenu opens.
 
 ```tsx
 <BlockleafEditor
@@ -360,9 +372,9 @@ move right, equal column widths, header column, merge cells, split cell,
 delete column.
 
 Opening either menu selects its whole row or column while it is open.
-**Cell color** and **Align** open their panels in place of the list and
-apply to all of it; when the menu closes, the caret goes back to its
-cell. The two menus act on rows and columns only. The caption and deleting the
+**Cell color** (background and text colour) and **Align** open a submenu
+beside the menu, on hover or click, and apply to all of it; the menu stays
+open until you close it, and then the caret goes back to its cell. The two menus act on rows and columns only. The caption and deleting the
 whole table are in the [block menu](#the-block-menu), since they act on the
 table as one block.
 

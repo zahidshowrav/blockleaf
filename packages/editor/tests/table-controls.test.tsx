@@ -1,4 +1,4 @@
-import { fireEvent, render, screen } from '@testing-library/react';
+import { fireEvent, render, screen, within } from '@testing-library/react';
 import { Editor } from '@tiptap/core';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
@@ -339,7 +339,7 @@ describe('Table menu', () => {
 		expect(items[0]?.getAttribute('aria-haspopup')).toBe('dialog');
 	});
 
-	it('opens the colour panel in place, and a pick colours the selection and closes', () => {
+	it('opens the colours beside the menu, which stays; a pick colours the selection', () => {
 		const editor = createTableEditor();
 		focusBodyCell(editor);
 		editor.commands.selectTableAxis('column');
@@ -355,15 +355,41 @@ describe('Table menu', () => {
 		);
 
 		fireEvent.keyDown(screen.getByRole('menu'), { key: 'ArrowRight' });
-		expect(screen.queryByRole('menu')).toBeNull();
-		fireEvent.click(screen.getByRole('radio', { name: 'Blue' }));
-
-		const colours: unknown[] = [];
-		table(editor)?.forEach((row) =>
-			colours.push(row.firstChild?.attrs.backgroundColor)
+		expect(screen.getByRole('menu')).toBeDefined();
+		expect(
+			screen
+				.getByRole('menuitem', { name: 'Cell color' })
+				.getAttribute('aria-expanded')
+		).toBe('true');
+		const submenu = screen.getByRole('dialog', { name: 'Cell color' });
+		fireEvent.click(
+			within(
+				within(submenu).getByRole('radiogroup', { name: 'Background' })
+			).getByRole('radio', { name: 'Blue' })
 		);
-		expect(colours).toEqual(['blue', 'blue', 'blue']);
-		expect(onClose).toHaveBeenCalled();
+		fireEvent.keyDown(screen.getByRole('menu'), { key: 'ArrowRight' });
+		fireEvent.click(
+			within(
+				screen.getByRole('radiogroup', { name: 'Text color' })
+			).getByRole('radio', { name: 'Red' })
+		);
+
+		const cells: unknown[] = [];
+		table(editor)?.forEach((row) =>
+			cells.push([
+				row.firstChild?.attrs.backgroundColor,
+				row.firstChild?.attrs.textColor
+			])
+		);
+		expect(cells).toEqual([
+			['blue', 'red'],
+			['blue', 'red'],
+			['blue', 'red']
+		]);
+		// Back to the menu after each pick; it closes only when asked.
+		expect(screen.queryByRole('dialog')).toBeNull();
+		expect(screen.getByRole('menu')).toBeDefined();
+		expect(onClose).not.toHaveBeenCalled();
 	});
 
 	it('Escape closes without running anything', () => {

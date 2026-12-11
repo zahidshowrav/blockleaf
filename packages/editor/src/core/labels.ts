@@ -98,6 +98,8 @@ export type BlockMenuLabels = {
 		| 'equal-column-widths'
 		| 'full-width'
 		| 'fit-width'
+		| 'cell-color'
+		| 'cell-align'
 		| 'align-left'
 		| 'align-center'
 		| 'align-right'
@@ -146,8 +148,12 @@ export type TableLabels = {
 	addColumn: string;
 	/** The corner where the two strips meet, which adds both. */
 	addRowAndColumn: string;
-	/** The cell menu's button for a cell's background colour, and its group. */
+	/** The menu entry that opens the cell colours. */
 	cellColor: string;
+	/** The group of cell background colours. */
+	cellBackground: string;
+	/** The group of cell text colours. */
+	cellTextColor: string;
 	/** The cell menu's button for alignment. */
 	cellAlign: string;
 	/** The group of left, center and right. */
@@ -643,6 +649,8 @@ export const defaultLabels: ResolvedLabels = {
 			'equal-column-widths': 'Equal column widths',
 			'full-width': 'Full width',
 			'fit-width': 'Fit to columns',
+			'cell-color': 'Cell color',
+			'cell-align': 'Align',
 			'align-left': 'Left',
 			'align-center': 'Center',
 			'align-right': 'Right',
@@ -661,6 +669,8 @@ export const defaultLabels: ResolvedLabels = {
 		addColumn: 'Add column',
 		addRowAndColumn: 'Add row and column',
 		cellColor: 'Cell color',
+		cellBackground: 'Background',
+		cellTextColor: 'Text color',
 		cellAlign: 'Align',
 		horizontalAlign: 'Horizontal',
 		verticalAlign: 'Vertical',

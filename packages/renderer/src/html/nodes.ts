@@ -561,18 +561,21 @@ const blockStyle = (node: RenderableNode) => {
 	return { 'data-background': background, style: style || undefined };
 };
 
-/** A cell's background colour and vertical alignment, as the editor writes them. */
+/** A cell's colours and vertical alignment, as the editor writes them. */
 const cellStyle = (node: RenderableNode) => {
 	const background = blockBackground(node);
+	const color = blockBackground(node, 'textColor');
 	const vertical = cellVerticalAlign(node);
 	const style = [
 		background && `background-color: var(--bl-highlight-${background})`,
+		color && `color: var(--bl-text-${color})`,
 		vertical && `vertical-align: ${vertical}`
 	]
 		.filter(Boolean)
 		.join('; ');
 	return {
 		'data-background': background,
+		'data-text-color': color,
 		'data-vertical-align': vertical,
 		style: style || undefined
 	};

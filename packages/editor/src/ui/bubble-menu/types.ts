@@ -32,6 +32,16 @@ export type BubbleMenuPanelProps = {
 	labels?: ResolvedLabels;
 	/** Returns focus to the toolbar when the panel closes. */
 	onClose: () => void;
+	/**
+	 * Whether the panel takes focus as it opens. Defaults to `true`; a
+	 * submenu opened by hovering leaves focus in its menu.
+	 */
+	autoFocus?: boolean;
+	/**
+	 * Whether a pick puts the focus back in the document. Defaults to
+	 * `true`; a submenu returns it to its menu instead.
+	 */
+	refocus?: boolean;
 };
 
 /**

@@ -166,9 +166,10 @@ test.describe('Chrome accessibility in a real browser', () => {
 
 		await page.keyboard.press('Enter');
 		await expect(
-			page.getByRole('radiogroup', { name: 'Cell color' })
+			page.getByRole('radiogroup', { name: 'Background' })
 		).toBeVisible();
 		expect(await violations(page, '.blockleaf-table-menu')).toEqual([]);
+		expect(await violations(page, '.blockleaf-menu-flyout')).toEqual([]);
 	});
 
 	test('the cell menu and its colour and align panels have no violations', async ({
@@ -184,7 +185,7 @@ test.describe('Chrome accessibility in a real browser', () => {
 
 		await menu.getByRole('button', { name: 'Cell color' }).click();
 		await expect(
-			page.getByRole('radiogroup', { name: 'Cell color' })
+			page.getByRole('radiogroup', { name: 'Background' })
 		).toBeVisible();
 		expect(await violations(page, '.blockleaf-bubble-menu')).toEqual([]);
 		await page.keyboard.press('Escape');

@@ -347,6 +347,23 @@ describe('cell format', () => {
 		expect(html.match(/vertical-align/g)).toHaveLength(4);
 	});
 
+	it('colours the text of a cell through the text palette, in both targets', () => {
+		const doc = table(
+			row(
+				cell('r', { textColor: 'red', backgroundColor: 'yellow' }),
+				cell('x', { textColor: 'red;background:url(x)' })
+			)
+		);
+		const [react = '', html = ''] = both(doc);
+		expect(react).toBe(html);
+		expect(html).toContain('data-text-color="red"');
+		expect(html).toContain(
+			'background-color: var(--bl-highlight-yellow); color: var(--bl-text-red)'
+		);
+		expect(html.match(/data-text-color/g)).toHaveLength(1);
+		expect(html).not.toContain('url(');
+	});
+
 	it('drops a colour that is not a token', () => {
 		const doc = table(row(cell('x', { backgroundColor: 'red;color:x' })));
 		for (const html of both(doc)) {

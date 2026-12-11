@@ -42,6 +42,7 @@ export {
 	defaultBlockActions,
 	resolveBlockActions,
 	type BlockAction,
+	type BlockActionPanelProps,
 	type BlockActionGroup,
 	type BlockHandleComponentProps,
 	type BlockHandleProps,

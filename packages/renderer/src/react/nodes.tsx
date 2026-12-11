@@ -65,19 +65,22 @@ const blockStyle = (node: RenderableNode) => {
 	};
 };
 
-/** A cell's background colour and vertical alignment, as the editor writes them. */
+/** A cell's colours and vertical alignment, as the editor writes them. */
 const cellStyle = (node: RenderableNode) => {
 	const background = blockBackground(node);
+	const color = blockBackground(node, 'textColor');
 	const vertical = cellVerticalAlign(node);
 	return {
 		'data-background': background,
+		'data-text-color': color,
 		'data-vertical-align': vertical,
 		style:
-			background || vertical
+			background || color || vertical
 				? {
 						backgroundColor: background
 							? `var(--bl-highlight-${background})`
 							: undefined,
+						color: color ? `var(--bl-text-${color})` : undefined,
 						verticalAlign: vertical
 					}
 				: undefined

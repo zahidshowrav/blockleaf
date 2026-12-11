@@ -2804,15 +2804,40 @@
 	outline: none;
 }
 
-/* The colour or alignment panel, opened in place of the menu's list. */
-.blockleaf-table-menu--panel {
-	--bl-bubble-border: var(--bl-table-menu-border);
-	--bl-bubble-hover: var(--bl-table-menu-active);
+/*
+ * A submenu beside a menu entry: the cell colours or the alignment. Fixed,
+ * so a menu that scrolls does not clip it; above the menu it opens from.
+ */
+.blockleaf-menu-flyout {
+	position: fixed;
+	z-index: 70;
+	pointer-events: auto;
+}
 
-	width: auto;
+/* A heading over one group of a panel. */
+.blockleaf-color-panel__title {
+	padding: 2px 4px 0;
+	color: var(--bl-bubble-muted);
+	font-size: 0.75rem;
+	font-weight: 500;
+}
+
+.blockleaf-color-panel__group + .blockleaf-color-panel__title {
+	margin-top: 2px;
+	padding-top: 6px;
+	border-top: 1px solid var(--bl-bubble-border);
 }
 
 /* The arrow on an entry that opens a panel points the reading way. */
+/* A block menu entry that opens a submenu. */
+.blockleaf-block-menu__more {
+	display: inline-flex;
+	margin-inline-start: auto;
+	padding-inline-start: 12px;
+	color: var(--bl-block-muted);
+}
+
+[dir='rtl'] .blockleaf-block-menu__more,
 [dir='rtl'] .blockleaf-table-menu__more {
 	transform: scaleX(-1);
 }

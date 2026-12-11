@@ -12,7 +12,7 @@ import {
 	DuplicateIcon,
 	TrashIcon
 } from './icons.js';
-import type { BlockAction } from './types.js';
+import type { BlockAction, BlockActionPanelProps } from './types.js';
 import {
 	BLOCK_BACKGROUND_TYPES,
 	FIGURE_NODE,
@@ -39,8 +39,12 @@ import {
 	TaskListIcon,
 	TextIcon
 } from '../slash-menu/icons.js';
+import { CellAlignPanel } from '../table-controls/cell-align-panel.js';
+import { CellColorPanel } from '../table-controls/cell-color-panel.js';
 import {
 	CaptionIcon,
+	CellAlignIcon,
+	CellColorIcon,
 	EqualWidthsIcon,
 	FitWidthIcon
 } from '../table-controls/icons.js';
@@ -112,6 +116,20 @@ const tableHasRoom = (editor: Editor, tablePos: number): boolean => {
 	if (!table) return false;
 	return table.getBoundingClientRect().width < dom.clientWidth - 1;
 };
+
+/** The cell colours, for every cell of the table block at `pos`. */
+const TableColorPanel = ({ pos, ...props }: BlockActionPanelProps) =>
+	createElement(CellColorPanel, {
+		...props,
+		tablePos: tablePos(props.editor, pos) ?? undefined
+	});
+
+/** The cell alignment, for every cell of the table block at `pos`. */
+const TableAlignPanel = ({ pos, ...props }: BlockActionPanelProps) =>
+	createElement(CellAlignPanel, {
+		...props,
+		tablePos: tablePos(props.editor, pos) ?? undefined
+	});
 
 const isFullWidth = (editor: Editor, tablePos: number): boolean =>
 	editor.state.doc.nodeAt(tablePos)?.attrs.width === TABLE_FULL_WIDTH;
@@ -392,6 +410,29 @@ export const createBlockActions = (
 		isAvailable: (editor, pos) =>
 			canCaptionTables(editor) && tableBlock(editor, pos) === 'captioned',
 		run: toggleTableCaption
+	},
+	{
+		id: 'cell-color',
+		title: labels.actions['cell-color'],
+		group: labels.groups.actions,
+		icon: CellColorIcon,
+		isAvailable: (editor, pos) =>
+			tablePos(editor, pos) !== null &&
+			'setCellTextColor' in editor.commands,
+		panel: TableColorPanel,
+		// The submenu does the work; nothing happens as it opens.
+		run: () => undefined
+	},
+	{
+		id: 'cell-align',
+		title: labels.actions['cell-align'],
+		group: labels.groups.actions,
+		icon: CellAlignIcon,
+		isAvailable: (editor, pos) =>
+			tablePos(editor, pos) !== null &&
+			'setCellVerticalAlign' in editor.commands,
+		panel: TableAlignPanel,
+		run: () => undefined
 	},
 	{
 		id: 'equal-column-widths',

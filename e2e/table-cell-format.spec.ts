@@ -54,7 +54,7 @@ test.describe('cell colour', () => {
 
 		await toolbar(page).getByRole('button', { name: 'Cell color' }).click();
 		await page
-			.getByRole('radiogroup', { name: 'Cell color' })
+			.getByRole('radiogroup', { name: 'Background' })
 			.getByRole('radio', { name: 'Yellow' })
 			.click();
 
@@ -93,7 +93,7 @@ test.describe('cell colour', () => {
 			await page.keyboard.press('ArrowRight');
 		}
 		await page.keyboard.press('Enter');
-		const group = page.getByRole('radiogroup', { name: 'Cell color' });
+		const group = page.getByRole('radiogroup', { name: 'Background' });
 		await expect(group).toBeVisible();
 		// The panel claims focus once it mounts; a key before that is lost.
 		await expect(group.locator(':focus')).toHaveCount(1);
@@ -170,7 +170,7 @@ test.describe('formatting a whole row or column', () => {
 	const COLUMN_HANDLE =
 		'.blockleaf-table-controls__handle[data-axis="column"]';
 
-	test('the row menu colours the whole row, then puts the caret back', async ({
+	test('the row menu opens its colours beside it and colours the whole row', async ({
 		page
 	}) => {
 		await openTable(page, 'b2');
@@ -181,10 +181,24 @@ test.describe('formatting a whole row or column', () => {
 		// The cell menu stays away while the row menu is open.
 		await expect(toolbar(page)).toBeHidden();
 
-		await menu.getByRole('menuitem', { name: 'Cell color' }).click();
-		await page
-			.getByRole('radiogroup', { name: 'Cell color' })
+		// Hovering the entry shows its submenu beside the menu, which stays.
+		await menu.getByRole('menuitem', { name: 'Cell color' }).hover();
+		const submenu = page.getByRole('dialog', { name: 'Cell color' });
+		await expect(submenu).toBeVisible();
+		await expect(menu).toBeVisible();
+		const menuBox = (await menu.boundingBox())!;
+		const submenuBox = (await submenu.boundingBox())!;
+		expect(submenuBox.x).toBeGreaterThanOrEqual(menuBox.x + menuBox.width);
+
+		await submenu
+			.getByRole('radiogroup', { name: 'Background' })
 			.getByRole('radio', { name: 'Yellow' })
+			.click();
+		await expect(menu).toBeVisible();
+		await menu.getByRole('menuitem', { name: 'Cell color' }).click();
+		await submenu
+			.getByRole('radiogroup', { name: 'Text color' })
+			.getByRole('radio', { name: 'Red' })
 			.click();
 
 		for (const name of ['b1', 'b2', 'b3']) {
@@ -192,12 +206,20 @@ test.describe('formatting a whole row or column', () => {
 				'data-background',
 				'yellow'
 			);
+			await expect(cell(page, name)).toHaveAttribute(
+				'data-text-color',
+				'red'
+			);
 		}
 		await expect(cell(page, 'a2')).not.toHaveAttribute(
 			'data-background',
 			/.*/
 		);
-		// Done: no row left selected, and no cell menu popping up over it.
+
+		// Closing the menu puts the caret back: no row left selected, and no
+		// cell menu popping up over it.
+		await expect(menu).toBeFocused();
+		await page.keyboard.press('Escape');
 		await expect(menu).toBeHidden();
 		await expect(page.locator(`${EDITOR} .selectedCell`)).toHaveCount(0);
 		await expect(toolbar(page)).toBeHidden();
@@ -214,9 +236,9 @@ test.describe('formatting a whole row or column', () => {
 		await expect(menu).toBeFocused();
 		await expect(page.locator(`${EDITOR} .selectedCell`)).toHaveCount(3);
 
-		// Cell color, then Align, which opens its panel in place.
+		// Cell color, then Align; the right arrow opens its submenu.
 		await page.keyboard.press('ArrowDown');
-		await page.keyboard.press('Enter');
+		await page.keyboard.press('ArrowRight');
 		const horizontal = page.getByRole('radiogroup', { name: 'Horizontal' });
 		await expect(horizontal.locator(':focus')).toHaveCount(1);
 		await page.keyboard.press('ArrowRight');
@@ -235,9 +257,50 @@ test.describe('formatting a whole row or column', () => {
 			'text-align',
 			'center'
 		);
+		// Back in the menu, which closes on Escape.
+		await expect(menu).toBeFocused();
+		await page.keyboard.press('Escape');
 		await expect(menu).toBeHidden();
 		await expect(page.locator(EDITOR)).toBeFocused();
 		await caretIn(page, 'b2');
+	});
+
+	test("the table's block menu colours and aligns every cell", async ({
+		page
+	}) => {
+		await openTable(page, 'b2');
+		await page.keyboard.press('ControlOrMeta+End');
+		const box = (await page.locator(`${EDITOR} table`).boundingBox())!;
+		await page.mouse.move(box.x + 10, box.y + box.height / 2);
+		await page.getByRole('button', { name: 'Block actions' }).click();
+		const menu = page.getByRole('menu', { name: 'Block actions' });
+
+		await menu.getByRole('menuitem', { name: 'Cell color' }).click();
+		await page
+			.getByRole('dialog', { name: 'Cell color' })
+			.getByRole('radiogroup', { name: 'Background' })
+			.getByRole('radio', { name: 'Green' })
+			.click();
+		await menu.getByRole('menuitem', { name: 'Align' }).click();
+		await page
+			.getByRole('dialog', { name: 'Align' })
+			.getByRole('radio', { name: 'Bottom' })
+			.click();
+		await expect(menu).toBeVisible();
+
+		const names = ['a', 'b', 'c'].flatMap((r) =>
+			[1, 2, 3].map((c) => r + c)
+		);
+		for (const name of names) {
+			await expect(cell(page, name)).toHaveAttribute(
+				'data-background',
+				'green'
+			);
+			await expect(cell(page, name)).toHaveCSS(
+				'vertical-align',
+				'bottom'
+			);
+		}
 	});
 
 	test('the cell menu sits clear of the column handle and above it', async ({
@@ -260,7 +323,7 @@ test.describe('formatting a whole row or column', () => {
 		// one side.
 		await toolbar(page).getByRole('button', { name: 'Cell color' }).click();
 		const panel = page.locator('.blockleaf-bubble-menu', {
-			has: page.getByRole('radiogroup', { name: 'Cell color' })
+			has: page.getByRole('radiogroup', { name: 'Background' })
 		});
 		await expect(panel).toBeVisible();
 		await expect(async () => {

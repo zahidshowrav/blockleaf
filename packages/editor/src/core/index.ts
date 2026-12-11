@@ -87,6 +87,7 @@ export {
 	selectedCells,
 	sharedCellAttribute,
 	sharedCellTextAlign,
+	tableCells,
 	type CellVerticalAlignment,
 	type SelectedCell
 } from './table-cell-format.js';

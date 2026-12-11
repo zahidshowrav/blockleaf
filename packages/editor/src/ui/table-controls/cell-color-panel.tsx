@@ -10,18 +10,39 @@ import type {
 	BubbleMenuPanelProps
 } from '../bubble-menu/types.js';
 
+export type CellPanelProps = BubbleMenuPanelProps & {
+	/**
+	 * The table whose every cell the panel formats. Without it, the
+	 * selected cells.
+	 */
+	tablePos?: number;
+};
+
 /**
- * The cell colour panel: "Default" and the nine colour tokens, as one radio
- * group. Picking colours every selected cell and closes.
+ * The cell colour panel: the background, then the text colour, each
+ * "Default" and the nine colour tokens as one radio group. A pick colours
+ * every selected cell and closes.
  */
 export const CellColorPanel = ({
 	editor,
 	labels = defaultLabels,
-	onClose
-}: BubbleMenuPanelProps) => {
-	const current = sharedCellAttribute(editor.state, 'backgroundColor');
+	onClose,
+	autoFocus = true,
+	refocus = true,
+	tablePos
+}: CellPanelProps) => {
+	const chain = useCallback(
+		() => (refocus ? editor.chain().focus() : editor.chain()),
+		[editor, refocus]
+	);
+	const background = sharedCellAttribute(
+		editor.state,
+		'backgroundColor',
+		tablePos
+	);
+	const text = sharedCellAttribute(editor.state, 'textColor', tablePos);
 
-	const options = useMemo<TokenOption[]>(
+	const backgroundOptions = useMemo<TokenOption[]>(
 		() => [
 			{
 				value: null,
@@ -48,36 +69,86 @@ export const CellColorPanel = ({
 		[labels]
 	);
 
-	const pick = useCallback(
+	const textOptions = useMemo<TokenOption[]>(
+		() => [
+			{ value: null, name: labels.textColor.none, content: 'A' },
+			...TEXT_COLORS.map((color) => ({
+				value: color,
+				name: labels.textColor.colors[color],
+				content: (
+					<span
+						aria-hidden="true"
+						style={{
+							color: `var(--bl-text-${color}, currentColor)`
+						}}
+					>
+						A
+					</span>
+				)
+			}))
+		],
+		[labels]
+	);
+
+	const pickBackground = useCallback(
 		(color: string | null) => {
-			editor.chain().focus().setCellBackground(color).run();
+			chain().setCellBackground(color, tablePos).run();
 			onClose();
 		},
-		[editor, onClose]
+		[chain, onClose, tablePos]
+	);
+
+	const pickText = useCallback(
+		(color: string | null) => {
+			chain().setCellTextColor(color, tablePos).run();
+			onClose();
+		},
+		[chain, onClose, tablePos]
 	);
 
 	return (
 		<div className="blockleaf-color-panel">
+			<div
+				className="blockleaf-color-panel__title"
+				aria-hidden="true"
+			>
+				{labels.table.cellBackground}
+			</div>
 			<TokenGroup
-				label={labels.table.cellColor}
-				options={options}
-				current={current}
-				onPick={pick}
+				label={labels.table.cellBackground}
+				options={backgroundOptions}
+				current={background}
+				onPick={pickBackground}
 				onEscape={onClose}
-				autoFocus
+				autoFocus={autoFocus}
+				className="blockleaf-color-panel__group"
+			/>
+			<div
+				className="blockleaf-color-panel__title"
+				aria-hidden="true"
+			>
+				{labels.table.cellTextColor}
+			</div>
+			<TokenGroup
+				label={labels.table.cellTextColor}
+				options={textOptions}
+				current={text}
+				onPick={pickText}
+				onEscape={onClose}
 				className="blockleaf-color-panel__group"
 			/>
 		</div>
 	);
 };
 
-/** The cell menu's colour button, where the cell colour command is loaded. */
+/** The cell menu's colour button, where the cell colour commands are loaded. */
 export const cellColorPanel = (labels: ResolvedLabels): BubbleMenuPanel => ({
 	id: 'cell-color',
 	label: () => labels.table.cellColor,
 	icon: CellColorIcon,
 	isActive: (editor) =>
-		sharedCellAttribute(editor.state, 'backgroundColor') !== null,
-	isAvailable: (editor) => 'setCellBackground' in editor.commands,
+		sharedCellAttribute(editor.state, 'backgroundColor') !== null ||
+		sharedCellAttribute(editor.state, 'textColor') !== null,
+	isAvailable: (editor) => 'setCellTextColor' in editor.commands,
 	component: CellColorPanel
 });

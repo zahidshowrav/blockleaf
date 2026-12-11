@@ -641,9 +641,12 @@ export const cellVerticalAlign = (
 		: undefined;
 };
 
-/** A block's background colour token, or none. */
-export const blockBackground = (node: RenderableNode): string | undefined => {
-	const value = node.attrs?.backgroundColor;
+/** A block's background colour token, or another colour attribute's. */
+export const blockBackground = (
+	node: RenderableNode,
+	name = 'backgroundColor'
+): string | undefined => {
+	const value = node.attrs?.[name];
 	return typeof value === 'string' && STYLE_TOKEN_PATTERN.test(value)
 		? value
 		: undefined;

@@ -1,6 +1,6 @@
 import { Extension } from '@tiptap/core';
 import { type Node as ProseMirrorNode } from '@tiptap/pm/model';
-import { type EditorState } from '@tiptap/pm/state';
+import { type EditorState, type Transaction } from '@tiptap/pm/state';
 import { CellSelection } from '@tiptap/pm/tables';
 
 import { readBlockBackground } from './block-background.js';
@@ -32,22 +32,41 @@ declare module '@tiptap/core' {
 			/**
 			 * Gives the selected cells a background colour, a token such as
 			 * `'yellow'`, or takes it off with `null`. Without a cell
-			 * selection, the cell the caret is in.
+			 * selection, the cell the caret is in. With `tablePos`, every
+			 * cell of the table that starts there.
 			 */
-			setCellBackground: (color: string | null) => ReturnType;
+			setCellBackground: (
+				color: string | null,
+				tablePos?: number
+			) => ReturnType;
+			/**
+			 * Gives the selected cells a text colour, a token such as
+			 * `'red'`, or takes it off with `null`. Text with its own colour
+			 * keeps it. With `tablePos`, every cell of that table.
+			 */
+			setCellTextColor: (
+				color: string | null,
+				tablePos?: number
+			) => ReturnType;
 			/**
 			 * Sets where the selected cells' content sits, top to bottom.
 			 * `'top'` or `null` stores nothing, since the top is the default.
+			 * With `tablePos`, every cell of that table.
 			 */
 			setCellVerticalAlign: (
-				alignment: CellVerticalAlignment | null
+				alignment: CellVerticalAlignment | null,
+				tablePos?: number
 			) => ReturnType;
 			/**
 			 * Aligns every paragraph and heading in the selected cells, or
 			 * with `null` takes their alignment off. The alignment is the
-			 * paragraph's own, so it stays with the text.
+			 * paragraph's own, so it stays with the text. With `tablePos`,
+			 * every cell of that table.
 			 */
-			setCellTextAlign: (alignment: TextAlignment | null) => ReturnType;
+			setCellTextAlign: (
+				alignment: TextAlignment | null,
+				tablePos?: number
+			) => ReturnType;
 			/** Selects the cell the caret is in, as a cell selection. */
 			selectCell: () => ReturnType;
 			/**
@@ -89,16 +108,44 @@ export const selectedCells = (state: EditorState): SelectedCell[] => {
 	return [];
 };
 
+/** Every cell of the table that starts at `tablePos`; empty for no table. */
+export const tableCells = (
+	state: EditorState,
+	tablePos: number
+): SelectedCell[] => {
+	const table = state.doc.nodeAt(tablePos);
+	if (table?.type.spec.tableRole !== 'table') return [];
+	const cells: SelectedCell[] = [];
+	table.descendants((node, offset) => {
+		if (!isCell(node)) return true;
+		cells.push({ node, pos: tablePos + 1 + offset });
+		return false;
+	});
+	return cells;
+};
+
+/**
+ * The cells a cell command acts on: the whole table at `tablePos` when one
+ * is given, else the selected cells.
+ */
+export const targetCells = (
+	state: EditorState,
+	tablePos?: number
+): SelectedCell[] =>
+	tablePos === undefined ? selectedCells(state) : tableCells(state, tablePos);
+
 /**
  * A value every selected cell shares for `name`, or `null` when they differ
- * or none has one. What a menu marks as current.
+ * or none has one. What a menu marks as current. With `tablePos`, every cell
+ * of that table instead.
  */
 export const sharedCellAttribute = (
 	state: EditorState,
-	name: string
+	name: string,
+	tablePos?: number
 ): string | null => {
 	const values = new Set(
-		selectedCells(state).map(({ node }) => {
+		targetCells(state, tablePos).map(({ node }) => {
 			const value: unknown = node.attrs[name];
 			return typeof value === 'string' ? value : null;
 		})
@@ -111,9 +158,12 @@ export const sharedCellAttribute = (
  * The horizontal alignment every paragraph and heading in the selected cells
  * shares, or `null` when they differ or none has one.
  */
-export const sharedCellTextAlign = (state: EditorState): string | null => {
+export const sharedCellTextAlign = (
+	state: EditorState,
+	tablePos?: number
+): string | null => {
 	const values = new Set<string | null>();
-	for (const { node } of selectedCells(state)) {
+	for (const { node } of targetCells(state, tablePos)) {
 		node.descendants((child) => {
 			if (TEXT_ALIGNABLE.has(child.type.name)) {
 				values.add(readTextAlign(child.attrs.textAlign) ?? null);
@@ -125,9 +175,28 @@ export const sharedCellTextAlign = (state: EditorState): string | null => {
 	return values.size === 1 && only !== undefined ? only : null;
 };
 
+/** Sets or clears a colour token on the target cells. */
+const setCellColor = (
+	state: EditorState,
+	tr: Transaction,
+	dispatch: unknown,
+	name: 'backgroundColor' | 'textColor',
+	color: string | null,
+	tablePos: number | undefined
+): boolean => {
+	const value = color === null ? undefined : readBlockBackground(color);
+	if (color !== null && value === undefined) return false;
+	const cells = targetCells(state, tablePos);
+	if (cells.length === 0) return false;
+	if (dispatch) {
+		for (const { pos } of cells) tr.setNodeAttribute(pos, name, value);
+	}
+	return true;
+};
+
 /**
- * A table cell's own format: its background colour and where its content
- * sits, top to bottom. Stored on `tableCell` and `tableHeader`. The colour is
+ * A table cell's own format: its background colour, its text colour and
+ * where its content sits, top to bottom. Stored on `tableCell` and `tableHeader`. The colour is
  * a token drawn through `--bl-highlight-<token>`, the palette a block
  * background uses, so it reads the same in a cell as on a paragraph. Unset,
  * neither is stored. In every preset, so no editor drops a stored value.
@@ -156,6 +225,22 @@ export const TableCellFormat = /* @__PURE__ */ Extension.create({
 								: {};
 						}
 					},
+					textColor: {
+						default: undefined,
+						parseHTML: (element) =>
+							readBlockBackground(element.dataset.textColor),
+						renderHTML: (attributes) => {
+							const color = readBlockBackground(
+								attributes.textColor
+							);
+							return color
+								? {
+										'data-text-color': color,
+										style: `color: var(--bl-text-${color})`
+									}
+								: {};
+						}
+					},
 					verticalAlign: {
 						default: undefined,
 						parseHTML: (element) =>
@@ -180,23 +265,31 @@ export const TableCellFormat = /* @__PURE__ */ Extension.create({
 	addCommands() {
 		return {
 			setCellBackground:
-				(color) =>
-				({ state, tr, dispatch }) => {
-					const value =
-						color === null ? undefined : readBlockBackground(color);
-					if (color !== null && value === undefined) return false;
-					const cells = selectedCells(state);
-					if (cells.length === 0) return false;
-					if (dispatch) {
-						for (const { pos } of cells) {
-							tr.setNodeAttribute(pos, 'backgroundColor', value);
-						}
-					}
-					return true;
-				},
+				(color, tablePos) =>
+				({ state, tr, dispatch }) =>
+					setCellColor(
+						state,
+						tr,
+						dispatch,
+						'backgroundColor',
+						color,
+						tablePos
+					),
+
+			setCellTextColor:
+				(color, tablePos) =>
+				({ state, tr, dispatch }) =>
+					setCellColor(
+						state,
+						tr,
+						dispatch,
+						'textColor',
+						color,
+						tablePos
+					),
 
 			setCellVerticalAlign:
-				(alignment) =>
+				(alignment, tablePos) =>
 				({ state, tr, dispatch }) => {
 					const value =
 						alignment === null || alignment === 'top'
@@ -208,7 +301,7 @@ export const TableCellFormat = /* @__PURE__ */ Extension.create({
 					) {
 						return false;
 					}
-					const cells = selectedCells(state);
+					const cells = targetCells(state, tablePos);
 					if (cells.length === 0) return false;
 					if (dispatch) {
 						for (const { pos } of cells) {
@@ -219,14 +312,14 @@ export const TableCellFormat = /* @__PURE__ */ Extension.create({
 				},
 
 			setCellTextAlign:
-				(alignment) =>
+				(alignment, tablePos) =>
 				({ state, tr, dispatch }) => {
 					const value =
 						alignment === null
 							? undefined
 							: readTextAlign(alignment);
 					if (alignment !== null && value === undefined) return false;
-					const cells = selectedCells(state);
+					const cells = targetCells(state, tablePos);
 					if (cells.length === 0) return false;
 					if (dispatch) {
 						for (const { node, pos } of cells) {

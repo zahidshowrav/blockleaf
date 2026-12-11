@@ -1,5 +1,6 @@
 import { useCallback, useMemo } from 'react';
 
+import type { CellPanelProps } from './cell-color-panel.js';
 import {
 	AlignBottomIcon,
 	AlignMiddleIcon,
@@ -9,16 +10,13 @@ import {
 import { defaultLabels, type ResolvedLabels } from '../../core/labels.js';
 import {
 	readVerticalAlign,
-	selectedCells,
 	sharedCellTextAlign,
+	targetCells,
 	type CellVerticalAlignment
 } from '../../core/table-cell-format.js';
 import type { TextAlignment } from '../../core/text-align.js';
 import { TokenGroup, type TokenOption } from '../bubble-menu/token-group.js';
-import type {
-	BubbleMenuPanel,
-	BubbleMenuPanelProps
-} from '../bubble-menu/types.js';
+import type { BubbleMenuPanel } from '../bubble-menu/types.js';
 import {
 	AlignCenterIcon,
 	AlignLeftIcon,
@@ -33,13 +31,20 @@ import {
 export const CellAlignPanel = ({
 	editor,
 	labels = defaultLabels,
-	onClose
-}: BubbleMenuPanelProps) => {
+	onClose,
+	autoFocus = true,
+	refocus = true,
+	tablePos
+}: CellPanelProps) => {
+	const chain = useCallback(
+		() => (refocus ? editor.chain().focus() : editor.chain()),
+		[editor, refocus]
+	);
 	const names = labels.table.alignments;
-	const horizontal = sharedCellTextAlign(editor.state);
+	const horizontal = sharedCellTextAlign(editor.state, tablePos);
 	// The top is the default, so a cell with no value is at the top.
 	const verticals = new Set(
-		selectedCells(editor.state).map(
+		targetCells(editor.state, tablePos).map(
 			({ node }) => readVerticalAlign(node.attrs.verticalAlign) ?? 'top'
 		)
 	);
@@ -78,26 +83,25 @@ export const CellAlignPanel = ({
 
 	const pickHorizontal = useCallback(
 		(value: string | null) => {
-			editor
-				.chain()
-				.focus()
-				.setCellTextAlign(value as TextAlignment | null)
+			chain()
+				.setCellTextAlign(value as TextAlignment | null, tablePos)
 				.run();
 			onClose();
 		},
-		[editor, onClose]
+		[chain, onClose, tablePos]
 	);
 
 	const pickVertical = useCallback(
 		(value: string | null) => {
-			editor
-				.chain()
-				.focus()
-				.setCellVerticalAlign(value as CellVerticalAlignment | null)
+			chain()
+				.setCellVerticalAlign(
+					value as CellVerticalAlignment | null,
+					tablePos
+				)
 				.run();
 			onClose();
 		},
-		[editor, onClose]
+		[chain, onClose, tablePos]
 	);
 
 	return (
@@ -108,7 +112,7 @@ export const CellAlignPanel = ({
 				current={horizontal}
 				onPick={pickHorizontal}
 				onEscape={onClose}
-				autoFocus
+				autoFocus={autoFocus}
 				className="blockleaf-color-panel__group"
 			/>
 			<TokenGroup
