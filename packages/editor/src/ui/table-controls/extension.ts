@@ -49,14 +49,16 @@ export const TableControlsExtension =
 
 				// The whole row or column, so the menu and then the cell
 				// toolbar act on all of it.
+				// Locked first: selecting the row re-measures the handles, and
+				// they must stay where the menu opens from.
 				storage.menuOpen = true;
+				storage.setLocked?.(true);
 				selectAxis(this.editor, axis);
 				storage.openRequest += 1;
 				storage.renderer.updateProps({
 					openRequest: storage.openRequest,
 					openAxis: axis
 				});
-				storage.setLocked?.(true);
 				return true;
 			};
 

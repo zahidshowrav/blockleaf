@@ -104,10 +104,11 @@ export const TableControls = ({
 
 	const open = useCallback(
 		(axis: TableAxis) => {
+			// Locked before the selection changes, so the handles stay put.
 			onMenuChange?.(true);
+			onLockChange?.(true);
 			selectAxis(editor, axis);
 			setOpenAxis(axis);
-			onLockChange?.(true);
 		},
 		[onLockChange, onMenuChange, editor]
 	);

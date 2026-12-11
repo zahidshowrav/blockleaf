@@ -38,6 +38,13 @@ export const findTableDOM = (view: EditorView): HTMLElement | null => {
 const findCellDOM = (view: EditorView): HTMLElement | null => {
 	const { $anchor } = view.state.selection;
 
+	// A cell selection's anchor sits just before its cell, in the row.
+	const after = $anchor.nodeAfter;
+	if (after && CELL_TYPES.includes(after.type.name)) {
+		const dom = view.nodeDOM($anchor.pos);
+		return dom instanceof HTMLElement ? dom : null;
+	}
+
 	for (let depth = $anchor.depth; depth > 0; depth -= 1) {
 		if (CELL_TYPES.includes($anchor.node(depth).type.name)) {
 			const dom = view.nodeDOM($anchor.before(depth));

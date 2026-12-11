@@ -82,7 +82,10 @@ test.describe('cell colour', () => {
 		await page.keyboard.press('Enter');
 		const group = page.getByRole('radiogroup', { name: 'Cell color' });
 		await expect(group).toBeVisible();
+		// The panel claims focus once it mounts; a key before that is lost.
+		await expect(group.locator(':focus')).toHaveCount(1);
 		await page.keyboard.press('ArrowRight');
+		await expect(group.getByRole('radio', { name: 'Gray' })).toBeFocused();
 		await page.keyboard.press('Enter');
 
 		await expect(cell(page, 'b2')).toHaveAttribute(
@@ -191,6 +194,9 @@ test.describe('formatting a whole row or column', () => {
 		await page.keyboard.press('Alt+F10');
 		await expect(toolbar(page).locator(':focus')).toHaveCount(1);
 		await page.keyboard.press('ArrowRight');
+		await expect(
+			toolbar(page).getByRole('button', { name: 'Italic' })
+		).toBeFocused();
 		await page.keyboard.press('Enter');
 		for (const name of ['a2', 'b2', 'c2']) {
 			await expect(cell(page, name).locator('em')).toHaveText(name);
