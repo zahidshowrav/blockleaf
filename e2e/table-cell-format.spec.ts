@@ -22,6 +22,19 @@ const openTable = async (page: Page, caret = 'b1') => {
 		await page.keyboard.type(name);
 	}
 	await cell(page, caret).click();
+	await caretIn(page, caret);
+};
+
+/**
+ * Waits until the editor has the caret in the cell named like `b2`. A click
+ * moves the browser's caret at once, but the editor reads it a moment later;
+ * a shortcut pressed before that acts on the cell it was in.
+ */
+const caretIn = async (page: Page, name: string) => {
+	const row = 'abc'.indexOf(name[0] ?? '') + 1;
+	await expect(
+		page.getByRole('status').filter({ hasText: /^Row \d/ })
+	).toHaveText(`Row ${row} of 3, column ${name.slice(1)} of 3`);
 };
 
 const cell = (page: Page, text: string) =>
@@ -190,6 +203,8 @@ test.describe('formatting a whole row or column', () => {
 		).toBeFocused();
 		await page.keyboard.press('Escape');
 		await expect(page.locator(`${EDITOR} .selectedCell`)).toHaveCount(3);
+		// Focus goes back to the document a frame after the menu closes.
+		await expect(page.locator(EDITOR)).toBeFocused();
 
 		await page.keyboard.press('Alt+F10');
 		await expect(toolbar(page).locator(':focus')).toHaveCount(1);

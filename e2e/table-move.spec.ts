@@ -12,6 +12,18 @@ const COLUMN_HANDLE = '.blockleaf-table-controls__handle[data-axis="column"]';
 const DROP = '.blockleaf-table-controls__drop';
 
 /** A 3×3 table holding a1 to c3, with the caret in `caret`. */
+/**
+ * Waits until the editor has the caret in the cell named like `b2`. A click
+ * moves the browser's caret at once, but the editor reads it a moment later;
+ * a shortcut pressed before that acts on the cell it was in.
+ */
+const caretIn = async (page: Page, name: string) => {
+	const row = 'abc'.indexOf(name[0] ?? '') + 1;
+	await expect(
+		page.getByRole('status').filter({ hasText: /^Row \d/ })
+	).toHaveText(`Row ${row} of 3, column ${name.slice(1)} of 3`);
+};
+
 const openTable = async (page: Page, caret: string, query = '') => {
 	await page.goto(`/${query}`);
 	await page.locator(EDITOR).click();
@@ -24,6 +36,7 @@ const openTable = async (page: Page, caret: string, query = '') => {
 		await page.keyboard.type(name);
 	}
 	await cellWith(page, caret).click();
+	await caretIn(page, caret);
 	await page.keyboard.press('End');
 	// The controls follow the selection a frame later, and the menu
 	// shortcuts are theirs: wait until they are up.
