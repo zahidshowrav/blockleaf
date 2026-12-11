@@ -24,7 +24,7 @@ Blocks run in the order listed: `SC` → `EC` → `CH` → `MC` → `RD` → `HD
 `HD-10`, `HD-12` to `HD-14` are done; only `HD-11` is left. `FC` is closed: `FC-01` to `FC-05` are done. Both packages are live on npm and the docs
 site is deployed at `blockleaf.dev`. `PA` is closed: `PA-01` to `PA-24` are done.
 
-**Next:** `TB-04`, `TB-05`, `TB-06` and `TB-08`, the rows that share the schema bump. `TB-02`, `TB-03` and `TB-07` (2026-12-09) shipped together in the core: the core grew 2.94 kB to 164.12 kB. `TB-01` (2026-12-09) shipped column resize in the core, after the ceiling moved to 170 kB so every `TB` row can land there (`F35`); the core grew 1.74 kB to 161.18 kB. `PA-17` (2026-11-28) put columns in `./layout` (`F34`); the core grew 0.26 kB, for the two slash items, to 155.47 kB. PA work runs as short stacks of PRs, one per dependency chain (decided 2026-11-23), with the tracker updated once, in each stack's top PR. The early release shipped `PA-01` and `PA-19` as
+**Next:** `TB-09`, renderer scrolling, in its own small PR. `TB-04`, `TB-05`, `TB-06` and `TB-08` (2026-12-11) shipped together in schema v2 with no new bump: the core grew 2.03 kB to 166.15 kB (`TB-04` 0.58, `TB-05` 0.53, `TB-06` 0.46 with the bubble formatting marks, `TB-08` 0.46). `TB-04` stores `backgroundColor`, not the `tone` this table first named, so a cell and a block share one attribute. `TB-08` replaced Tiptap's table view with `BlockleafTableView`, which also clears a `<col>` width a column has lost. Before them, PR #95 tidied the table menus: no "Turn into" on a table, caption items only in the block menu, checkmarks on the header toggles, equal widths in the block menu, and no "Delete table" in the row, column or cell menus. `TB-02`, `TB-03` and `TB-07` (2026-12-09) shipped together in the core: the core grew 2.94 kB to 164.12 kB. `TB-01` (2026-12-09) shipped column resize in the core, after the ceiling moved to 170 kB so every `TB` row can land there (`F35`); the core grew 1.74 kB to 161.18 kB. `PA-17` (2026-11-28) put columns in `./layout` (`F34`); the core grew 0.26 kB, for the two slash items, to 155.47 kB. PA work runs as short stacks of PRs, one per dependency chain (decided 2026-11-23), with the tracker updated once, in each stack's top PR. The early release shipped `PA-01` and `PA-19` as
 editor `0.10.0` and renderer `0.4.0` on 2026-11-22. `PA-02` then moved
 `SCHEMA_VERSION` to 2 on `main` (`F24`), with a migration from 1 that
 changes nothing. Every other `PA` and `TB` task joins version 2 without
@@ -667,11 +667,11 @@ anything that does not fit ships as a subpath after all.
 | TB-01 | Column resize by drag, writing the `colwidth` the schema already stores (`F22`)         | Done        | `94b0ebf` | 2026-12-09 |
 | TB-02 | Move a row or column, from the handles and from the keyboard                            | Done        | `860391b` | 2026-12-09 |
 | TB-03 | Add a column or a row from the table's right and bottom edges, one tap, no menu         | Done        | `82d0e85` | 2026-12-09 |
-| TB-04 | Cell background, stored as a tone token                                                 | Not started | —         | —          |
-| TB-05 | Vertical and horizontal alignment, for a cell or across selected rows and columns       | Not started | —         | —          |
-| TB-06 | Bubble menu on a cell selection — one format applied to every cell in a row or column   | Not started | —         | —          |
+| TB-04 | Cell background, stored as a `backgroundColor` token, as blocks store it                | Done        | `e880022` | 2026-12-11 |
+| TB-05 | Vertical and horizontal alignment, for a cell or across selected rows and columns       | Done        | `a469ef7` | 2026-12-11 |
+| TB-06 | Bubble menu on a cell selection — one format applied to every cell in a row or column   | Done        | `8f88972` | 2026-12-11 |
 | TB-07 | Equal column widths restored in one command, after any column was resized               | Done        | `228b636` | 2026-12-09 |
-| TB-08 | Table width follows its columns, with a named full width; the renderer matches          | Not started | —         | —          |
+| TB-08 | Table width follows its columns, with a named full width; the renderer matches          | Done        | `b496bc1` | 2026-12-11 |
 | TB-09 | Renderer: a wide table scrolls by touch, trackpad and pointer drag, proven in a browser | Not started | —         | —          |
 
 `TB-01` changes nothing in the stored shape. `colwidth` has been in the
