@@ -125,6 +125,22 @@ test.describe('Chrome accessibility in a real browser', () => {
 		);
 	});
 
+	// The browser focuses the scroll box for a double-click on an empty
+	// cell; the editor takes it back so typing still lands, with no ring.
+	test('a double-click in an empty cell keeps the caret in the editor', async ({
+		page
+	}) => {
+		await openEditor(page);
+		await page.keyboard.type('||| ');
+		const empty = page.locator(`${EDITOR} td`).first();
+		await expect(empty).toBeVisible();
+		await empty.dblclick();
+
+		await expect(page.locator(EDITOR)).toBeFocused();
+		await page.keyboard.type('typed');
+		await expect(empty).toHaveText('typed');
+	});
+
 	// A scroll container nobody can focus is one nobody without a pointer can
 	// scroll. prosemirror-tables owns the wrapper, so this is set on the DOM.
 	test('a table sits in a reachable scroll region', async ({ page }) => {

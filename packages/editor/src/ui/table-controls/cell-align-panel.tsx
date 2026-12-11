@@ -130,6 +130,7 @@ export const CellAlignPanel = ({
 /** The cell menu's alignment button, where the cell commands are loaded. */
 export const cellAlignPanel = (labels: ResolvedLabels): BubbleMenuPanel => ({
 	id: 'cell-align',
+	dropdown: true,
 	label: () => labels.table.cellAlign,
 	icon: CellAlignIcon,
 	isAvailable: (editor) => 'setCellVerticalAlign' in editor.commands,

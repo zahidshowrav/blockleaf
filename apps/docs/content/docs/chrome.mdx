@@ -216,6 +216,12 @@ the gap between the selection and the menu in px, 8 by default. The menu
 places itself again when a panel opens, so a panel sits over the selection
 like the toolbar it replaces.
 
+A panel passed as `panel` can set `dropdown: true` instead. Its button then
+shows a small down arrow, and the panel opens below the toolbar, which stays
+on screen. A pick, `Escape`, or a second click on the button closes it and
+puts the focus back on the button; moving the selection closes it too. The
+cell menu's **Cell color** and **Align** work this way.
+
 ---
 
 ## Drag handle and block menu

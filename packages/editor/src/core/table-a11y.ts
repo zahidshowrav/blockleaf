@@ -1,6 +1,11 @@
 import { Extension } from '@tiptap/core';
 import type { Node as ProseMirrorNode, ResolvedPos } from '@tiptap/pm/model';
-import { Plugin, PluginKey, type EditorState } from '@tiptap/pm/state';
+import {
+	Plugin,
+	PluginKey,
+	TextSelection,
+	type EditorState
+} from '@tiptap/pm/state';
 import { TableMap } from '@tiptap/pm/tables';
 import { Decoration, DecorationSet, type EditorView } from '@tiptap/pm/view';
 
@@ -137,6 +142,8 @@ class TableAccessibilityView {
 		this.view = view;
 		this.labels = labels;
 
+		window.addEventListener('pointerup', this.onPointerUp);
+
 		this.live = document.createElement('div');
 		this.live.className = 'blockleaf-table-live';
 		this.live.setAttribute('role', 'status');
@@ -205,7 +212,44 @@ class TableAccessibilityView {
 		this.live.textContent = message;
 	}
 
+	/**
+	 * Hands focus back to the editor when a click gave it to a table's
+	 * scroll box. The box can take focus so a keyboard can scroll it, and
+	 * the browser then also focuses it for a double-click on an empty cell,
+	 * which leaves the caret with nowhere to type and draws a focus ring.
+	 * Done once the pointer is up, when the browser has placed its caret.
+	 */
+	private onPointerUp = () => {
+		const active = this.view.dom.ownerDocument.activeElement;
+		if (!(active instanceof HTMLElement)) return;
+		if (!active.matches(WRAPPER_SELECTOR)) return;
+		const { view } = this;
+		if (!view.dom.contains(active)) return;
+		// The editor ignored the click while it did not have focus, so
+		// where the click put the caret is taken from the browser.
+		const dom = view.dom.ownerDocument.getSelection();
+		if (
+			dom?.anchorNode &&
+			dom.focusNode &&
+			view.dom.contains(dom.anchorNode)
+		) {
+			const { doc } = view.state;
+			const anchor = view.posAtDOM(dom.anchorNode, dom.anchorOffset);
+			const head = view.posAtDOM(dom.focusNode, dom.focusOffset);
+			view.dispatch(
+				view.state.tr.setSelection(
+					TextSelection.between(
+						doc.resolve(anchor),
+						doc.resolve(head)
+					)
+				)
+			);
+		}
+		view.focus();
+	};
+
 	destroy() {
+		window.removeEventListener('pointerup', this.onPointerUp);
 		this.live.remove();
 	}
 }

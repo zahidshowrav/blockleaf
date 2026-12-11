@@ -45,7 +45,8 @@ export type BubbleMenuPanelProps = {
 };
 
 /**
- * A field that replaces the toolbar until it is dismissed.
+ * A field that replaces the toolbar until it is dismissed, or with
+ * `dropdown`, opens below it.
  *
  * The link editor is one of these. Anything needing a value the toolbar
  * cannot express as a toggle — an href, an alt string — is a panel rather
@@ -63,6 +64,11 @@ export type BubbleMenuPanel = {
 	isActive?: (editor: Editor) => boolean;
 	/** Hides the button when the panel does not apply to the selection. */
 	isAvailable?: (editor: Editor) => boolean;
+	/**
+	 * Opens below the toolbar, which stays, rather than in its place. Its
+	 * button shows a down arrow, and a pick puts the focus back on it.
+	 */
+	dropdown?: boolean;
 	component: ComponentType<BubbleMenuPanelProps>;
 };
 

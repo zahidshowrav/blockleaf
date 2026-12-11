@@ -120,6 +120,20 @@ describe('the scrollable box around a table (HD-08)', () => {
 		expect(wrapper?.getAttribute('aria-label')).toBe('Table, scrollable');
 	});
 
+	// The browser also focuses it for a click on an empty cell, which left
+	// the caret with nowhere to type and drew a ring round the table.
+	it("hands a click's focus back to the editor, and keeps the keyboard's", () => {
+		const { editor, container } = mount(HEADER_ROW_TABLE);
+		const wrapper = container.querySelector<HTMLElement>('.tableWrapper');
+
+		wrapper?.focus();
+		window.dispatchEvent(new Event('pointerup'));
+		expect(document.activeElement).toBe(editor.view.dom);
+
+		wrapper?.focus();
+		expect(document.activeElement).toBe(wrapper);
+	});
+
 	it('takes its name from the label set', () => {
 		const { container } = mount(HEADER_ROW_TABLE, [
 			...createExtensions('standard').filter(

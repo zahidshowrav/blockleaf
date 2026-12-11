@@ -303,7 +303,7 @@ test.describe('formatting a whole row or column', () => {
 		}
 	});
 
-	test('the cell menu sits clear of the column handle and above it', async ({
+	test('the cell menu sits clear of the column handle, its dropdowns below it', async ({
 		page
 	}) => {
 		await openTable(page);
@@ -319,18 +319,37 @@ test.describe('formatting a whole row or column', () => {
 		const handle = (await page.locator(COLUMN_HANDLE).boundingBox())!;
 		expect(menu.y + menu.height).toBeLessThanOrEqual(handle.y);
 
-		// A panel takes the toolbar's place over the selection, not off to
-		// one side.
-		await toolbar(page).getByRole('button', { name: 'Cell color' }).click();
-		const panel = page.locator('.blockleaf-bubble-menu', {
-			has: page.getByRole('radiogroup', { name: 'Background' })
+		// The colours open below the toolbar, under their own button, and
+		// the toolbar stays.
+		const button = toolbar(page).getByRole('button', {
+			name: 'Cell color'
 		});
-		await expect(panel).toBeVisible();
-		await expect(async () => {
-			const box = (await panel.boundingBox())!;
-			const centre = box.x + box.width / 2;
-			const selection = (from.x + to.x + to.width) / 2;
-			expect(Math.abs(centre - selection)).toBeLessThan(4);
-		}).toPass();
+		await button.click();
+		const dropdown = page.getByRole('dialog', { name: 'Cell color' });
+		await expect(dropdown).toBeVisible();
+		await expect(toolbar(page)).toBeVisible();
+		await expect(button).toHaveAttribute('aria-expanded', 'true');
+		const below = (await dropdown.boundingBox())!;
+		const bar = (await toolbar(page).boundingBox())!;
+		expect(below.y).toBeGreaterThanOrEqual(bar.y + bar.height);
+		expect(below.x).toBeGreaterThanOrEqual(bar.x - 1);
+
+		// A pick colours the cells, closes the dropdown and comes back to
+		// the button; the other dropdown opens from there.
+		await dropdown
+			.getByRole('radiogroup', { name: 'Text color' })
+			.getByRole('radio', { name: 'Red' })
+			.click();
+		await expect(cell(page, 'a1')).toHaveAttribute(
+			'data-text-color',
+			'red'
+		);
+		await expect(dropdown).toBeHidden();
+		await expect(button).toBeFocused();
+		await toolbar(page).getByRole('button', { name: 'Align' }).click();
+		await expect(page.getByRole('dialog', { name: 'Align' })).toBeVisible();
+		await page.keyboard.press('Escape');
+		await expect(page.getByRole('dialog', { name: 'Align' })).toBeHidden();
+		await expect(toolbar(page)).toBeVisible();
 	});
 });

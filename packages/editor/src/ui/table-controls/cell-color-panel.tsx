@@ -144,6 +144,7 @@ export const CellColorPanel = ({
 /** The cell menu's colour button, where the cell colour commands are loaded. */
 export const cellColorPanel = (labels: ResolvedLabels): BubbleMenuPanel => ({
 	id: 'cell-color',
+	dropdown: true,
 	label: () => labels.table.cellColor,
 	icon: CellColorIcon,
 	isActive: (editor) =>

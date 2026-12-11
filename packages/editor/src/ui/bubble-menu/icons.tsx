@@ -141,3 +141,15 @@ export const FontIcon = (props: IconProps) => (
 		<path d="M4 7V5h11v2M9.5 5v14M7 19h5M14 13v-1h6v1M17 12v7M15.5 19h3" />
 	</svg>
 );
+
+/** Marks a button that opens a dropdown below the toolbar. */
+export const ChevronDownIcon = (props: IconProps) => (
+	<svg
+		{...strokeProps}
+		width="12"
+		height="12"
+		{...props}
+	>
+		<path d="m6 9 6 6 6-6" />
+	</svg>
+);

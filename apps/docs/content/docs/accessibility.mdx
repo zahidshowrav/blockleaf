@@ -62,7 +62,10 @@ depends on, so it gets more than a scan.
   `aria-label` is not visible; the suite excepts that one rule by name and
   says why.
 - **A table too wide for the screen scrolls** inside a focusable, labelled
-  region rather than pushing the page sideways. See
+  region rather than pushing the page sideways. Its focus ring is drawn on
+  the table itself. A click that lands focus on the region, as a
+  double-click on an empty cell does, hands it straight back to the editor
+  so typing still goes into the cell. See
   [On a phone](/docs/chrome#on-a-phone).
 
 None of it is stored, so no `SCHEMA_VERSION` moved and nothing in anyone's

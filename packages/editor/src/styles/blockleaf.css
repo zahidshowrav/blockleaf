@@ -1822,6 +1822,26 @@
 		color 0.12s ease;
 }
 
+/* A button that opens a dropdown carries a small down arrow after its icon. */
+.blockleaf-bubble-menu__button--dropdown {
+	width: auto;
+	gap: 1px;
+	padding-inline: 5px 3px;
+}
+
+.blockleaf-bubble-menu__button--dropdown > svg {
+	opacity: 0.7;
+}
+
+/* Below the toolbar, which stays; placed against the menu root. */
+.blockleaf-bubble-menu__dropdown {
+	position: absolute;
+	top: calc(100% + 6px);
+	left: 0;
+	flex-direction: column;
+	align-items: stretch;
+}
+
 .blockleaf-bubble-menu__button:hover {
 	background: var(--bl-bubble-hover);
 }
@@ -3029,7 +3049,17 @@
 	}
 }
 
-.blockleaf-editor__content .tableWrapper:focus-visible,
+/* In the editor the ring goes on the table, inside its edge, so it hugs a
+   table narrower than the page and stays clear of the table's handles. */
+.blockleaf-editor__content .tableWrapper:focus-visible {
+	outline: none;
+}
+
+.blockleaf-editor__content .tableWrapper:focus-visible > table {
+	outline: 2px solid var(--bl-color-accent, #3b5bdb);
+	outline-offset: -2px;
+}
+
 .blockleaf-table-scroll:focus-visible {
 	outline: 2px solid var(--bl-color-accent, #3b5bdb);
 	outline-offset: 2px;
