@@ -7,7 +7,7 @@ import {
 	codeLanguage,
 	columnWidth,
 	colspan,
-	columnStyle,
+	tableColumnWidth,
 	headerRowCount,
 	headingLevel,
 	attachmentAttributes,
@@ -26,6 +26,7 @@ import {
 	tableRows,
 	textAlign,
 	blockBackground,
+	cellVerticalAlign,
 	videoAttributes,
 	widthAttributes,
 	boxWidthAttributes
@@ -421,7 +422,8 @@ export const createHtmlNodes = (
 		const rows = tableRows(node);
 		const columns = tableColumns(node);
 		const headerCount = headerRowCount(rows);
-		const size = tableWidth(columns);
+		const full = node.attrs?.width === 'full';
+		const size = tableWidth(columns, full);
 
 		const renderRows = (slice: RenderableNode[]) =>
 			combine(slice.map((row) => renderNode(row, node)));
@@ -431,9 +433,12 @@ export const createHtmlNodes = (
 					'colgroup',
 					{},
 					columns
-						.map((column) =>
-							voidElement('col', { style: columnStyle(column) })
-						)
+						.map((column) => {
+							const width = tableColumnWidth(column, full);
+							return voidElement('col', {
+								style: width && `width: ${width}`
+							});
+						})
 						.join('')
 				)
 			: '';
@@ -464,11 +469,13 @@ export const createHtmlNodes = (
 				'table',
 				{
 					'data-id': blockId(node),
-					style: !size
-						? undefined
-						: 'width' in size
-							? `width: ${size.width}px`
-							: `min-width: ${size.minWidth}px`
+					'data-width': full ? 'full' : undefined,
+					style:
+						size &&
+						`width: ${size.width}` +
+							(size.minWidth
+								? `; min-width: ${size.minWidth}`
+								: '')
 				},
 				colgroup + head + body
 			)
@@ -500,6 +507,7 @@ export const createHtmlNodes = (
 				colspan: colspan(node) > 1 ? colspan(node) : undefined,
 				rowspan: rowspan(node) > 1 ? rowspan(node) : undefined,
 				scope: allHeaders(parent) ? 'col' : 'row',
+				...cellStyle(node),
 				dir
 			},
 			children
@@ -511,6 +519,7 @@ export const createHtmlNodes = (
 			{
 				colspan: colspan(node) > 1 ? colspan(node) : undefined,
 				rowspan: rowspan(node) > 1 ? rowspan(node) : undefined,
+				...cellStyle(node),
 				dir
 			},
 			children
@@ -550,6 +559,26 @@ const blockStyle = (node: RenderableNode) => {
 		.filter(Boolean)
 		.join('; ');
 	return { 'data-background': background, style: style || undefined };
+};
+
+/** A cell's colours and vertical alignment, as the editor writes them. */
+const cellStyle = (node: RenderableNode) => {
+	const background = blockBackground(node);
+	const color = blockBackground(node, 'textColor');
+	const vertical = cellVerticalAlign(node);
+	const style = [
+		background && `background-color: var(--bl-highlight-${background})`,
+		color && `color: var(--bl-text-${color})`,
+		vertical && `vertical-align: ${vertical}`
+	]
+		.filter(Boolean)
+		.join('; ');
+	return {
+		'data-background': background,
+		'data-text-color': color,
+		'data-vertical-align': vertical,
+		style: style || undefined
+	};
 };
 
 /** Whether a row is made entirely of header cells, so its cells head columns. */

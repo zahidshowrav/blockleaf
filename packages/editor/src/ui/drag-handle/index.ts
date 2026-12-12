@@ -21,6 +21,7 @@ export {
 export { createDragHandlePlugin, type DragHandleController } from './plugin.js';
 export type {
 	BlockAction,
+	BlockActionPanelProps,
 	BlockActionGroup,
 	BlockHandleProps,
 	BlockMenuProps,

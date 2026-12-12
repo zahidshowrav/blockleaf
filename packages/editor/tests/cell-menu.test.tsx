@@ -1,9 +1,10 @@
-import { fireEvent, render, screen } from '@testing-library/react';
+import { act, fireEvent, render, screen } from '@testing-library/react';
 import { Editor } from '@tiptap/core';
 import { CellSelection } from '@tiptap/pm/tables';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { createExtensions } from '../src/core/index.js';
+import { defaultLabels } from '../src/core/labels.js';
 import {
 	BubbleMenu,
 	cellMenuShouldShow,
@@ -11,6 +12,8 @@ import {
 	defaultCellActions,
 	type BubbleAction
 } from '../src/ui/index.js';
+import { cellAlignPanel } from '../src/ui/table-controls/cell-align-panel.js';
+import { cellColorPanel } from '../src/ui/table-controls/cell-color-panel.js';
 
 const editors: Editor[] = [];
 
@@ -115,6 +118,10 @@ describe('Cell menu (CH-08)', () => {
 
 	it('offers cell operations and no link editor', () => {
 		expect(defaultCellActions.map((a) => a.id)).toEqual([
+			'bold',
+			'italic',
+			'underline',
+			'strike',
 			'merge-cells',
 			'split-cell',
 			'toggle-header-cell',
@@ -193,6 +200,92 @@ describe('Cell menu (CH-08)', () => {
 			screen.getByRole('button', { name: 'Insert row below' })
 		);
 		expect(shape(editor).rows).toBe(4);
+	});
+
+	it('opens the colours below the toolbar, which stays; a pick returns to the button', () => {
+		const editor = createTableEditor();
+		selectCells(editor, 3, 4);
+
+		render(
+			<BubbleMenu
+				editor={editor}
+				actions={defaultCellActions}
+				link={false}
+				panel={[
+					cellColorPanel(defaultLabels),
+					cellAlignPanel(defaultLabels)
+				]}
+			/>
+		);
+
+		const button = screen.getByRole('button', { name: 'Cell color' });
+		expect(button.getAttribute('aria-expanded')).toBe('false');
+		expect(button.querySelector('span + svg')).not.toBeNull();
+		fireEvent.click(button);
+
+		expect(button.getAttribute('aria-expanded')).toBe('true');
+		expect(screen.getByRole('toolbar')).toBeDefined();
+		expect(
+			screen.getByRole('dialog', { name: 'Cell color' })
+		).toBeDefined();
+
+		fireEvent.click(
+			screen
+				.getByRole('radiogroup', { name: 'Background' })
+				.querySelector('[aria-label="Yellow"]') as HTMLElement
+		);
+
+		expect(screen.queryByRole('dialog')).toBeNull();
+		expect(document.activeElement).toBe(button);
+		const cells = cellPositions(editor).slice(3, 5);
+		for (const pos of cells) {
+			expect(editor.state.doc.nodeAt(pos)?.attrs.backgroundColor).toBe(
+				'yellow'
+			);
+		}
+	});
+
+	it('switches between the dropdowns, and closes one from its own button', () => {
+		const editor = createTableEditor();
+		selectCells(editor, 3, 4);
+
+		render(
+			<BubbleMenu
+				editor={editor}
+				actions={defaultCellActions}
+				link={false}
+				panel={[
+					cellColorPanel(defaultLabels),
+					cellAlignPanel(defaultLabels)
+				]}
+			/>
+		);
+
+		fireEvent.click(screen.getByRole('button', { name: 'Cell color' }));
+		fireEvent.click(screen.getByRole('button', { name: 'Align' }));
+		expect(screen.getByRole('dialog', { name: 'Align' })).toBeDefined();
+		expect(screen.queryByRole('dialog', { name: 'Cell color' })).toBeNull();
+
+		fireEvent.click(screen.getByRole('button', { name: 'Align' }));
+		expect(screen.queryByRole('dialog')).toBeNull();
+	});
+
+	it('closes a dropdown when the selection moves', () => {
+		const editor = createTableEditor();
+		selectCells(editor, 3, 4);
+
+		render(
+			<BubbleMenu
+				editor={editor}
+				actions={defaultCellActions}
+				link={false}
+				panel={cellColorPanel(defaultLabels)}
+			/>
+		);
+
+		fireEvent.click(screen.getByRole('button', { name: 'Cell color' }));
+		act(() => selectCells(editor, 5, 6));
+		expect(screen.queryByRole('dialog')).toBeNull();
 	});
 
 	it('resolves custom cell actions', () => {

@@ -1,4 +1,4 @@
-import { fireEvent, render, screen } from '@testing-library/react';
+import { fireEvent, render, screen, within } from '@testing-library/react';
 import { Editor } from '@tiptap/core';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
@@ -311,11 +311,85 @@ describe('Table menu', () => {
 		);
 
 		const menu = screen.getByRole('menu');
+		// Past the colour and alignment entries, then the first action.
+		fireEvent.keyDown(menu, { key: 'ArrowDown' });
 		fireEvent.keyDown(menu, { key: 'ArrowDown' });
 		fireEvent.keyDown(menu, { key: 'Enter' });
 
 		expect(shape(editor).cols).toBe(4);
 		expect(onClose).toHaveBeenCalled();
+	});
+
+	it('offers the cell colour and alignment first, as entries that open a panel', () => {
+		const editor = createTableEditor();
+		focusBodyCell(editor);
+
+		render(
+			<TableMenu
+				editor={editor}
+				actions={defaultTableActions}
+				axis="column"
+				onClose={vi.fn()}
+			/>
+		);
+
+		const items = screen.getAllByRole('menuitem');
+		expect(items[0]?.textContent).toBe('Cell color');
+		expect(items[1]?.textContent).toBe('Align');
+		expect(items[0]?.getAttribute('aria-haspopup')).toBe('dialog');
+	});
+
+	it('opens the colours beside the menu, which stays; a pick colours the selection', () => {
+		const editor = createTableEditor();
+		focusBodyCell(editor);
+		editor.commands.selectTableAxis('column');
+		const onClose = vi.fn();
+
+		render(
+			<TableMenu
+				editor={editor}
+				actions={defaultTableActions}
+				axis="column"
+				onClose={onClose}
+			/>
+		);
+
+		fireEvent.keyDown(screen.getByRole('menu'), { key: 'ArrowRight' });
+		expect(screen.getByRole('menu')).toBeDefined();
+		expect(
+			screen
+				.getByRole('menuitem', { name: 'Cell color' })
+				.getAttribute('aria-expanded')
+		).toBe('true');
+		const submenu = screen.getByRole('dialog', { name: 'Cell color' });
+		fireEvent.click(
+			within(
+				within(submenu).getByRole('radiogroup', { name: 'Background' })
+			).getByRole('radio', { name: 'Blue' })
+		);
+		fireEvent.keyDown(screen.getByRole('menu'), { key: 'ArrowRight' });
+		fireEvent.click(
+			within(
+				screen.getByRole('radiogroup', { name: 'Text color' })
+			).getByRole('radio', { name: 'Red' })
+		);
+
+		const cells: unknown[] = [];
+		table(editor)?.forEach((row) =>
+			cells.push([
+				row.firstChild?.attrs.backgroundColor,
+				row.firstChild?.attrs.textColor
+			])
+		);
+		expect(cells).toEqual([
+			['blue', 'red'],
+			['blue', 'red'],
+			['blue', 'red']
+		]);
+		// Back to the menu after each pick; it closes only when asked.
+		expect(screen.queryByRole('dialog')).toBeNull();
+		expect(screen.getByRole('menu')).toBeDefined();
+		expect(onClose).not.toHaveBeenCalled();
 	});
 
 	it('Escape closes without running anything', () => {

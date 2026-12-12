@@ -40,12 +40,34 @@ editor.commands.setColumnWidth(null); // no stored width for this column
 
 To undo every resize at once, open the column menu and choose **Equal column
 widths**. The menu offers it once any column has a width. It takes every
-stored width away, so the columns share the table's width equally again, as
-one undo step. From the keyboard, press `Mod`+`Alt`+`C` to open the menu.
+stored width away, so every column is back at the default width, as one
+undo step. In a [full-width](#table-width) table they share its width
+equally. From the keyboard, press `Mod`+`Alt`+`C` to open the menu.
 
 ```ts
 editor.commands.equalColumnWidths(); // the table the caret is in
 ```
+
+## Table width
+
+A table is as wide as its columns. A column with no stored width is
+`--bl-table-column-width` wide, 160px by default, so a new table starts
+narrow and grows with each column you add. Once it is wider than the page it
+scrolls sideways inside its own box.
+
+To make a table fill the page, open its block menu (the six-dot handle) and
+choose **Full width**. The menu offers it only while the table is narrower
+than the page. **Fit to columns** puts it back. In a full-width table a
+column with a stored width keeps it, and the others share what is left.
+
+```ts
+editor.commands.setTableWidth('full'); // the table the caret is in
+editor.commands.setTableWidth(null); // as wide as its columns again
+```
+
+Tables saved before this release have no stored width, so they now draw at
+their columns' width instead of filling the page. Choose **Full width** on
+any that should fill it.
 
 ## Moving a row or column
 
@@ -95,7 +117,89 @@ editor.commands.addRowAtEnd();
 editor.commands.addColumnAtEnd(pos);
 ```
 
+## Formatting a whole row or column
+
+Click or tap a row or column handle and that whole row or column is
+selected while its menu is open. The menu starts with **Cell color** and
+**Align**. Hover or click either one and its submenu opens beside the menu,
+which stays open. A pick applies to every cell in the row or column, and
+you are back in the menu for the next one. When the menu closes, the caret
+goes back to the cell it was in, so nothing stays selected afterwards.
+
+From the keyboard, `Mod`+`Alt`+`R` or `C` opens the menu for the row or
+column the caret is in. The arrow keys move through it, and `Enter` or the
+arrow pointing at the submenu opens it. `Escape` closes a submenu, then
+the menu.
+
+## Formatting a whole table
+
+The table's block menu (the six-dot handle) has the same **Cell color** and
+**Align** entries. Their picks reach every cell of the table, wherever the
+caret is.
+
+For bold, italic, underline or strikethrough across a row, drag across its
+cells. The cell menu appears over any block of selected cells and offers
+those, the cell colour and the alignment. `Alt`+`F10` moves focus into it.
+
+The row and column menus still act from the cell the caret was in, so
+moving a row or adding one beside it works as it always has.
+
+## Cell colour
+
+Select one or more cells and the cell menu appears; see
+[formatting a whole row or column](#formatting-a-whole-row-or-column). Its **Cell color**
+button, marked with a down arrow, opens two palettes below the menu, which
+stays on screen. **Background** colours the cells, with the nine
+colours text background uses. **Text color** colours their text, with the
+nine text colours. Each has Default, which takes the colour off, and each
+pick colours every selected cell in one undo step. Text with a colour of
+its own keeps it.
+
+To select cells, drag across them. From the keyboard, press `Alt`+`F10`
+with the caret in a cell: it selects that cell and moves focus into the
+cell menu. `Shift` with the arrow keys reaches past the cell's edge to
+select more.
+
+A colour is stored on the cell as a token, such as `"yellow"`, never a hex
+value. The background is drawn through `--bl-highlight-<token>`, the same
+palette as a block's background, and the text colour through
+`--bl-text-<token>`, the same as coloured text. A light and a dark theme
+each get their own shade. A cell with no colour stores nothing.
+
+Or with a command, for the selected cells or the caret's cell. Every cell
+command takes the table's position as a last argument to reach every cell
+of that table instead:
+
+```ts
+editor.commands.setCellBackground('yellow');
+editor.commands.setCellTextColor('red');
+editor.commands.setCellBackground(null);
+editor.commands.setCellTextColor('blue', tablePos); // the whole table
+```
+
+## Cell alignment
+
+The cell menu's **Align** button opens two groups below the menu. **Horizontal** sets
+left, center or right for the text of every selected cell. **Vertical**
+sets where that text sits in the cell: top, middle or bottom. Each pick
+applies to every selected cell in one undo step.
+
+Horizontal alignment is the paragraph's own `textAlign`, the same one a
+paragraph outside a table has, so it stays with the text if the text moves.
+Vertical alignment is the cell's `verticalAlign`: `"middle"` or `"bottom"`.
+The top is the default and stores nothing.
+
+```ts
+editor.commands.setCellTextAlign('center');
+editor.commands.setCellVerticalAlign('middle');
+editor.commands.setCellVerticalAlign(null); // back to the top
+```
+
 ## What is stored
+
+A cell's colours are its `backgroundColor` and `textColor`, and its vertical
+alignment its `verticalAlign`; see [Cell colour](#cell-colour) and
+[Cell alignment](#cell-alignment).
 
 The width goes in the `colwidth` field of every cell in the column, in
 pixels. The schema has always had this field, so no schema version changes
@@ -106,8 +210,8 @@ the table grows or shrinks by the difference. To keep the other columns where
 they are, the first resize stores the width each column is drawn at, along
 with the new one.
 
-A table with no stored widths fills its container, as it always has. If the
-table is wider than the page, it scrolls sideways inside its own box rather
+A full-width table stores `width: "full"` on the `table` node; any other
+table stores nothing. If the table is wider than the page, it scrolls sideways inside its own box rather
 than squeezing, in the editor and in
 [`@blockleaf/renderer`](./rendering.mdx#a-table-wider-than-the-page) alike.
 
@@ -130,11 +234,14 @@ where it will land, drawn in `--bl-color-accent`.
 
 These come from `@blockleaf/editor`.
 
-| Export                          | What it is                                           |
-| ------------------------------- | ---------------------------------------------------- |
-| `TableResize`                   | Column resizing, already in the `standard` preset.   |
-| `TableCommands`                 | Moving rows and columns, already in the preset too.  |
-| `tableCaret(state)`             | The caret's row and column, and the table's size.    |
-| `MIN_COLUMN_WIDTH`              | `48`, the narrowest a column can be made, in pixels. |
-| `TABLE_RESIZE_EXTENSION_NAME`   | The resize extension's name.                         |
-| `TABLE_COMMANDS_EXTENSION_NAME` | The commands extension's name.                       |
+| Export                             | What it is                                           |
+| ---------------------------------- | ---------------------------------------------------- |
+| `TableResize`                      | Column resizing, already in the `standard` preset.   |
+| `TableCommands`                    | Moving rows and columns, already in the preset too.  |
+| `TableCellFormat`                  | A cell's colour, already in the preset too.          |
+| `selectedCells(state)`             | The cells a cell command acts on.                    |
+| `tableCaret(state)`                | The caret's row and column, and the table's size.    |
+| `MIN_COLUMN_WIDTH`                 | `48`, the narrowest a column can be made, in pixels. |
+| `TABLE_RESIZE_EXTENSION_NAME`      | The resize extension's name.                         |
+| `TABLE_COMMANDS_EXTENSION_NAME`    | The commands extension's name.                       |
+| `TABLE_CELL_FORMAT_EXTENSION_NAME` | The cell format extension's name.                    |

@@ -22,6 +22,8 @@
 	--bl-color-table-border: #e2e8f0;
 	--bl-color-table-header-bg: #f8fafc;
 	--bl-color-danger: #b42318;
+	/* a table column with no width of its own */
+	--bl-table-column-width: 160px;
 
 	/* text colours (PA-05): each at least 4.5:1 on --bl-color-bg */
 	--bl-text-gray: #6b7280;
@@ -451,8 +453,9 @@
 }
 
 /* A block's background colour (PA-23): the text palette, a little inset
-   so the colour does not touch the letters. */
-.blockleaf-editor__content [data-background] {
+   so the colour does not touch the letters. A table cell keeps its own
+   padding and square corners. */
+.blockleaf-editor__content [data-background]:not(td, th) {
 	padding: 2px 6px;
 	border-radius: var(--bl-radius);
 }
@@ -776,9 +779,11 @@
 	text-align: end;
 }
 
+/* A table is as wide as its columns: the table view writes each column's
+   width, and the table's, inline. A column with no stored width is
+   `--bl-table-column-width`. A table stored as full width fills its box. */
 .blockleaf-editor__content table {
 	border-collapse: collapse;
-	width: 100%;
 	margin: 1em 0;
 	table-layout: fixed;
 	overflow: hidden;
@@ -1568,6 +1573,11 @@
  * Bubble menu
  */
 
+/* Tiptap positions this wrapper; the stacking keeps it above the table handles. */
+.blockleaf-bubble-menu-root {
+	z-index: 50;
+}
+
 .blockleaf-bubble-menu {
 	--bl-font-sans: var(--bl-font-body, ui-sans-serif, system-ui, sans-serif);
 	--bl-font-serif: ui-serif, Georgia, Cambria, 'Times New Roman', serif;
@@ -1730,7 +1740,15 @@
 	outline-offset: -2px;
 }
 
-/* A background swatch: the tint behind a letter, as it would look. */
+/* "Default" in the cell colour panel: an empty square. */
+.blockleaf-color-panel__none {
+	border: 1px solid var(--bl-bubble-border);
+}
+
+/*
+ * A background swatch: the tint behind a letter, as it would look. The thin
+ * ring keeps the darker tints visible against a dark menu.
+ */
 .blockleaf-color-panel__background {
 	display: flex;
 	align-items: center;
@@ -1738,6 +1756,7 @@
 	width: 22px;
 	height: 22px;
 	border-radius: 4px;
+	box-shadow: inset 0 0 0 1px rgba(127, 127, 127, 0.35);
 }
 
 /*
@@ -1801,6 +1820,26 @@
 	transition:
 		background-color 0.12s ease,
 		color 0.12s ease;
+}
+
+/* A button that opens a dropdown carries a small down arrow after its icon. */
+.blockleaf-bubble-menu__button--dropdown {
+	width: auto;
+	gap: 1px;
+	padding-inline: 5px 3px;
+}
+
+.blockleaf-bubble-menu__button--dropdown > svg {
+	opacity: 0.7;
+}
+
+/* Below the toolbar, which stays; placed against the menu root. */
+.blockleaf-bubble-menu__dropdown {
+	position: absolute;
+	top: calc(100% + 6px);
+	left: 0;
+	flex-direction: column;
+	align-items: stretch;
 }
 
 .blockleaf-bubble-menu__button:hover {
@@ -2785,6 +2824,44 @@
 	outline: none;
 }
 
+/*
+ * A submenu beside a menu entry: the cell colours or the alignment. Fixed,
+ * so a menu that scrolls does not clip it; above the menu it opens from.
+ */
+.blockleaf-menu-flyout {
+	position: fixed;
+	z-index: 70;
+	pointer-events: auto;
+}
+
+/* A heading over one group of a panel. */
+.blockleaf-color-panel__title {
+	padding: 2px 4px 0;
+	color: var(--bl-bubble-muted);
+	font-size: 0.75rem;
+	font-weight: 500;
+}
+
+.blockleaf-color-panel__group + .blockleaf-color-panel__title {
+	margin-top: 2px;
+	padding-top: 6px;
+	border-top: 1px solid var(--bl-bubble-border);
+}
+
+/* The arrow on an entry that opens a panel points the reading way. */
+/* A block menu entry that opens a submenu. */
+.blockleaf-block-menu__more {
+	display: inline-flex;
+	margin-inline-start: auto;
+	padding-inline-start: 12px;
+	color: var(--bl-block-muted);
+}
+
+[dir='rtl'] .blockleaf-block-menu__more,
+[dir='rtl'] .blockleaf-table-menu__more {
+	transform: scaleX(-1);
+}
+
 .blockleaf-table-menu__item {
 	display: flex;
 	align-items: center;
@@ -2972,7 +3049,17 @@
 	}
 }
 
-.blockleaf-editor__content .tableWrapper:focus-visible,
+/* In the editor the ring goes on the table, inside its edge, so it hugs a
+   table narrower than the page and stays clear of the table's handles. */
+.blockleaf-editor__content .tableWrapper:focus-visible {
+	outline: none;
+}
+
+.blockleaf-editor__content .tableWrapper:focus-visible > table {
+	outline: 2px solid var(--bl-color-accent, #3b5bdb);
+	outline-offset: -2px;
+}
+
 .blockleaf-table-scroll:focus-visible {
 	outline: 2px solid var(--bl-color-accent, #3b5bdb);
 	outline-offset: 2px;

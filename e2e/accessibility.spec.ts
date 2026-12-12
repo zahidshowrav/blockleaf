@@ -125,6 +125,22 @@ test.describe('Chrome accessibility in a real browser', () => {
 		);
 	});
 
+	// The browser focuses the scroll box for a double-click on an empty
+	// cell; the editor takes it back so typing still lands, with no ring.
+	test('a double-click in an empty cell keeps the caret in the editor', async ({
+		page
+	}) => {
+		await openEditor(page);
+		await page.keyboard.type('||| ');
+		const empty = page.locator(`${EDITOR} td`).first();
+		await expect(empty).toBeVisible();
+		await empty.dblclick();
+
+		await expect(page.locator(EDITOR)).toBeFocused();
+		await page.keyboard.type('typed');
+		await expect(empty).toHaveText('typed');
+	});
+
 	// A scroll container nobody can focus is one nobody without a pointer can
 	// scroll. prosemirror-tables owns the wrapper, so this is set on the DOM.
 	test('a table sits in a reachable scroll region', async ({ page }) => {
@@ -163,6 +179,38 @@ test.describe('Chrome accessibility in a real browser', () => {
 		).toBeVisible();
 
 		expect(await violations(page, '.blockleaf-table-menu')).toEqual([]);
+
+		await page.keyboard.press('Enter');
+		await expect(
+			page.getByRole('radiogroup', { name: 'Background' })
+		).toBeVisible();
+		expect(await violations(page, '.blockleaf-table-menu')).toEqual([]);
+		expect(await violations(page, '.blockleaf-menu-flyout')).toEqual([]);
+	});
+
+	test('the cell menu and its colour and align panels have no violations', async ({
+		page
+	}) => {
+		await openEditor(page);
+		await page.keyboard.type('||| ');
+		await expect(page.locator(`${EDITOR} table`)).toBeVisible();
+		await page.keyboard.press('Alt+F10');
+		const menu = page.getByRole('toolbar', { name: 'Cell actions' });
+		await expect(menu).toBeVisible();
+		expect(await violations(page, '.blockleaf-bubble-menu')).toEqual([]);
+
+		await menu.getByRole('button', { name: 'Cell color' }).click();
+		await expect(
+			page.getByRole('radiogroup', { name: 'Background' })
+		).toBeVisible();
+		expect(await violations(page, '.blockleaf-bubble-menu')).toEqual([]);
+		await page.keyboard.press('Escape');
+
+		await menu.getByRole('button', { name: 'Align' }).click();
+		await expect(
+			page.getByRole('radiogroup', { name: 'Vertical' })
+		).toBeVisible();
+		expect(await violations(page, '.blockleaf-bubble-menu')).toEqual([]);
 	});
 
 	test('a toggle has no violations, open or closed', async ({ page }) => {
@@ -573,10 +621,13 @@ test.describe('A document built without touching the mouse', () => {
 		const menu = page.getByRole('menu', { name: 'Row actions' });
 		await expect(menu).toBeVisible();
 
-		await page.keyboard.press('ArrowDown');
+		// Past Cell color and Align, then "Insert row above", to the second
+		// action: "Insert row below".
+		for (let step = 0; step < 3; step += 1) {
+			await page.keyboard.press('ArrowDown');
+		}
 		await page.keyboard.press('Enter');
 
-		// "Insert row below" was the second entry.
 		await expect(page.locator(`${EDITOR} table tr`)).toHaveCount(4);
 	});
 

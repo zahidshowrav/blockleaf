@@ -23,9 +23,11 @@ import {
 	rowspan,
 	tableColumns,
 	tableWidth,
+	tableColumnWidth,
 	tableRows,
 	textAlign,
 	blockBackground,
+	cellVerticalAlign,
 	videoAttributes,
 	widthAttributes
 } from '../attrs.js';
@@ -58,6 +60,28 @@ const blockStyle = (node: RenderableNode) => {
 						backgroundColor: background
 							? `var(--bl-highlight-${background})`
 							: undefined
+					}
+				: undefined
+	};
+};
+
+/** A cell's colours and vertical alignment, as the editor writes them. */
+const cellStyle = (node: RenderableNode) => {
+	const background = blockBackground(node);
+	const color = blockBackground(node, 'textColor');
+	const vertical = cellVerticalAlign(node);
+	return {
+		'data-background': background,
+		'data-text-color': color,
+		'data-vertical-align': vertical,
+		style:
+			background || color || vertical
+				? {
+						backgroundColor: background
+							? `var(--bl-highlight-${background})`
+							: undefined,
+						color: color ? `var(--bl-text-${color})` : undefined,
+						verticalAlign: vertical
 					}
 				: undefined
 	};
@@ -311,7 +335,8 @@ export const tableRenderer =
 		const rows = tableRows(node);
 		const columns = tableColumns(node);
 		const headerCount = headerRowCount(rows);
-		const size = tableWidth(columns);
+		const full = node.attrs?.width === 'full';
+		const size = tableWidth(columns, full);
 
 		const renderRows = (slice: RenderableNode[]) =>
 			combine(slice.map((row) => renderNode(row, node)));
@@ -331,24 +356,24 @@ export const tableRenderer =
 			>
 				<table
 					data-id={blockId(node)}
-					style={
-						!size
-							? undefined
-							: 'width' in size
-								? { width: `${size.width}px` }
-								: { minWidth: `${size.minWidth}px` }
-					}
+					data-width={full ? 'full' : undefined}
+					style={size}
 				>
 					{columns.length > 0 && (
 						<colgroup>
 							{columns.map((column, index) => (
 								<col
 									key={index}
-									style={{
-										...(column.width !== undefined
-											? { width: `${column.width}px` }
-											: { minWidth: '25px' })
-									}}
+									style={
+										tableColumnWidth(column, full)
+											? {
+													width: tableColumnWidth(
+														column,
+														full
+													)
+												}
+											: undefined
+									}
 								/>
 							))}
 						</colgroup>
@@ -396,6 +421,7 @@ const TableHeader: NodeRenderer = ({ node, parent, dir, children }) => (
 		colSpan={colspan(node) > 1 ? colspan(node) : undefined}
 		rowSpan={rowspan(node) > 1 ? rowspan(node) : undefined}
 		scope={allHeaders(parent) ? 'col' : 'row'}
+		{...cellStyle(node)}
 		dir={dir}
 	>
 		{children}
@@ -406,6 +432,7 @@ const TableCell: NodeRenderer = ({ node, dir, children }) => (
 	<td
 		colSpan={colspan(node) > 1 ? colspan(node) : undefined}
 		rowSpan={rowspan(node) > 1 ? rowspan(node) : undefined}
+		{...cellStyle(node)}
 		dir={dir}
 	>
 		{children}

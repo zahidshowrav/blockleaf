@@ -3,6 +3,7 @@ import { ReactRenderer } from '@tiptap/react';
 
 import { createTableActions, resolveTableActions } from './actions.js';
 import { createTableControlsPlugin } from './plugin.js';
+import { selectAxis } from './select.js';
 import {
 	TableControls,
 	type TableControlsComponentProps
@@ -14,6 +15,8 @@ type TableControlsStorage = {
 	renderer: ReactRenderer<unknown, TableControlsComponentProps> | null;
 	setLocked: ((locked: boolean) => void) | null;
 	openRequest: number;
+	/** Whether a row or column menu is open, read by the cell toolbar. */
+	menuOpen: boolean;
 };
 
 export const TableControlsExtension =
@@ -25,7 +28,12 @@ export const TableControlsExtension =
 		},
 
 		addStorage(): TableControlsStorage {
-			return { renderer: null, setLocked: null, openRequest: 0 };
+			return {
+				renderer: null,
+				setLocked: null,
+				openRequest: 0,
+				menuOpen: false
+			};
 		},
 
 		addKeyboardShortcuts() {
@@ -39,12 +47,18 @@ export const TableControlsExtension =
 				if (!storage.renderer) return false;
 				if (!this.editor.can().addRowAfter()) return false;
 
+				// The whole row or column, so the menu and then the cell
+				// toolbar act on all of it.
+				// Locked first: selecting the row re-measures the handles, and
+				// they must stay where the menu opens from.
+				storage.menuOpen = true;
+				storage.setLocked?.(true);
+				selectAxis(this.editor, axis);
 				storage.openRequest += 1;
 				storage.renderer.updateProps({
 					openRequest: storage.openRequest,
 					openAxis: axis
 				});
-				storage.setLocked?.(true);
 				return true;
 			};
 
@@ -78,7 +92,10 @@ export const TableControlsExtension =
 					openRequest: 0,
 					openAxis: 'row',
 					onLockChange: (locked: boolean) =>
-						storage.setLocked?.(locked)
+						storage.setLocked?.(locked),
+					onMenuChange: (open: boolean) => {
+						storage.menuOpen = open;
+					}
 				}
 			});
 			storage.renderer = renderer;

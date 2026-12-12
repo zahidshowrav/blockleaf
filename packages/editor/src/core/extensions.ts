@@ -22,8 +22,10 @@ import { Caption, Figure } from './nodes/figure.js';
 import { Image } from './nodes/image.js';
 import { PasteNormalizer } from './paste.js';
 import { TableAccessibility } from './table-a11y.js';
+import { TableCellFormat } from './table-cell-format.js';
 import { TableCommands } from './table-commands.js';
 import { TableResize } from './table-resize.js';
+import { BlockleafTableView } from './table-view.js';
 import { TextAlignAttribute } from './text-align.js';
 import { UnknownContent } from './unknown-content.js';
 
@@ -219,7 +221,10 @@ export const createExtensions = (
 		BlockDirection,
 		TableKit.configure({
 			table: {
-				resizable: false
+				resizable: false,
+				// Draws a column with no width at the default width, so a
+				// table is as wide as its columns.
+				View: BlockleafTableView
 			}
 		}),
 		// Paired with TableKit rather than optional: a table whose header
@@ -230,6 +235,8 @@ export const createExtensions = (
 		TableResize,
 		// Moving rows and columns.
 		TableCommands,
+		// A cell's background colour.
+		TableCellFormat,
 		Figure,
 		Caption,
 		UniqueID.configure({

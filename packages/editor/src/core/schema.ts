@@ -416,6 +416,8 @@ export interface TableNode {
 	type: 'table';
 	attrs?: {
 		id?: string;
+		/** Version 2: fills its container. Absent, as wide as its columns. */
+		width?: 'full' | null;
 	};
 	content?: TableRowNode[];
 }
@@ -492,6 +494,12 @@ export interface TableHeaderNode {
 		colspan?: number;
 		rowspan?: number;
 		colwidth?: number[] | null;
+		/** Version 2: a colour token, such as `'yellow'`. */
+		backgroundColor?: string | null;
+		/** Version 2: the text's colour token, such as `'red'`. */
+		textColor?: string | null;
+		/** Version 2: where the content sits. Absent is the top. */
+		verticalAlign?: 'top' | 'middle' | 'bottom' | null;
 	};
 	content?: TableCellContentNode[];
 }
@@ -502,6 +510,12 @@ export interface TableCellNode {
 		colspan?: number;
 		rowspan?: number;
 		colwidth?: number[] | null;
+		/** Version 2: a colour token, such as `'yellow'`. */
+		backgroundColor?: string | null;
+		/** Version 2: the text's colour token, such as `'red'`. */
+		textColor?: string | null;
+		/** Version 2: where the content sits. Absent is the top. */
+		verticalAlign?: 'top' | 'middle' | 'bottom' | null;
 	};
 	content?: TableCellContentNode[];
 }

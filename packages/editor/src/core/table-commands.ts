@@ -16,7 +16,10 @@ import {
 	type TableRect
 } from '@tiptap/pm/tables';
 
-import { TABLE_COMMANDS_EXTENSION_NAME } from './constants.js';
+import {
+	TABLE_COMMANDS_EXTENSION_NAME,
+	TABLE_FULL_WIDTH
+} from './constants.js';
 import { storedWidths, writeColumnWidths } from './table-resize.js';
 
 declare module '@tiptap/core' {
@@ -49,6 +52,12 @@ declare module '@tiptap/core' {
 			 * equally again.
 			 */
 			equalColumnWidths: (pos?: number) => ReturnType;
+			/**
+			 * Makes the table at `pos`, or the one the caret is in, fill its
+			 * container with `'full'`, or with `null` be as wide as its
+			 * columns again.
+			 */
+			setTableWidth: (width: 'full' | null, pos?: number) => ReturnType;
 		};
 	}
 }
@@ -138,8 +147,46 @@ const wholeTable = (node: ProseMirrorNode, pos: number): TableRect => {
 export const TableCommands = /* @__PURE__ */ Extension.create({
 	name: TABLE_COMMANDS_EXTENSION_NAME,
 
+	addGlobalAttributes() {
+		return [
+			{
+				types: ['table'],
+				attributes: {
+					// `'full'` fills the container; absent, the table is as
+					// wide as its columns. A name, not pixels, as an image's
+					// full width is.
+					width: {
+						default: undefined,
+						parseHTML: (element) =>
+							element.dataset.width === TABLE_FULL_WIDTH
+								? TABLE_FULL_WIDTH
+								: undefined,
+						renderHTML: (attributes) =>
+							attributes.width === TABLE_FULL_WIDTH
+								? { 'data-width': TABLE_FULL_WIDTH }
+								: {}
+					}
+				}
+			}
+		];
+	},
+
 	addCommands() {
 		return {
+			setTableWidth:
+				(width, pos) =>
+				({ state, dispatch, tr }) => {
+					if (width !== null && width !== TABLE_FULL_WIDTH) {
+						return false;
+					}
+					const table = findTable(state, pos);
+					if (!table) return false;
+					const value = width ?? undefined;
+					if (table.node.attrs.width === value) return false;
+					if (dispatch)
+						tr.setNodeAttribute(table.pos, 'width', value);
+					return true;
+				},
 			moveRowTo:
 				(index) =>
 				({ state, dispatch, tr }) => {

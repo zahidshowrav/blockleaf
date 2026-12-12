@@ -10,6 +10,8 @@ import { createPortal } from 'react-dom';
 import type { BlockAction, BlockMenuProps } from './types.js';
 import { elementDirection } from '../../core/direction.js';
 import { defaultLabels } from '../../core/labels.js';
+import { MenuFlyout } from '../menu-flyout.js';
+import { ChevronRightIcon } from '../table-controls/icons.js';
 
 const renderIcon = (icon: BlockAction['icon']) => {
 	if (!icon) return null;
@@ -40,6 +42,15 @@ export const BlockMenu = ({
 		left: number;
 	} | null>(null);
 	const menuRef = useRef<HTMLDivElement>(null);
+	// The submenu open beside an entry, and whether it took the focus: one
+	// opened by hovering leaves it in the menu.
+	const [openPanel, setOpenPanel] = useState<{
+		id: string;
+		focus: boolean;
+		anchor: HTMLElement | null;
+	} | null>(null);
+
+	const dir = elementDirection(editor.view.dom);
 
 	const visible = actions.filter(
 		(action) => action.isAvailable?.(editor, pos) !== false
@@ -69,11 +80,31 @@ export const BlockMenu = ({
 	// render, so a `useCallback` over them is memoisation the React Compiler
 	// cannot preserve — and it bails out of optimising the whole component
 	// rather than keeping it.
-	const runAction = (index: number) => {
+	const runAction = (index: number, anchor?: HTMLElement | null) => {
 		const action = visible[index];
 		if (!action) return;
+		if (action.panel) {
+			action.run(editor, pos);
+			setOpenPanel({
+				id: action.id,
+				focus: true,
+				anchor:
+					anchor ??
+					menuRef.current?.querySelector<HTMLElement>(
+						`[data-index="${index}"]`
+					) ??
+					null
+			});
+			return;
+		}
 		action.run(editor, pos);
 		onClose();
+	};
+
+	/** Back to the menu from a submenu, with the focus. */
+	const closePanel = () => {
+		setOpenPanel(null);
+		menuRef.current?.focus();
 	};
 
 	const onKeyDown = (event: React.KeyboardEvent<HTMLDivElement>) => {
@@ -82,25 +113,40 @@ export const BlockMenu = ({
 		switch (event.key) {
 			case 'ArrowDown':
 				event.preventDefault();
+				setOpenPanel(null);
 				setActiveIndex((current) => (current + 1) % visible.length);
 				break;
 			case 'ArrowUp':
 				event.preventDefault();
+				setOpenPanel(null);
 				setActiveIndex(
 					(current) => (current - 1 + visible.length) % visible.length
 				);
 				break;
 			case 'Home':
 				event.preventDefault();
+				setOpenPanel(null);
 				setActiveIndex(0);
 				break;
 			case 'End':
 				event.preventDefault();
+				setOpenPanel(null);
 				setActiveIndex(visible.length - 1);
 				break;
 			case 'Enter':
 				event.preventDefault();
 				runAction(activeIndex);
+				break;
+			case 'ArrowRight':
+			case 'ArrowLeft':
+				// The arrow that points at a submenu opens it.
+				if (
+					visible[activeIndex]?.panel &&
+					event.key === (dir === 'rtl' ? 'ArrowLeft' : 'ArrowRight')
+				) {
+					event.preventDefault();
+					runAction(activeIndex);
+				}
 				break;
 			case 'Escape':
 				event.preventDefault();
@@ -170,6 +216,13 @@ export const BlockMenu = ({
 			if (!target) return;
 			if (menuRef.current?.contains(target)) return;
 			if (anchor?.contains(target)) return;
+			// Its submenu sits outside it.
+			if (
+				target instanceof Element &&
+				target.closest('.blockleaf-menu-flyout')
+			) {
+				return;
+			}
 			onClose();
 		};
 
@@ -187,6 +240,8 @@ export const BlockMenu = ({
 	const theme = anchor
 		?.closest('.blockleaf-editor')
 		?.getAttribute('data-theme');
+	const shown = visible.find((action) => action.id === openPanel?.id);
+	const Panel = shown?.panel;
 
 	const menu = (
 		<div
@@ -203,7 +258,7 @@ export const BlockMenu = ({
 			className="blockleaf-block-menu"
 			data-theme={theme ?? undefined}
 			// And its direction, which may not be the page's.
-			dir={elementDirection(editor.view.dom)}
+			dir={dir}
 			// `useLayoutEffect` sets these before the browser paints, so the
 			// menu never shows at the fallback origin. It is not hidden until
 			// then, because that would take it out of the accessibility tree.
@@ -239,8 +294,34 @@ export const BlockMenu = ({
 							}
 							tabIndex={-1}
 							className="blockleaf-block-menu__item"
-							onClick={() => runAction(index)}
-							onMouseEnter={() => setActiveIndex(index)}
+							aria-haspopup={action.panel ? 'dialog' : undefined}
+							aria-expanded={
+								action.panel
+									? openPanel?.id === action.id
+									: undefined
+							}
+							onClick={(event) =>
+								runAction(index, event.currentTarget)
+							}
+							// Moved, not entered, so a menu that opens under a
+							// resting pointer keeps its place.
+							onMouseMove={(event) => {
+								if (index !== activeIndex)
+									setActiveIndex(index);
+								// Hovering a submenu's entry shows it; any
+								// other entry puts it away.
+								const wanted = action.panel ? action.id : null;
+								if ((openPanel?.id ?? null) === wanted) return;
+								setOpenPanel(
+									action.panel
+										? {
+												id: action.id,
+												focus: false,
+												anchor: event.currentTarget
+											}
+										: null
+								);
+							}}
 						>
 							{action.icon && (
 								<span
@@ -253,6 +334,14 @@ export const BlockMenu = ({
 							<span className="blockleaf-block-menu__title">
 								{action.title}
 							</span>
+							{action.panel && (
+								<span
+									className="blockleaf-block-menu__more"
+									aria-hidden="true"
+								>
+									<ChevronRightIcon />
+								</span>
+							)}
 						</button>
 					))}
 				</div>
@@ -260,5 +349,29 @@ export const BlockMenu = ({
 		</div>
 	);
 
-	return createPortal(menu, document.body);
+	return createPortal(
+		<>
+			{menu}
+			{shown && Panel && openPanel && (
+				<MenuFlyout
+					anchor={openPanel.anchor}
+					label={shown.title}
+					theme={theme}
+					dir={dir}
+				>
+					{/* A pick comes back to the menu, which stays open. */}
+					<Panel
+						key={`${shown.id}-${openPanel.focus ? 'focus' : 'hover'}`}
+						editor={editor}
+						labels={labels}
+						pos={pos}
+						onClose={closePanel}
+						autoFocus={openPanel.focus}
+						refocus={false}
+					/>
+				</MenuFlyout>
+			)}
+		</>,
+		document.body
+	);
 };

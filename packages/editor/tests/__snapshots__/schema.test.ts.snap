@@ -546,6 +546,7 @@ exports[`document schema > matches committed schema snapshot fixture (EC-10) 1`]
     {
       "attrs": {
         "id": "tbl-1",
+        "width": "full",
       },
       "content": [
         {
@@ -578,11 +579,14 @@ exports[`document schema > matches committed schema snapshot fixture (EC-10) 1`]
           "content": [
             {
               "attrs": {
+                "backgroundColor": "blue",
                 "colspan": 1,
                 "colwidth": [
                   150,
                 ],
                 "rowspan": 1,
+                "textColor": "red",
+                "verticalAlign": "middle",
               },
               "content": [
                 {

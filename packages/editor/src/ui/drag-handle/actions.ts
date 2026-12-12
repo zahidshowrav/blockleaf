@@ -12,10 +12,11 @@ import {
 	DuplicateIcon,
 	TrashIcon
 } from './icons.js';
-import type { BlockAction } from './types.js';
+import type { BlockAction, BlockActionPanelProps } from './types.js';
 import {
 	BLOCK_BACKGROUND_TYPES,
 	FIGURE_NODE,
+	TABLE_FULL_WIDTH,
 	TEXT_ALIGN_TYPES,
 	TEXT_COLORS,
 	TURN_INTO_TYPES
@@ -26,6 +27,7 @@ import {
 	type BlockTypeLabels,
 	type TextColorLabels
 } from '../../core/labels.js';
+import { FullWidthIcon } from '../image/icons.js';
 import {
 	BulletListIcon,
 	CodeIcon,
@@ -37,7 +39,15 @@ import {
 	TaskListIcon,
 	TextIcon
 } from '../slash-menu/icons.js';
-import { CaptionIcon, EqualWidthsIcon } from '../table-controls/icons.js';
+import { CellAlignPanel } from '../table-controls/cell-align-panel.js';
+import { CellColorPanel } from '../table-controls/cell-color-panel.js';
+import {
+	CaptionIcon,
+	CellAlignIcon,
+	CellColorIcon,
+	EqualWidthsIcon,
+	FitWidthIcon
+} from '../table-controls/icons.js';
 
 /** Puts the cursor inside the block so the node commands act on the right one. */
 const focusBlock = (editor: Editor, pos: number) =>
@@ -93,6 +103,36 @@ const tablePos = (editor: Editor, pos: number): number | null => {
 	if (kind === 'captioned') return pos + 1;
 	return null;
 };
+
+/**
+ * Whether the table at `tablePos` is drawn narrower than the box it sits
+ * in. Full width is offered only then: a table that already scrolls is as
+ * wide as it can be.
+ */
+const tableHasRoom = (editor: Editor, tablePos: number): boolean => {
+	const dom = editor.view.nodeDOM(tablePos);
+	if (!(dom instanceof HTMLElement)) return false;
+	const table = dom.querySelector('table');
+	if (!table) return false;
+	return table.getBoundingClientRect().width < dom.clientWidth - 1;
+};
+
+/** The cell colours, for every cell of the table block at `pos`. */
+const TableColorPanel = ({ pos, ...props }: BlockActionPanelProps) =>
+	createElement(CellColorPanel, {
+		...props,
+		tablePos: tablePos(props.editor, pos) ?? undefined
+	});
+
+/** The cell alignment, for every cell of the table block at `pos`. */
+const TableAlignPanel = ({ pos, ...props }: BlockActionPanelProps) =>
+	createElement(CellAlignPanel, {
+		...props,
+		tablePos: tablePos(props.editor, pos) ?? undefined
+	});
+
+const isFullWidth = (editor: Editor, tablePos: number): boolean =>
+	editor.state.doc.nodeAt(tablePos)?.attrs.width === TABLE_FULL_WIDTH;
 
 /**
  * Adds or removes the caption of the table block at `pos`. The caret goes
@@ -372,6 +412,29 @@ export const createBlockActions = (
 		run: toggleTableCaption
 	},
 	{
+		id: 'cell-color',
+		title: labels.actions['cell-color'],
+		group: labels.groups.actions,
+		icon: CellColorIcon,
+		isAvailable: (editor, pos) =>
+			tablePos(editor, pos) !== null &&
+			'setCellTextColor' in editor.commands,
+		panel: TableColorPanel,
+		// The submenu does the work; nothing happens as it opens.
+		run: () => undefined
+	},
+	{
+		id: 'cell-align',
+		title: labels.actions['cell-align'],
+		group: labels.groups.actions,
+		icon: CellAlignIcon,
+		isAvailable: (editor, pos) =>
+			tablePos(editor, pos) !== null &&
+			'setCellVerticalAlign' in editor.commands,
+		panel: TableAlignPanel,
+		run: () => undefined
+	},
+	{
 		id: 'equal-column-widths',
 		title: labels.actions['equal-column-widths'],
 		group: labels.groups.actions,
@@ -388,6 +451,47 @@ export const createBlockActions = (
 			const table = tablePos(editor, pos);
 			if (table === null) return;
 			editor.chain().focus().equalColumnWidths(table).run();
+		}
+	},
+	{
+		id: 'full-width',
+		title: labels.actions['full-width'],
+		group: labels.groups.actions,
+		icon: FullWidthIcon,
+		isAvailable: (editor, pos) => {
+			const table = tablePos(editor, pos);
+			return (
+				table !== null &&
+				'setTableWidth' in editor.commands &&
+				!isFullWidth(editor, table) &&
+				tableHasRoom(editor, table)
+			);
+		},
+		run: (editor, pos) => {
+			const table = tablePos(editor, pos);
+			if (table !== null) {
+				editor.chain().focus().setTableWidth('full', table).run();
+			}
+		}
+	},
+	{
+		id: 'fit-width',
+		title: labels.actions['fit-width'],
+		group: labels.groups.actions,
+		icon: FitWidthIcon,
+		isAvailable: (editor, pos) => {
+			const table = tablePos(editor, pos);
+			return (
+				table !== null &&
+				'setTableWidth' in editor.commands &&
+				isFullWidth(editor, table)
+			);
+		},
+		run: (editor, pos) => {
+			const table = tablePos(editor, pos);
+			if (table !== null) {
+				editor.chain().focus().setTableWidth(null, table).run();
+			}
 		}
 	},
 	{

@@ -8,6 +8,7 @@ export {
 	DEFAULT_CHANGE_DEBOUNCE_MS,
 	EDITOR_CLASS_NAME,
 	TABLE_A11Y_EXTENSION_NAME,
+	TABLE_CELL_FORMAT_EXTENSION_NAME,
 	TABLE_COMMANDS_EXTENSION_NAME,
 	TABLE_RESIZE_EXTENSION_NAME,
 	NORMALISATION_META,
@@ -80,6 +81,16 @@ export {
 	tableCaret,
 	type TableCaret
 } from './table-commands.js';
+export {
+	TableCellFormat,
+	readVerticalAlign,
+	selectedCells,
+	sharedCellAttribute,
+	sharedCellTextAlign,
+	tableCells,
+	type CellVerticalAlignment,
+	type SelectedCell
+} from './table-cell-format.js';
 export {
 	IncompatibleDocumentError,
 	newerSchemaVersion,

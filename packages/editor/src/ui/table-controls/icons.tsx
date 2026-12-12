@@ -141,3 +141,90 @@ export const ArrowRightIcon = (props: IconProps) => (
 		<path d="M5 12h14M12 5l7 7-7 7" />
 	</svg>
 );
+
+export const CellColorIcon = (props: IconProps) => (
+	<svg
+		{...strokeProps}
+		{...props}
+	>
+		<rect
+			x="3"
+			y="3"
+			width="18"
+			height="18"
+			rx="2"
+		/>
+		<path d="M3 12h18M12 3v18" />
+		<rect
+			x="12"
+			y="12"
+			width="9"
+			height="9"
+			fill="currentColor"
+			stroke="none"
+		/>
+	</svg>
+);
+
+export const AlignTopIcon = (props: IconProps) => (
+	<svg
+		{...strokeProps}
+		{...props}
+	>
+		<path d="M4 4h16M9 8h6v12H9z" />
+	</svg>
+);
+
+export const AlignMiddleIcon = (props: IconProps) => (
+	<svg
+		{...strokeProps}
+		{...props}
+	>
+		<path d="M4 12h5M15 12h5M9 6h6v12H9z" />
+	</svg>
+);
+
+export const AlignBottomIcon = (props: IconProps) => (
+	<svg
+		{...strokeProps}
+		{...props}
+	>
+		<path d="M4 20h16M9 4h6v12H9z" />
+	</svg>
+);
+
+export const CellAlignIcon = (props: IconProps) => (
+	<svg
+		{...strokeProps}
+		{...props}
+	>
+		<rect
+			x="3"
+			y="3"
+			width="18"
+			height="18"
+			rx="2"
+		/>
+		<path d="M7 9h10M9 13h6M7 17h10" />
+	</svg>
+);
+
+export const FitWidthIcon = (props: IconProps) => (
+	<svg
+		{...strokeProps}
+		{...props}
+	>
+		<path d="M4 4v16M20 4v16M8 12h8M10 9l-3 3 3 3M14 9l3 3-3 3" />
+	</svg>
+);
+
+export const ChevronRightIcon = (props: IconProps) => (
+	<svg
+		{...strokeProps}
+		width="14"
+		height="14"
+		{...props}
+	>
+		<path d="m9 18 6-6-6-6" />
+	</svg>
+);

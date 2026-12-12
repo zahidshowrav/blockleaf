@@ -9,9 +9,11 @@ import {
 } from './icons.js';
 import {
 	defaultLabels,
+	type BubbleMenuLabels,
 	type ResolvedLabels,
 	type TableLabels
 } from '../../core/labels.js';
+import { createBubbleActions } from '../bubble-menu/actions.js';
 import {
 	createBubbleMenuExtension,
 	resolveBubbleActions,
@@ -20,8 +22,18 @@ import {
 } from '../bubble-menu/index.js';
 import { TrashIcon } from '../drag-handle/icons.js';
 import { whenNodeExists } from '../schema-guard.js';
+import { cellAlignPanel } from './cell-align-panel.js';
+import { cellColorPanel } from './cell-color-panel.js';
 
 export const CELL_MENU_PLUGIN_KEY = 'blockleafCellMenu';
+
+/** The text toolbar's marks the cell menu offers too. */
+const CELL_FORMAT_MARKS: ReadonlySet<string> = new Set([
+	'bold',
+	'italic',
+	'underline',
+	'strike'
+]);
 
 /**
  * Identifies a `CellSelection` by its shape rather than with `instanceof`.
@@ -44,6 +56,10 @@ export const isCellSelection = (selection: Selection): boolean =>
  */
 export const cellMenuShouldShow: BubbleMenuShouldShow = ({ editor, state }) => {
 	if (!editor.isEditable) return false;
+	// A row or column menu is open over the same cells; this one waits.
+	const controls = (editor.storage as unknown as Record<string, unknown>)
+		.tableControls as { menuOpen?: boolean } | undefined;
+	if (controls?.menuOpen) return false;
 	return isCellSelection(state.selection);
 };
 
@@ -54,8 +70,21 @@ export const cellMenuShouldShow: BubbleMenuShouldShow = ({ editor, state }) => {
  */
 /** The default in-cell actions, built against a label set. */
 export const createCellActions = (
-	labels: TableLabels = defaultLabels.table
+	labels: TableLabels = defaultLabels.table,
+	formatting: BubbleMenuLabels = defaultLabels.bubbleMenu
 ): BubbleAction[] => [
+	// Bold, italic, underline and strikethrough reach every selected cell:
+	// the marks apply across each range of a cell selection.
+	...createBubbleActions(formatting)
+		.filter((action) => CELL_FORMAT_MARKS.has(action.id))
+		.map((action) => ({
+			...action,
+			// Like every cell action, nothing where there are no tables.
+			isAvailable: whenNodeExists(
+				'table',
+				(editor) => action.isAvailable?.(editor) !== false
+			)
+		})),
 	{
 		id: 'merge-cells',
 		title: labels.actions['merge-cells'],
@@ -136,12 +165,24 @@ export const createCellMenuExtension = ({
 	actions
 }: CellMenuOptions = {}) =>
 	createBubbleMenuExtension({
+		panel: [cellColorPanel(labels), cellAlignPanel(labels)],
+		// `Alt+F10` with the caret in a cell selects that cell, so the
+		// keyboard reaches the cell menu without a pointer.
+		prepareFocus: (editor) =>
+			isCellSelection(editor.state.selection) ||
+			('selectCell' in editor.commands && editor.commands.selectCell()),
 		// Resolved here rather than handed on: the generic bubble extension
 		// would fall back to the text toolbar's actions, not the cell's.
-		actions: resolveBubbleActions(actions, createCellActions(labels.table)),
+		actions: resolveBubbleActions(
+			actions,
+			createCellActions(labels.table, labels.bubbleMenu)
+		),
 		labels,
 		label: labels.table.cellMenu,
 		link: false,
+		// Clear of the column handle that sits just above the table, so the
+		// menu never covers it.
+		offset: 22,
 		pluginKey: CELL_MENU_PLUGIN_KEY,
 		shouldShow: cellMenuShouldShow
 	}).extend({ name: 'cellMenu' });

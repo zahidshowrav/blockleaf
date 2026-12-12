@@ -1,4 +1,4 @@
-import { Extension } from '@tiptap/core';
+import { Extension, type Editor } from '@tiptap/core';
 import { BubbleMenuPlugin } from '@tiptap/extension-bubble-menu';
 import { ReactRenderer } from '@tiptap/react';
 
@@ -16,6 +16,13 @@ export const BUBBLE_MENU_PLUGIN_KEY = 'blockleafBubbleMenu';
 type BubbleMenuStorage = {
 	renderer: ReactRenderer<unknown, BubbleMenuProps> | null;
 	openLinkRequest: number;
+	focusRequest: number;
+};
+
+/** A text selection, and not a cell selection: the text toolbar's. */
+const defaultPrepareFocus = (editor: Editor): boolean => {
+	const { selection } = editor.state;
+	return !selection.empty && !('$anchorCell' in selection);
 };
 
 /**
@@ -62,12 +69,14 @@ export const BubbleMenuExtension =
 				pluginKey: BUBBLE_MENU_PLUGIN_KEY,
 				updateDelay: undefined,
 				shouldShow: undefined,
-				appendTo: undefined
+				appendTo: undefined,
+				offset: undefined,
+				prepareFocus: undefined
 			};
 		},
 
 		addStorage(): BubbleMenuStorage {
-			return { renderer: null, openLinkRequest: 0 };
+			return { renderer: null, openLinkRequest: 0, focusRequest: 0 };
 		},
 
 		addKeyboardShortcuts() {
@@ -91,9 +100,28 @@ export const BubbleMenuExtension =
 				return true;
 			};
 
+			/**
+			 * `Alt+F10` is the usual key for "go to the toolbar" in an
+			 * editor. Without it the toolbar is reachable only by `Tab`,
+			 * which inside a table moves between cells instead.
+			 */
+			const focusToolbar = () => {
+				const storage = this.storage as BubbleMenuStorage;
+				if (!storage.renderer || !this.editor.isEditable) return false;
+				const prepare =
+					this.options.prepareFocus ?? defaultPrepareFocus;
+				if (!prepare(this.editor)) return false;
+				storage.focusRequest += 1;
+				storage.renderer.updateProps({
+					focusRequest: storage.focusRequest
+				});
+				return true;
+			};
+
 			return {
 				'Mod-k': openLinkEditor,
-				'Mod-K': openLinkEditor
+				'Mod-K': openLinkEditor,
+				'Alt-F10': focusToolbar
 			};
 		},
 
@@ -110,6 +138,8 @@ export const BubbleMenuExtension =
 				BubbleMenu,
 				{
 					editor: this.editor,
+					// Positioned, and stacked above the table handles.
+					className: 'blockleaf-bubble-menu-root',
 					props: {
 						editor: this.editor,
 						actions,
@@ -117,23 +147,45 @@ export const BubbleMenuExtension =
 						link,
 						panel: this.options.panel,
 						label: this.options.label,
-						openLinkRequest: 0
+						openLinkRequest: 0,
+						focusRequest: 0
 					}
 				}
 			);
 			storage.renderer = renderer;
+			const pluginKey = this.options.pluginKey ?? BUBBLE_MENU_PLUGIN_KEY;
+			const element = renderer.element as HTMLElement;
+
+			// A panel is a different size from the toolbar it replaces, so the
+			// menu is placed again whenever its size changes; otherwise it
+			// keeps the toolbar's position and lands off to one side.
+			if (typeof ResizeObserver !== 'undefined') {
+				new ResizeObserver(() => {
+					const { view } = this.editor;
+					if (
+						view.isDestroyed ||
+						element.style.visibility !== 'visible'
+					)
+						return;
+					view.dispatch(
+						view.state.tr
+							.setMeta(pluginKey, 'updatePosition')
+							.setMeta('addToHistory', false)
+					);
+				}).observe(element);
+			}
 
 			return [
 				BubbleMenuPlugin({
 					editor: this.editor,
-					element: renderer.element as HTMLElement,
-					pluginKey: this.options.pluginKey ?? BUBBLE_MENU_PLUGIN_KEY,
+					element,
+					pluginKey,
 					updateDelay: this.options.updateDelay,
 					shouldShow: this.options.shouldShow ?? defaultShouldShow,
 					appendTo: this.options.appendTo,
 					options: {
 						placement: 'top',
-						offset: 8,
+						offset: this.options.offset ?? 8,
 						flip: true,
 						shift: { padding: 8 }
 					}

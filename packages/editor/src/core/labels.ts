@@ -96,6 +96,10 @@ export type BlockMenuLabels = {
 		| 'add-caption'
 		| 'remove-caption'
 		| 'equal-column-widths'
+		| 'full-width'
+		| 'fit-width'
+		| 'cell-color'
+		| 'cell-align'
 		| 'align-left'
 		| 'align-center'
 		| 'align-right'
@@ -144,6 +148,23 @@ export type TableLabels = {
 	addColumn: string;
 	/** The corner where the two strips meet, which adds both. */
 	addRowAndColumn: string;
+	/** The menu entry that opens the cell colours. */
+	cellColor: string;
+	/** The group of cell background colours. */
+	cellBackground: string;
+	/** The group of cell text colours. */
+	cellTextColor: string;
+	/** The cell menu's button for alignment. */
+	cellAlign: string;
+	/** The group of left, center and right. */
+	horizontalAlign: string;
+	/** The group of top, middle and bottom. */
+	verticalAlign: string;
+	/** Each alignment's name. */
+	alignments: Record<
+		'left' | 'center' | 'right' | 'top' | 'middle' | 'bottom',
+		string
+	>;
 	actions: Record<TableActionId, string>;
 };
 
@@ -471,8 +492,9 @@ export type BlockleafLabels = {
 		groups?: Partial<BlockMenuLabels['groups']>;
 		actions?: Partial<BlockMenuLabels['actions']>;
 	};
-	table?: Partial<Omit<TableLabels, 'actions'>> & {
+	table?: Partial<Omit<TableLabels, 'actions' | 'alignments'>> & {
 		actions?: Partial<TableLabels['actions']>;
+		alignments?: Partial<TableLabels['alignments']>;
 	};
 	image?: Partial<Omit<ImageLabels, 'actions'>> & {
 		actions?: Partial<ImageLabels['actions']>;
@@ -625,6 +647,10 @@ export const defaultLabels: ResolvedLabels = {
 			'add-caption': 'Add caption',
 			'remove-caption': 'Remove caption',
 			'equal-column-widths': 'Equal column widths',
+			'full-width': 'Full width',
+			'fit-width': 'Fit to columns',
+			'cell-color': 'Cell color',
+			'cell-align': 'Align',
 			'align-left': 'Left',
 			'align-center': 'Center',
 			'align-right': 'Right',
@@ -642,6 +668,20 @@ export const defaultLabels: ResolvedLabels = {
 		addRow: 'Add row',
 		addColumn: 'Add column',
 		addRowAndColumn: 'Add row and column',
+		cellColor: 'Cell color',
+		cellBackground: 'Background',
+		cellTextColor: 'Text color',
+		cellAlign: 'Align',
+		horizontalAlign: 'Horizontal',
+		verticalAlign: 'Vertical',
+		alignments: {
+			left: 'Left',
+			center: 'Center',
+			right: 'Right',
+			top: 'Top',
+			middle: 'Middle',
+			bottom: 'Bottom'
+		},
 		actions: {
 			'add-row-before': 'Insert row above',
 			'add-row-after': 'Insert row below',
@@ -915,7 +955,11 @@ export const resolveLabels = (labels?: BlockleafLabels): ResolvedLabels => ({
 	table: {
 		...defaultLabels.table,
 		...labels?.table,
-		actions: { ...defaultLabels.table.actions, ...labels?.table?.actions }
+		actions: { ...defaultLabels.table.actions, ...labels?.table?.actions },
+		alignments: {
+			...defaultLabels.table.alignments,
+			...labels?.table?.alignments
+		}
 	},
 	image: {
 		...defaultLabels.image,

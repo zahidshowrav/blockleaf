@@ -1,4 +1,4 @@
-import { fireEvent, render, screen } from '@testing-library/react';
+import { fireEvent, render, screen, within } from '@testing-library/react';
 import { Editor } from '@tiptap/core';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
@@ -71,7 +71,11 @@ describe('Block actions (CH-03)', () => {
 			'duplicate',
 			'add-caption',
 			'remove-caption',
+			'cell-color',
+			'cell-align',
 			'equal-column-widths',
+			'full-width',
+			'fit-width',
 			'delete'
 		]);
 	});
@@ -313,6 +317,60 @@ describe('Block menu', () => {
 		const menu = screen.getByRole('menu', { name: 'Block actions' });
 		expect(container.contains(menu)).toBe(false);
 		expect(menu.parentElement).toBe(document.body);
+	});
+
+	it('formats every cell of a table from a submenu, leaving the menu open', () => {
+		const editor = createEditor(
+			'<p>A</p><table><tr><td><p>1</p></td><td><p>2</p></td></tr><tr><td><p>3</p></td><td><p>4</p></td></tr></table>'
+		);
+		const onClose = vi.fn();
+		render(
+			<BlockMenu
+				editor={editor}
+				actions={defaultBlockActions}
+				pos={blockPos(editor, 1)}
+				onClose={onClose}
+			/>
+		);
+
+		const entry = screen.getByRole('menuitem', { name: 'Cell color' });
+		expect(entry.getAttribute('aria-haspopup')).toBe('dialog');
+		fireEvent.click(entry);
+		const submenu = screen.getByRole('dialog', { name: 'Cell color' });
+		fireEvent.click(
+			within(
+				within(submenu).getByRole('radiogroup', { name: 'Text color' })
+			).getByRole('radio', { name: 'Purple' })
+		);
+		fireEvent.click(screen.getByRole('menuitem', { name: 'Align' }));
+		fireEvent.click(screen.getByRole('radio', { name: 'Middle' }));
+
+		const attrs: unknown[] = [];
+		editor.state.doc.descendants((node) => {
+			if (node.type.name === 'tableCell') {
+				attrs.push([node.attrs.textColor, node.attrs.verticalAlign]);
+			}
+		});
+		expect(attrs).toEqual(Array(4).fill(['purple', 'middle']));
+		expect(
+			screen.getByRole('menu', { name: 'Block actions' })
+		).toBeDefined();
+		expect(onClose).not.toHaveBeenCalled();
+	});
+
+	it('offers no cell formatting for a block that is not a table', () => {
+		const editor = createEditor('<p>A</p>');
+		render(
+			<BlockMenu
+				editor={editor}
+				actions={defaultBlockActions}
+				pos={blockPos(editor, 0)}
+				onClose={vi.fn()}
+			/>
+		);
+		expect(
+			screen.queryByRole('menuitem', { name: 'Cell color' })
+		).toBeNull();
 	});
 
 	it('closes when something outside it is pressed', () => {

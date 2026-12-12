@@ -8,6 +8,7 @@ import {
 	findTableDOM,
 	type TablePlacement
 } from './plugin.js';
+import { announceTableMenu, restoreCaret, selectAxis } from './select.js';
 import { TableEdgeStrips } from './table-edges.js';
 import { TableMenu } from './table-menu.js';
 import type { TableAction, TableAxis } from './types.js';
@@ -25,6 +26,8 @@ export type TableControlsComponentProps = {
 	edges?: TableEdges | null;
 	/** Told when a menu opens, so the handles stop tracking the selection. */
 	onLockChange?: (locked: boolean) => void;
+	/** Called as a row or column menu opens and closes. */
+	onMenuChange?: (open: boolean) => void;
 	/**
 	 * Incremented by the extension's `Mod+Alt+R` / `Mod+Alt+C` shortcuts.
 	 * A counter rather than a boolean so a second press reopens a dismissed
@@ -59,6 +62,7 @@ export const TableControls = ({
 	placement,
 	edges = null,
 	onLockChange,
+	onMenuChange,
 	openRequest = 0,
 	openAxis: requestedAxis = 'row'
 }: TableControlsComponentProps) => {
@@ -86,20 +90,32 @@ export const TableControls = ({
 	const close = useCallback(
 		(refocus = true) => {
 			setOpenAxis(null);
+			// The row or column was selected only for the menu. Its colour
+			// and alignment are in the menu itself, so the caret goes back
+			// rather than leaving a selection the cell toolbar would pop up
+			// over.
+			restoreCaret(editor);
 			onLockChange?.(false);
+			onMenuChange?.(false);
 			// Opened from the document, so focus returns there rather than to
 			// a handle that may be about to move.
 			if (refocus) editor.commands.focus();
+			// Tells the cell toolbar to look again, for when the selection
+			// was changed while the menu was open.
+			announceTableMenu(editor, false);
 		},
-		[onLockChange, editor]
+		[onLockChange, onMenuChange, editor]
 	);
 
 	const open = useCallback(
 		(axis: TableAxis) => {
-			setOpenAxis(axis);
+			// Locked before the selection changes, so the handles stay put.
+			onMenuChange?.(true);
 			onLockChange?.(true);
+			selectAxis(editor, axis);
+			setOpenAxis(axis);
 		},
-		[onLockChange]
+		[onLockChange, onMenuChange, editor]
 	);
 
 	const endDrag = useCallback(() => {
@@ -330,6 +346,12 @@ export const TableControls = ({
 						labels={labels}
 						axis={openAxis}
 						onClose={() => close()}
+						// A row or column action acts from the caret the
+						// selection was made from; merge and split act on
+						// the selection itself.
+						onBeforeRun={(action) => {
+							if (action.axis !== 'both') restoreCaret(editor);
+						}}
 					/>
 				</div>
 			)}

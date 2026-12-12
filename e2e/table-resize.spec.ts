@@ -126,6 +126,51 @@ test.describe('resizing a table column', () => {
 		);
 	});
 
+	test('the handles and strips follow the table while a column is dragged', async ({
+		page
+	}) => {
+		const cells = await openTable(page);
+		// The caret in the second column, the drag on the first one's edge,
+		// from a lower row: nothing about the selection or the hover changes.
+		await cells.nth(1).click();
+		const table = page.locator(`${EDITOR} table`);
+		const strip = page.locator('.blockleaf-table-edge[data-edge="column"]');
+		const handle = page.locator(
+			'.blockleaf-table-controls__handle[data-axis="column"]'
+		);
+		const offsets = async () => {
+			const tableBox = (await table.boundingBox())!;
+			const stripBox = (await strip.boundingBox())!;
+			const handleBox = (await handle.boundingBox())!;
+			const cellBox = (await cells.nth(1).boundingBox())!;
+			return [
+				Math.round(stripBox.x - (tableBox.x + tableBox.width)),
+				Math.round(handleBox.x - cellBox.x)
+			];
+		};
+		const box = (await cells.first().boundingBox())!;
+		const x = box.x + box.width - 1;
+		const y = box.y + box.height * 1.5;
+		await page.mouse.move(x - 20, y);
+		await page.mouse.move(x, y);
+		await expect(
+			page.locator(`${HANDLE}[data-hover]`).first()
+		).toBeVisible();
+		const before = await offsets();
+
+		await page.mouse.down();
+		for (let step = 1; step <= 20; step += 1) {
+			await page.mouse.move(x + step * 8, y);
+		}
+		// Still held: nothing is stored yet, and the controls keep up.
+		await expect.poll(offsets).toEqual(before);
+		for (let step = 1; step <= 20; step += 1) {
+			await page.mouse.move(x + 160 - step * 12, y);
+		}
+		await expect.poll(offsets).toEqual(before);
+		await page.mouse.up();
+	});
+
 	test('narrowing a column moves no other column; the table shrinks', async ({
 		page
 	}) => {
@@ -290,5 +335,72 @@ test.describe('resizing a table column', () => {
 				return Math.max(a, b, c) - Math.min(a, b, c);
 			})
 			.toBeLessThanOrEqual(2);
+	});
+});
+
+test.describe('a table as wide as its columns', () => {
+	const openTableMenu = async (page: Page) => {
+		await page.locator(`${EDITOR} > p`).last().click();
+		const box = (await page.locator(`${EDITOR} table`).boundingBox())!;
+		await page.mouse.move(box.x + 10, box.y + box.height / 2);
+		await page.getByRole('button', { name: 'Block actions' }).click();
+		return page.getByRole('menu', { name: 'Block actions' });
+	};
+
+	const wrapperWidth = (page: Page) =>
+		page.evaluate(
+			(selector) =>
+				Math.round(
+					document.querySelector(`${selector} .tableWrapper`)
+						?.clientWidth ?? 0
+				),
+			EDITOR
+		);
+
+	test('starts at the default width per column and grows with each one', async ({
+		page
+	}) => {
+		await openTable(page);
+		const first = await drawn(page);
+		expect(first.columns.every((width) => Math.abs(width - 160) <= 2)).toBe(
+			true
+		);
+		expect(Math.abs(first.table - 480)).toBeLessThanOrEqual(2);
+		expect(first.table).toBeLessThan(await wrapperWidth(page));
+
+		await page.keyboard.press('Escape');
+		await page.locator(`${EDITOR} td`).first().click();
+		await page.keyboard.press('ControlOrMeta+Alt+c');
+		await page
+			.getByRole('menu', { name: 'Column actions' })
+			.getByRole('menuitem', { name: 'Insert column right' })
+			.click();
+		await expect
+			.poll(async () => (await drawn(page)).table)
+			.toBeGreaterThan(first.table + 150);
+	});
+
+	test('"Full width" fills the box, is stored, and "Fit to columns" undoes it', async ({
+		page
+	}) => {
+		await openTable(page);
+		const menu = await openTableMenu(page);
+		await menu.getByRole('menuitem', { name: 'Full width' }).click();
+
+		await expect
+			.poll(async () => (await drawn(page)).table)
+			.toBe(await wrapperWidth(page));
+		await expect(page.locator('.sandbox__json')).toContainText(
+			'"width": "full"'
+		);
+
+		const again = await openTableMenu(page);
+		await expect(
+			again.getByRole('menuitem', { name: 'Full width' })
+		).toHaveCount(0);
+		await again.getByRole('menuitem', { name: 'Fit to columns' }).click();
+		await expect
+			.poll(async () => (await drawn(page)).table)
+			.toBeLessThan(500);
 	});
 });

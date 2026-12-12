@@ -32,10 +32,21 @@ export type BubbleMenuPanelProps = {
 	labels?: ResolvedLabels;
 	/** Returns focus to the toolbar when the panel closes. */
 	onClose: () => void;
+	/**
+	 * Whether the panel takes focus as it opens. Defaults to `true`; a
+	 * submenu opened by hovering leaves focus in its menu.
+	 */
+	autoFocus?: boolean;
+	/**
+	 * Whether a pick puts the focus back in the document. Defaults to
+	 * `true`; a submenu returns it to its menu instead.
+	 */
+	refocus?: boolean;
 };
 
 /**
- * A field that replaces the toolbar until it is dismissed.
+ * A field that replaces the toolbar until it is dismissed, or with
+ * `dropdown`, opens below it.
  *
  * The link editor is one of these. Anything needing a value the toolbar
  * cannot express as a toggle — an href, an alt string — is a panel rather
@@ -53,6 +64,11 @@ export type BubbleMenuPanel = {
 	isActive?: (editor: Editor) => boolean;
 	/** Hides the button when the panel does not apply to the selection. */
 	isAvailable?: (editor: Editor) => boolean;
+	/**
+	 * Opens below the toolbar, which stays, rather than in its place. Its
+	 * button shows a down arrow, and a pick puts the focus back on it.
+	 */
+	dropdown?: boolean;
 	component: ComponentType<BubbleMenuPanelProps>;
 };
 
@@ -82,6 +98,15 @@ export type BubbleMenuOptions = {
 	updateDelay?: number;
 	shouldShow?: BubbleMenuShouldShow | null;
 	appendTo?: HTMLElement | (() => HTMLElement);
+	/** The gap between the selection and the menu, in px. Defaults to 8. */
+	offset?: number;
+	/**
+	 * Runs when `Alt+F10` asks for the toolbar, before focus moves into it.
+	 * May change the selection so the toolbar appears. Returns whether the
+	 * toolbar applies here; `false` lets the key go to anything else.
+	 * Defaults to a non-empty text selection.
+	 */
+	prepareFocus?: (editor: Editor) => boolean;
 };
 
 export type BubbleMenuProps = {
@@ -96,6 +121,8 @@ export type BubbleMenuProps = {
 	 * boolean so a second press reopens the editor after it was dismissed.
 	 */
 	openLinkRequest?: number;
+	/** Incremented by `Alt+F10`: moves focus into the toolbar. */
+	focusRequest?: number;
 };
 
 export type LinkEditorProps = BubbleMenuPanelProps;

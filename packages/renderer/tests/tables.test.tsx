@@ -214,7 +214,9 @@ describe('spans and widths', () => {
 		for (const html of both(doc)) {
 			expect(html).toContain('<colgroup>');
 			expect(html).toContain('width: 120px');
-			expect(html).toContain('min-width: 25px');
+			expect(html).toContain(
+				'width: var(--bl-table-column-width, 160px)'
+			);
 		}
 	});
 
@@ -239,7 +241,7 @@ describe('spans and widths', () => {
 		}
 	});
 
-	it('sets the table min-width from the column widths, as the editor does', () => {
+	it('draws a column with no width at the default width, and the table as their sum', () => {
 		const doc = table(
 			row(
 				header('A', { colwidth: [120] }),
@@ -248,10 +250,36 @@ describe('spans and widths', () => {
 		);
 
 		for (const html of both(doc)) {
-			expect(html).toContain('min-width: 145px');
+			expect(html).toContain(
+				'<col style="width: var(--bl-table-column-width, 160px);">'
+			);
+			expect(html).toMatch(
+				/<table[^>]*style="width: calc\(120px \+ 1 \* var\(--bl-table-column-width, 160px\)\);?"/
+			);
+			expect(html).not.toContain('data-width');
 		}
+	});
 
-		expect(editorHTML(doc)).toContain('min-width: 145px');
+	it('fills the container for a full-width table, never narrower than its columns', () => {
+		const doc = docOf({
+			type: 'table',
+			attrs: { id: 't', width: 'full' },
+			content: [
+				row(
+					header('A', { colwidth: [120] }),
+					header('B', { colwidth: null })
+				)
+			]
+		});
+
+		const [react = '', html = ''] = both(doc);
+		expect(react).toBe(html);
+		expect(html).toMatch(
+			/<table[^>]*data-width="full"[^>]*style="width: 100%; min-width: 168px;?"/
+		);
+		// A column with no width shares what is left.
+		expect(html).toContain('<col></col>');
+		expect(html).toContain('<col style="width: 120px;">');
 	});
 
 	it('makes the table exactly as wide as its columns once all have a width', () => {
@@ -277,10 +305,71 @@ describe('spans and widths', () => {
 		for (const html of both(doc)) {
 			expect(html).not.toContain('width: 0px');
 			expect(html).toContain('width: 150px');
-			expect(html).toContain('min-width: 175px');
+			expect(html).toContain(
+				'width: calc(150px + 1 * var(--bl-table-column-width, 160px))'
+			);
 		}
+	});
+});
 
-		expect(editorHTML(doc)).toContain('min-width: 175px');
+describe('cell format', () => {
+	it('colours a cell or a header through the highlight palette, in both targets', () => {
+		const doc = table(
+			row(header('Name', { backgroundColor: 'blue' }), header('Role')),
+			row(cell('Ada', { backgroundColor: 'yellow' }), cell('Engineer'))
+		);
+
+		const [react = '', html = ''] = both(doc);
+		expect(react).toBe(html);
+		expect(html).toMatch(
+			/<th[^>]*data-background="blue"[^>]*style="background-color: var\(--bl-highlight-blue\);?"/
+		);
+		expect(html).toMatch(/<td[^>]*data-background="yellow"/);
+		expect(html.match(/data-background/g)).toHaveLength(2);
+	});
+
+	it('writes a middle or bottom vertical alignment, and never the top', () => {
+		const doc = table(
+			row(
+				cell('m', { verticalAlign: 'middle', backgroundColor: 'red' }),
+				cell('b', { verticalAlign: 'bottom' }),
+				cell('t', { verticalAlign: 'top' }),
+				cell('x', { verticalAlign: 'sideways' })
+			)
+		);
+		const [react = '', html = ''] = both(doc);
+		expect(react).toBe(html);
+		expect(html).toContain('data-vertical-align="middle"');
+		expect(html).toContain(
+			'background-color: var(--bl-highlight-red); vertical-align: middle'
+		);
+		expect(html).toContain('data-vertical-align="bottom"');
+		expect(html.match(/vertical-align/g)).toHaveLength(4);
+	});
+
+	it('colours the text of a cell through the text palette, in both targets', () => {
+		const doc = table(
+			row(
+				cell('r', { textColor: 'red', backgroundColor: 'yellow' }),
+				cell('x', { textColor: 'red;background:url(x)' })
+			)
+		);
+		const [react = '', html = ''] = both(doc);
+		expect(react).toBe(html);
+		expect(html).toContain('data-text-color="red"');
+		expect(html).toContain(
+			'background-color: var(--bl-highlight-yellow); color: var(--bl-text-red)'
+		);
+		expect(html.match(/data-text-color/g)).toHaveLength(1);
+		expect(html).not.toContain('url(');
+	});
+
+	it('drops a colour that is not a token', () => {
+		const doc = table(row(cell('x', { backgroundColor: 'red;color:x' })));
+		for (const html of both(doc)) {
+			expect(html).not.toContain('data-background');
+			expect(html).not.toContain('background-color');
+		}
 	});
 });
 

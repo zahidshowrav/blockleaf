@@ -3,6 +3,7 @@ import type { PluginKey } from '@tiptap/pm/state';
 import type { ComponentType, ReactNode } from 'react';
 
 import { type ResolvedLabels } from '../../core/labels.js';
+import type { BubbleMenuPanelProps } from '../bubble-menu/types.js';
 import type { IconProps } from '../slash-menu/icons.js';
 
 export type BlockActionGroup = 'Turn into' | 'Actions' | (string & {});
@@ -24,7 +25,18 @@ export type BlockAction = {
 	isAvailable?: (editor: Editor, pos: number) => boolean;
 	/** Rendered in the destructive style. */
 	danger?: boolean;
+	/**
+	 * Makes the entry open a submenu beside the menu instead of acting at
+	 * once; the menu stays open behind it. `run` is called as it opens.
+	 */
+	panel?: ComponentType<BlockActionPanelProps>;
 	run: (editor: Editor, pos: number) => void;
+};
+
+/** What a block menu submenu is given. */
+export type BlockActionPanelProps = BubbleMenuPanelProps & {
+	/** The position before the block the menu is for. */
+	pos: number;
 };
 
 export type DragHandleOptions = {

@@ -1,5 +1,6 @@
 import {
 	useCallback,
+	useEffect,
 	useMemo,
 	useRef,
 	useState,
@@ -9,7 +10,7 @@ import {
 
 import { ColorPanel } from './color-panel.js';
 import { FontPanel } from './font-panel.js';
-import { FontIcon, LinkIcon, TextColorIcon } from './icons.js';
+import { ChevronDownIcon, FontIcon, LinkIcon, TextColorIcon } from './icons.js';
 import { LinkEditor } from './link-editor.js';
 import type {
 	BubbleAction,
@@ -128,9 +129,12 @@ export const BubbleMenu = ({
 	panel,
 	labels = defaultLabels,
 	label,
-	openLinkRequest = 0
+	openLinkRequest = 0,
+	focusRequest = 0
 }: BubbleMenuProps) => {
 	const [openPanelId, setOpenPanelId] = useState<string | null>(null);
+	// A dropdown panel open below the toolbar, which stays.
+	const [dropdownId, setDropdownId] = useState<string | null>(null);
 	const [focusedIndex, setFocusedIndex] = useState(0);
 	const [seenLinkRequest, setSeenLinkRequest] = useState(openLinkRequest);
 	const toolbarRef = useRef<HTMLDivElement>(null);
@@ -217,10 +221,63 @@ export const BubbleMenu = ({
 		[buttonCount, activeIndex, moveFocus, editor]
 	);
 
+	// `Alt+F10`. The menu may only just be appearing — the selection that
+	// shows it was set by the same key — so the focus is retried for a few
+	// frames until the toolbar is on screen.
+	useEffect(() => {
+		if (focusRequest === 0) return;
+		let frame = 0;
+		let tries = 0;
+		const attempt = () => {
+			const button =
+				toolbarRef.current?.querySelector<HTMLButtonElement>(
+					'[data-bubble-button][tabindex="0"]'
+				) ??
+				toolbarRef.current?.querySelector<HTMLButtonElement>(
+					'[data-bubble-button]'
+				);
+			button?.focus();
+			if (button && button.ownerDocument.activeElement === button) return;
+			tries += 1;
+			if (tries < 30) frame = requestAnimationFrame(attempt);
+		};
+		attempt();
+		return () => cancelAnimationFrame(frame);
+	}, [focusRequest]);
+
+	// A dropdown belongs to the selection it was opened for.
+	useEffect(() => {
+		const close = () => setDropdownId(null);
+		editor.on('selectionUpdate', close);
+		return () => {
+			editor.off('selectionUpdate', close);
+		};
+	}, [editor]);
+
 	const closePanel = useCallback(() => {
 		pendingFocusRef.current = openPanelId;
 		setOpenPanelId(null);
 	}, [openPanelId]);
+
+	const closeDropdown = useCallback(() => {
+		if (dropdownId) panelButtonRefs.current.get(dropdownId)?.focus();
+		setDropdownId(null);
+	}, [dropdownId]);
+
+	// Below the button that opened it, kept inside the toolbar's width
+	// where it fits. The menu root is the dropdown's parent.
+	const placeDropdown = useCallback(
+		(node: HTMLDivElement | null) => {
+			const button = dropdownId
+				? panelButtonRefs.current.get(dropdownId)
+				: null;
+			const root = node?.parentElement;
+			if (!node || !button || !root) return;
+			const room = root.offsetWidth - node.offsetWidth;
+			node.style.left = `${Math.max(0, Math.min(button.offsetLeft, room))}px`;
+		},
+		[dropdownId]
+	);
 
 	// Adjusting state from a changed prop during render, rather than in an
 	// effect — the effect version renders the toolbar once before swapping to
@@ -231,6 +288,8 @@ export const BubbleMenu = ({
 	}
 
 	const activePanel = panels.find((entry) => entry.id === openPanelId);
+	const dropdown = visiblePanels.find((entry) => entry.id === dropdownId);
+	const DropdownComponent = dropdown?.component;
 	if (activePanel) {
 		const PanelComponent = activePanel.component;
 		return (
@@ -244,7 +303,7 @@ export const BubbleMenu = ({
 		);
 	}
 
-	return (
+	const toolbar = (
 		<div
 			ref={toolbarRef}
 			role="toolbar"
@@ -291,10 +350,17 @@ export const BubbleMenu = ({
 						type="button"
 						data-bubble-button=""
 						data-action={entry.id}
-						className="blockleaf-bubble-menu__button"
+						className={
+							entry.dropdown
+								? 'blockleaf-bubble-menu__button blockleaf-bubble-menu__button--dropdown'
+								: 'blockleaf-bubble-menu__button'
+						}
 						aria-pressed={entry.isActive?.(editor) ?? false}
 						aria-label={entryLabel}
 						aria-haspopup="dialog"
+						aria-expanded={
+							entry.dropdown ? dropdownId === entry.id : undefined
+						}
 						title={
 							entry.shortcut
 								? `${entryLabel} (${entry.shortcut})`
@@ -302,12 +368,48 @@ export const BubbleMenu = ({
 						}
 						tabIndex={index === activeIndex ? 0 : -1}
 						onFocus={() => setFocusedIndex(index)}
-						onClick={() => setOpenPanelId(entry.id)}
+						onClick={() => {
+							if (!entry.dropdown) {
+								setOpenPanelId(entry.id);
+								return;
+							}
+							setDropdownId((open) =>
+								open === entry.id ? null : entry.id
+							);
+						}}
 					>
 						<span aria-hidden="true">{renderIcon(entry.icon)}</span>
+						{entry.dropdown ? (
+							<ChevronDownIcon aria-hidden="true" />
+						) : null}
 					</button>
 				);
 			})}
 		</div>
+	);
+
+	// Beside the toolbar rather than around it, so opening one never
+	// remounts the toolbar and takes the focus off its button. Both sit in
+	// the positioned menu root, which the dropdown is placed against.
+	return (
+		<>
+			{toolbar}
+			{dropdown && DropdownComponent ? (
+				<div
+					ref={placeDropdown}
+					role="dialog"
+					aria-label={dropdown.label(editor)}
+					className="blockleaf-bubble-menu blockleaf-bubble-menu__dropdown"
+				>
+					<DropdownComponent
+						key={dropdown.id}
+						editor={editor}
+						labels={labels}
+						onClose={closeDropdown}
+						refocus={false}
+					/>
+				</div>
+			) : null}
+		</>
 	);
 };

@@ -65,4 +65,6 @@ export type TableMenuProps = {
 	actions: TableAction[];
 	axis: TableAxis;
 	onClose: () => void;
+	/** Called just before an entry runs. */
+	onBeforeRun?: (action: TableAction) => void;
 };

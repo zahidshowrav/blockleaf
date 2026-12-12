@@ -38,6 +38,13 @@ export const findTableDOM = (view: EditorView): HTMLElement | null => {
 const findCellDOM = (view: EditorView): HTMLElement | null => {
 	const { $anchor } = view.state.selection;
 
+	// A cell selection's anchor sits just before its cell, in the row.
+	const after = $anchor.nodeAfter;
+	if (after && CELL_TYPES.includes(after.type.name)) {
+		const dom = view.nodeDOM($anchor.pos);
+		return dom instanceof HTMLElement ? dom : null;
+	}
+
 	for (let depth = $anchor.depth; depth > 0; depth -= 1) {
 		if (CELL_TYPES.includes($anchor.node(depth).type.name)) {
 			const dom = view.nodeDOM($anchor.before(depth));
@@ -95,6 +102,18 @@ class TableControlsView implements PluginView {
 	/** The table under the mouse, if any. */
 	private hoverTable: HTMLElement | null = null;
 	private edgesShown = false;
+	/**
+	 * Watches the tables the controls are drawn for. A column resize
+	 * redraws the table wider or narrower without a transaction until the
+	 * drag ends, and so does anything else that reflows it; the handles and
+	 * strips follow it here.
+	 */
+	private resizeObserver: ResizeObserver | null =
+		typeof ResizeObserver === 'undefined'
+			? null
+			: new ResizeObserver(() => this.scheduleSync());
+	private observed = new Set<Element>();
+	private frame = 0;
 
 	constructor(
 		view: EditorView,
@@ -160,9 +179,36 @@ class TableControlsView implements PluginView {
 				);
 			}
 		}
+		this.observeTables();
 		if (!edges && !this.edgesShown) return;
 		this.edgesShown = edges !== null;
 		this.onEdges(edges);
+	}
+
+	/** Watches the hovered table and the caret's, and nothing else. */
+	private observeTables() {
+		const observer = this.resizeObserver;
+		if (!observer) return;
+		const next = new Set<Element>();
+		if (this.hoverTable) next.add(this.hoverTable);
+		const caretTable = findTableDOM(this.view);
+		if (caretTable) next.add(caretTable);
+		for (const table of this.observed) {
+			if (!next.has(table)) observer.unobserve(table);
+		}
+		for (const table of next) {
+			if (!this.observed.has(table)) observer.observe(table);
+		}
+		this.observed = next;
+	}
+
+	/** One re-measure per frame, however many resizes it saw. */
+	private scheduleSync() {
+		if (this.frame) return;
+		this.frame = requestAnimationFrame(() => {
+			this.frame = 0;
+			this.sync();
+		});
 	}
 
 	setLocked = (locked: boolean) => {
@@ -196,6 +242,8 @@ class TableControlsView implements PluginView {
 	}
 
 	destroy() {
+		this.resizeObserver?.disconnect();
+		cancelAnimationFrame(this.frame);
 		this.container.removeEventListener('pointermove', this.onPointerMove);
 		this.container.removeEventListener('pointerleave', this.onPointerLeave);
 		this.element.remove();

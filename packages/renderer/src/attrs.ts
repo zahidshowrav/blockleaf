@@ -361,10 +361,13 @@ export const textColorValue = (token: string): string =>
 /* -------------------------------------------------------------------------- */
 
 /**
- * The width prosemirror-tables gives a column that has none. The editor writes
- * it into its own `<colgroup>`, so the renderer matches it.
+ * The width of a column that stores none, through the custom property the
+ * editor uses, so a table reads as it edits.
  */
-const CELL_MIN_WIDTH = 25;
+export const DEFAULT_COLUMN_WIDTH = 'var(--bl-table-column-width, 160px)';
+
+/** The narrowest the editor lets a column be; a full-width table keeps it. */
+const MIN_COLUMN_WIDTH = 48;
 
 const HEADER_CELL = 'tableHeader';
 
@@ -449,30 +452,44 @@ export const tableColumns = (table: RenderableNode): TableColumn[] => {
 };
 
 /**
- * The table's own width, as the editor sets it. When every column has a
- * stored width the table is exactly as wide as they are; otherwise that sum,
- * with the default for each column that has none, is only its minimum.
+ * The table's own width, as the editor draws it. A table is the sum of its
+ * columns, each one without a stored width at the default width. A
+ * full-width table fills its container, never narrower than its columns'
+ * minimum.
  */
 export const tableWidth = (
-	columns: TableColumn[]
-): { width: number } | { minWidth: number } | undefined => {
+	columns: TableColumn[],
+	full = false
+): { width: string; minWidth?: string } | undefined => {
 	if (!columns.length) return undefined;
-
-	const total = columns.reduce(
-		(sum, column) => sum + (column.width ?? CELL_MIN_WIDTH),
-		0
-	);
-
-	return columns.every((column) => column.width !== undefined)
-		? { width: total }
-		: { minWidth: total };
+	let pixels = 0;
+	let unset = 0;
+	for (const column of columns) {
+		if (column.width === undefined) unset += 1;
+		else pixels += column.width;
+	}
+	return full
+		? { width: '100%', minWidth: `${pixels + unset * MIN_COLUMN_WIDTH}px` }
+		: {
+				width: unset
+					? `calc(${pixels}px + ${unset} * ${DEFAULT_COLUMN_WIDTH})`
+					: `${pixels}px`
+			};
 };
 
-/** The `<col>` style for one column. */
-export const columnStyle = (column: TableColumn): string =>
+/**
+ * One `<col>`'s width: its stored width, the default, or nothing in a
+ * full-width table, where a column without one shares what is left.
+ */
+export const tableColumnWidth = (
+	column: TableColumn,
+	full = false
+): string | undefined =>
 	column.width !== undefined
-		? `width: ${column.width}px`
-		: `min-width: ${CELL_MIN_WIDTH}px`;
+		? `${column.width}px`
+		: full
+			? undefined
+			: DEFAULT_COLUMN_WIDTH;
 
 /** What a mention shows before its label. Matches the editor's `MENTION_PREFIX`. */
 const MENTION_PREFIX = '@';
@@ -609,9 +626,27 @@ export const linkPreviewAttributes = (
 	};
 };
 
-/** A block's background colour token, or none. */
-export const blockBackground = (node: RenderableNode): string | undefined => {
-	const value = node.attrs?.backgroundColor;
+const VERTICAL_ALIGNMENTS: ReadonlySet<string> = new Set(['middle', 'bottom']);
+
+/**
+ * Where a cell's content sits, when it is not the top. The top is the
+ * default, so it is never written out.
+ */
+export const cellVerticalAlign = (
+	node: RenderableNode
+): 'middle' | 'bottom' | undefined => {
+	const value = node.attrs?.verticalAlign;
+	return typeof value === 'string' && VERTICAL_ALIGNMENTS.has(value)
+		? (value as 'middle' | 'bottom')
+		: undefined;
+};
+
+/** A block's background colour token, or another colour attribute's. */
+export const blockBackground = (
+	node: RenderableNode,
+	name = 'backgroundColor'
+): string | undefined => {
+	const value = node.attrs?.[name];
 	return typeof value === 'string' && STYLE_TOKEN_PATTERN.test(value)
 		? value
 		: undefined;

@@ -536,7 +536,7 @@ describe('document schema', () => {
 				},
 				{
 					type: 'table' as const,
-					attrs: { id: 'tbl-1' },
+					attrs: { id: 'tbl-1', width: 'full' as const },
 					content: [
 						{
 							type: 'tableRow' as const,
@@ -570,7 +570,10 @@ describe('document schema', () => {
 									attrs: {
 										colspan: 1,
 										rowspan: 1,
-										colwidth: [150]
+										colwidth: [150],
+										backgroundColor: 'blue',
+										textColor: 'red',
+										verticalAlign: 'middle' as const
 									},
 									content: [
 										{

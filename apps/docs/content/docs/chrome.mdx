@@ -149,6 +149,7 @@ a toolbar offering them there would be lying.
 | `Home` / `End` | First / last button.                         |
 | `Escape`       | Return focus to the document.                |
 | `Mod`+`K`      | Open the link editor for the selection.      |
+| `Alt`+`F10`    | Move focus into the toolbar.                 |
 
 The toolbar is a single tab stop — a roving `tabindex`, as the ARIA toolbar
 pattern specifies — so `Tab` moves past it rather than through every button.
@@ -208,9 +209,18 @@ import {
 } from '@blockleaf/editor';
 ```
 
-`createBubbleMenuExtension({ actions, link, shouldShow, pluginKey, appendTo })`
+`createBubbleMenuExtension({ actions, link, shouldShow, pluginKey, appendTo, offset })`
 returns the Tiptap extension on its own, for when you are assembling
-`extensions` by hand rather than using `<BlockleafEditor />`.
+`extensions` by hand rather than using `<BlockleafEditor />`. `offset` is
+the gap between the selection and the menu in px, 8 by default. The menu
+places itself again when a panel opens, so a panel sits over the selection
+like the toolbar it replaces.
+
+A panel passed as `panel` can set `dropdown: true` instead. Its button then
+shows a small down arrow, and the panel opens below the toolbar, which stays
+on screen. A pick, `Escape`, or a second click on the button closes it and
+puts the focus back on the button; moving the selection closes it too. The
+cell menu's **Cell color** and **Align** work this way.
 
 ---
 
@@ -294,7 +304,11 @@ towards the scroll height. Two consequences worth knowing:
 | `↑` / `↓`      | Move through the entries. |
 | `Home` / `End` | First / last entry.       |
 | `Enter`        | Run the focused entry.    |
+| `→`            | Open the entry's submenu. |
 | `Escape`       | Close, running nothing.   |
+
+A table's block menu also offers **Cell color** and **Align**, which open a
+submenu beside the menu and format every cell of the table.
 
 ### Actions
 
@@ -307,11 +321,19 @@ type BlockAction = {
 	isActive?: (editor: Editor, pos: number) => boolean;
 	isAvailable?: (editor: Editor, pos: number) => boolean;
 	danger?: boolean;
+	panel?: ComponentType<BlockActionPanelProps>;
 	run: (editor: Editor, pos: number) => void;
 };
 ```
 
 `pos` is the position _before_ the top-level block the handle points at.
+
+With `panel`, the entry opens that component in a submenu beside the menu
+instead of acting at once, and the menu stays open behind it. The panel gets
+`editor`, `labels`, `pos`, an `onClose` that returns to the menu, `autoFocus`
+(false when it was opened by hovering) and `refocus: false`, which means a
+pick should leave the focus where it is. `run` is still called as the
+submenu opens.
 
 ```tsx
 <BlockleafEditor
@@ -349,12 +371,16 @@ for that axis.
 | `tableControls` | `true`  | Turns the handles off entirely.                  |
 | `tableActions`  | —       | An array of actions, or `(defaults) => actions`. |
 
-**Row menu:** insert above, insert below, move up, move down, header
-row, merge cells, split cell, delete row.
-**Column menu:** insert left, insert right, move left, move right, equal
-column widths, header column, merge cells, split cell, delete column.
+**Row menu:** cell color, align, insert above, insert below, move up,
+move down, header row, merge cells, split cell, delete row.
+**Column menu:** cell color, align, insert left, insert right, move left,
+move right, equal column widths, header column, merge cells, split cell,
+delete column.
 
-The two menus act on rows and columns only. The caption and deleting the
+Opening either menu selects its whole row or column while it is open.
+**Cell color** (background and text colour) and **Align** open a submenu
+beside the menu, on hover or click, and apply to all of it; the menu stays
+open until you close it, and then the caret goes back to its cell. The two menus act on rows and columns only. The caption and deleting the
 whole table are in the [block menu](#the-block-menu), since they act on the
 table as one block.
 
@@ -400,9 +426,16 @@ type TableAction = {
 
 ### The cell menu
 
-Select across cells and a second bubble menu appears, offering merge, split,
-header cell, insert row or column, and delete row. To delete the whole table, use its
+Select across cells and a second bubble menu appears over them, clear of
+the column handles. It offers bold, italic, underline and
+strikethrough for every selected cell, then merge, split, header cell, insert row or column, and delete row. To delete the whole table, use its
 [block menu](#the-block-menu).
+
+Its **Cell color** button opens a palette that colours every selected cell,
+and **Align** sets the text left, center or right and the content top,
+middle or bottom. See [cell colour](./tables.mdx#cell-colour) and
+[cell alignment](./tables.mdx#cell-alignment). `Alt`+`F10` with the caret in a
+cell selects that cell and moves focus into this menu.
 
 | Prop          | Default | What it does                                     |
 | ------------- | ------- | ------------------------------------------------ |
@@ -579,6 +612,7 @@ using only the keys below.
 | `Escape`                      | Dismiss. Returns focus to the document.                          |
 | `Backspace`                   | In the grid picker, back to the list.                            |
 | `Mod`+`K`                     | Link editor for the selection.                                   |
+| `Alt`+`F10`                   | Focus the toolbar for the selection; in a table, the cell menu.  |
 | `Shift`+`F10`                 | Block menu for the current block.                                |
 | `Mod`+`Alt`+`M`               | Block menu, for keyboards without `F10`.                         |
 | `Mod`+`Alt`+`R` / `C`         | Row / column menu, inside a table.                               |

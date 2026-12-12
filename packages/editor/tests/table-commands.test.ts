@@ -297,6 +297,85 @@ describe('equal column widths', () => {
 	});
 });
 
+describe('the table width', () => {
+	const drawn = (editor: Editor) => {
+		const table = editor.view.dom.querySelector('table');
+		if (!table) throw new Error('no table');
+		return {
+			table: table.style.width,
+			minWidth: table.style.minWidth,
+			full: table.dataset.width,
+			cols: Array.from(table.querySelectorAll('col')).map(
+				(col) => col.style.width
+			)
+		};
+	};
+
+	it('draws a table as wide as its columns, the default for one without a width', () => {
+		const editor = open();
+		expect(drawn(editor)).toEqual({
+			table: 'calc(100px + 2 * var(--bl-table-column-width, 160px))',
+			minWidth: '',
+			full: undefined,
+			cols: [
+				'100px',
+				'var(--bl-table-column-width, 160px)',
+				'var(--bl-table-column-width, 160px)'
+			]
+		});
+	});
+
+	it('stores full width, fills the container, and undoes in one step', () => {
+		const editor = open();
+		caretIn(editor, 'b2');
+		expect(editor.commands.setTableWidth('full')).toBe(true);
+		expect(editor.state.doc.firstChild?.attrs.width).toBe('full');
+		expect(editor.getHTML()).toContain('data-width="full"');
+		expect(drawn(editor)).toMatchObject({
+			table: '100%',
+			minWidth: '196px',
+			full: 'full',
+			cols: ['100px', '', '']
+		});
+		expect(editor.commands.setTableWidth('full')).toBe(false);
+
+		editor.commands.undo();
+		expect(editor.state.doc.firstChild?.attrs.width).toBeUndefined();
+		expect(drawn(editor).table).toContain('calc(');
+	});
+
+	it('goes back to its columns, and refuses anything but a name', () => {
+		const editor = open();
+		caretIn(editor, 'a1');
+		editor.commands.setTableWidth('full');
+		expect(editor.commands.setTableWidth(null)).toBe(true);
+		expect(editor.state.doc.firstChild?.attrs.width).toBeUndefined();
+		expect(editor.getHTML()).not.toContain('data-width');
+		expect(editor.commands.setTableWidth('wide' as unknown as 'full')).toBe(
+			false
+		);
+	});
+
+	it('reads full width back from HTML', () => {
+		const editor = new Editor({
+			extensions: createExtensions('standard'),
+			content:
+				'<table data-width="full"><tr><td><p>a</p></td></tr></table>'
+		});
+		editors.push(editor);
+		expect(editor.state.doc.firstChild?.attrs.width).toBe('full');
+	});
+
+	it('draws a column a resize took away at the default again', () => {
+		const editor = open();
+		caretIn(editor, 'b2');
+		editor.commands.equalColumnWidths();
+		expect(drawn(editor).cols[0]).toBe(
+			'var(--bl-table-column-width, 160px)'
+		);
+	});
+});
+
 describe('where a dragged row or column lands', () => {
 	it('counts the gap it is dropped in, less its own place', () => {
 		expect(dropIndex(0, 0)).toBe(0);
