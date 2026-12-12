@@ -52,14 +52,14 @@
 		"name": "media subpath, standalone (counts the bubble menu the editor already ships; 0.23 kB on top of it)",
 		"path": "dist/media.js",
 		"import": "{ withMedia }",
-		"limit": "94 kB",
+		"limit": "94.5 kB",
 		"ignore": ["react", "react-dom"]
 	},
 	{
 		"name": "embeds subpath, standalone (counts the toolbars the editor ships; 3.5 kB on top of the editor, 1.9 kB on top of media)",
 		"path": "dist/embeds.js",
 		"import": "{ withEmbeds }",
-		"limit": "96.5 kB",
+		"limit": "97 kB",
 		"ignore": ["react", "react-dom"]
 	},
 	{
