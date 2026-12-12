@@ -1,16 +1,15 @@
 import { useMemo } from 'react';
 
-import { BlockleafEditor } from '@blockleaf/editor';
+import { BlockleafEditor, TextCount } from '@blockleaf/editor';
 import type {
 	BlockleafDocument,
 	BlockleafLabels,
 	UploadFailure
 } from '@blockleaf/editor';
-import { TextCount } from '@blockleaf/editor/toc';
 import { createMathComponents } from '@blockleaf/math/react';
 import { RenderDocument } from '@blockleaf/renderer/react';
 
-import { buildExtensions, isOn } from './extensions.js';
+import { buildExtensions } from './extensions.js';
 import { params } from './params.js';
 import { sandboxUpload } from './upload-adapter.js';
 
@@ -71,8 +70,8 @@ export const EditorPane = ({
 			}
 			onChange={onChange}
 		>
-			{/* The word count footer, with the table of contents subpath. */}
-			{isOn('toc', all) && <TextCount />}
+			{/* The word count footer. */}
+			<TextCount />
 		</BlockleafEditor>
 	);
 };

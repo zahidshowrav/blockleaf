@@ -2,6 +2,7 @@ import { fireEvent, render, screen, within } from '@testing-library/react';
 import { Editor, type JSONContent } from '@tiptap/core';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
+import { FEATURE, standardWithout } from './preset.js';
 import { createExtensions } from '../src/core/extensions.js';
 import { defaultLabels, resolveLabels } from '../src/core/labels.js';
 import { SCHEMA_VERSION } from '../src/core/schema.js';
@@ -152,7 +153,7 @@ describe('text color (PA-05)', () => {
 		it('does not offer it where it is not', () => {
 			const instance = open(
 				'<p>one two three</p>',
-				createExtensions('standard')
+				standardWithout(...FEATURE.textStyle)
 			);
 			selectTwo(instance);
 			render(

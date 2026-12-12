@@ -1,6 +1,7 @@
 import { Editor, type JSONContent } from '@tiptap/core';
 import { afterEach, describe, expect, it } from 'vitest';
 
+import { FEATURE, standardWithout } from './preset.js';
 import { createExtensions, type PresetName } from '../src/core/extensions.js';
 import {
 	SCHEMA_VERSION,
@@ -195,7 +196,7 @@ describe('text alignment (PA-06)', () => {
 		it('does not offer it without the subpath, or on other blocks', () => {
 			const plain = open(
 				[paragraph('One')],
-				createExtensions('standard')
+				standardWithout(...FEATURE.textStyle)
 			);
 			expect(action('align-center')?.isAvailable?.(plain, 0)).toBe(false);
 			plain.destroy();

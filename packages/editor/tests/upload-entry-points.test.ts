@@ -1,7 +1,7 @@
 import { Editor } from '@tiptap/core';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
-import { createExtensions } from '../src/core/extensions.js';
+import { FEATURE, standardWithout } from './preset.js';
 import {
 	DEFAULT_MAX_UPLOAD_BYTES,
 	UPLOAD_PLUGIN_KEY,
@@ -34,7 +34,11 @@ const createEditor = (
 ) => {
 	const editor = new Editor({
 		extensions: [
-			...createExtensions('standard'),
+			...standardWithout(
+				...FEATURE.media,
+				...FEATURE.embeds,
+				...FEATURE.resize
+			),
 			createUploadExtension({ adapter, onError })
 		],
 		content

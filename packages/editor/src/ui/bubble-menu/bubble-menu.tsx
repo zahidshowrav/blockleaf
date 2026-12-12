@@ -51,7 +51,7 @@ const LINK_PANEL: BubbleMenuPanel = {
 
 /**
  * The colour panel, offered only where
- * `@blockleaf/editor/text-style` put text colour in the schema. Pressed when
+ * text colour is in the schema. Pressed when
  * the selection has a text colour or a coloured background.
  */
 const colorPanel = (labels: ResolvedLabels): BubbleMenuPanel => ({
@@ -66,7 +66,7 @@ const colorPanel = (labels: ResolvedLabels): BubbleMenuPanel => ({
 
 /**
  * The font panel, offered only where
- * `@blockleaf/editor/text-style` put a font mark in the schema.
+ * a font mark is in the schema.
  */
 const fontPanel = (labels: ResolvedLabels): BubbleMenuPanel => ({
 	id: 'font',

@@ -7,6 +7,7 @@ import {
 } from '@tiptap/core';
 import { afterEach, beforeAll, describe, expect, it } from 'vitest';
 
+import { FEATURE, standardWithout } from './preset.js';
 import { UNKNOWN_BLOCK_NODE } from '../src/core/constants.js';
 import { createExtensions } from '../src/core/extensions.js';
 import { resolveLabels } from '../src/core/labels.js';
@@ -154,7 +155,7 @@ describe('table of contents (PA-08)', () => {
 		});
 
 		it('is kept as a placeholder by an editor without the subpath', () => {
-			const extensions = createExtensions('standard');
+			const extensions = standardWithout(...FEATURE.toc);
 			const stored = docOf(toc(), heading(1, 'Intro', 'h1'));
 			editor = new Editor({
 				extensions,
@@ -340,7 +341,7 @@ describe('table of contents (PA-08)', () => {
 			const command = createCommandRegistry().get('table-of-contents');
 			const withBlock = openEditor([paragraph('x')]);
 			const without = new Editor({
-				extensions: createExtensions('standard'),
+				extensions: standardWithout(...FEATURE.toc),
 				content: createEmptyDocument()
 			});
 

@@ -9,7 +9,7 @@ import { EDITOR } from './helpers.js';
  */
 
 const open = async (page: Page, text: string) => {
-	await page.goto('/?textstyle');
+	await page.goto('/');
 	await page.locator(EDITOR).click();
 	await expect(page.locator(EDITOR)).toBeFocused();
 	await page.keyboard.type(text);
@@ -70,7 +70,7 @@ test.describe('subscript and superscript', () => {
 	test('the bubble menu does not offer them where it is not', async ({
 		page
 	}) => {
-		await page.goto('/');
+		await page.goto('/?without=textstyle');
 		await page.locator(EDITOR).click();
 		await page.keyboard.type('x2');
 		await selectBack(page, 1);
@@ -119,10 +119,10 @@ test.describe('text alignment', () => {
 		);
 	});
 
-	test('an editor without the subpath shows a stored alignment and offers no menu entry', async ({
+	test('an editor without the text styles shows a stored alignment and offers no menu entry', async ({
 		page
 	}) => {
-		await page.goto('/');
+		await page.goto('/?without=textstyle');
 		await page.locator(EDITOR).click();
 		await page.evaluate(() => {
 			type Dom = HTMLElement & {

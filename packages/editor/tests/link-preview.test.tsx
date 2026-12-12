@@ -1,7 +1,7 @@
 import { Editor, type JSONContent } from '@tiptap/core';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
-import { createExtensions } from '../src/core/extensions.js';
+import { FEATURE, standardWithout } from './preset.js';
 import {
 	LINK_PREVIEW_NODE,
 	createEmbeds,
@@ -24,7 +24,11 @@ const open = (
 ) => {
 	const editor = new Editor({
 		extensions: [
-			...createExtensions('standard'),
+			...standardWithout(
+				...FEATURE.media,
+				...FEATURE.embeds,
+				...FEATURE.resize
+			),
 			...createEmbeds({
 				mediaMenu: false,
 				captionMenu: false,
@@ -208,7 +212,9 @@ describe('the slash menu', () => {
 			(entry) => entry.id === 'link-preview'
 		);
 		expect(item?.isAvailable?.(open([{ type: 'paragraph' }]))).toBe(true);
-		const plain = new Editor({ extensions: createExtensions('standard') });
+		const plain = new Editor({
+			extensions: standardWithout(...FEATURE.embeds)
+		});
 		editors.push(plain);
 		expect(item?.isAvailable?.(plain)).toBe(false);
 		expect(item?.picker).toBeDefined();

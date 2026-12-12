@@ -30,8 +30,8 @@ export const DEFAULT_MAX_UPLOAD_BYTES = 10 * 1024 * 1024;
 
 /**
  * What an upload accepts when the host does not say: images, plus whatever
- * else the loaded blocks can hold — video, audio and any file with
- * `@blockleaf/editor/media`. Left
+ * else the loaded blocks can hold — video, audio and any file in the
+ * standard preset. Left
  * as this array, `accept` is worked out from the schema; a host's own array,
  * even an equal one, is used as given.
  */

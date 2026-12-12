@@ -1,6 +1,7 @@
 import { Editor, type JSONContent } from '@tiptap/core';
 import { afterEach, describe, expect, it } from 'vitest';
 
+import { FEATURE, standardWithout } from './preset.js';
 import { createExtensions } from '../src/core/extensions.js';
 import { resolveLabels } from '../src/core/labels.js';
 import {
@@ -39,7 +40,14 @@ const blocks = () => createMedia({ mediaMenu: false, captionMenu: false });
 
 const open = (content: JSONContent[] | string, extra = blocks()) => {
 	const editor = new Editor({
-		extensions: [...createExtensions('standard'), ...extra],
+		extensions: [
+			...standardWithout(
+				...FEATURE.media,
+				...FEATURE.embeds,
+				...FEATURE.resize
+			),
+			...extra
+		],
 		content:
 			typeof content === 'string' ? content : { type: 'doc', content }
 	});
@@ -272,7 +280,14 @@ describe('file (PA-14)', () => {
 		containers.push(container);
 		const editor = new Editor({
 			element: container,
-			extensions: [...createExtensions('standard'), ...blocks()],
+			extensions: [
+				...standardWithout(
+					...FEATURE.media,
+					...FEATURE.embeds,
+					...FEATURE.resize
+				),
+				...blocks()
+			],
 			content: { type: 'doc', content: [attachment] }
 		});
 		editors.push(editor);
@@ -296,7 +311,11 @@ describe('uploads go to the block for their type', () => {
 	) => {
 		const editor = new Editor({
 			extensions: [
-				...createExtensions('standard'),
+				...standardWithout(
+					...FEATURE.media,
+					...FEATURE.embeds,
+					...FEATURE.resize
+				),
 				...extra,
 				createUploadExtension({
 					adapter,

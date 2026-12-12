@@ -8,18 +8,26 @@ Type `/contents` and pick **Table of contents**, and the page gets a block
 that lists every heading in it, each one a link to its heading. Add, rename
 or delete a heading and the list follows straight away.
 
-It ships as an opt-in subpath, and the block is new in schema version 2.
+It is in the editor by default, with no import, and the block is new in
+schema version 2. To pass options, such as `HTMLAttributes`, use
+`withTableOfContents`. It replaces the block in the list with one built from
+your options:
 
 ```ts
+import { withTableOfContents } from '@blockleaf/editor';
 import { presets } from '@blockleaf/editor/extensions';
-import { withTableOfContents } from '@blockleaf/editor/toc';
 
-const extensions = withTableOfContents(presets.standard());
+const extensions = withTableOfContents(presets.standard(), {
+	HTMLAttributes: { class: 'my-toc' }
+});
 ```
 
 ```tsx
 <BlockleafEditor extensions={extensions} />
 ```
+
+The old import, `@blockleaf/editor/toc`, still works and exports the same
+things.
 
 There are two ways to show the headings, and you can use both:
 
@@ -59,7 +67,7 @@ renderer writes an empty `nav`.
 is edited:
 
 ```tsx
-import { useTableOfContents } from '@blockleaf/editor/toc';
+import { useTableOfContents } from '@blockleaf/editor';
 
 const Outline = ({ editor }: { editor: Editor | null }) => {
 	const headings = useTableOfContents(editor);
@@ -85,8 +93,8 @@ Each entry is `{ id, level, depth, text }`. `id` is the heading's block id,
 or `null` for a heading without one. The array stays the same object until
 the headings change, so typing in a paragraph does not redraw your outline.
 
-`getTableOfContents(doc)` gives the same list from stored JSON. This subpath
-loads Tiptap, though. On a server, use `tableOfContents` from
+`getTableOfContents(doc)` gives the same list from stored JSON. The editor
+package loads Tiptap, though. On a server, use `tableOfContents` from
 `@blockleaf/renderer`, which needs nothing else.
 
 ## Commands
@@ -96,7 +104,7 @@ loads Tiptap, though. On a server, use `tableOfContents` from
 | `insertTableOfContents()` | Inserts the block at the selection.                                               |
 | `goToHeading(id)`         | Puts the caret at the start of the heading with that block id, and scrolls to it. |
 
-Both exist only when the subpath is loaded.
+Both exist only when the block is in the editor.
 
 ## Rendering
 
@@ -144,10 +152,18 @@ For a sidebar on a published page, `tableOfContents(doc)` from
 
 Links use `--bl-color-muted`, and `--bl-color-fg` on hover and focus.
 
-## Without the subpath
+## Leaving it out
 
-An editor that does not load `@blockleaf/editor/toc` still opens a document
-with a table of contents in it. The block shows as a placeholder and is
+Filter the block out of the preset:
+
+```ts
+const extensions = presets
+	.standard()
+	.filter((e) => e.name !== 'tableOfContents');
+```
+
+An editor that leaves the block out still opens a document with a table of
+contents in it. The block shows as a placeholder and is
 saved back exactly as it came in. See
 [a block the editor does not know](./getting-started.mdx#a-block-the-editor-does-not-know).
 
@@ -173,6 +189,6 @@ The renderer's accessible name is `tableOfContents` in its own `labels`.
 
 ## Cost
 
-Adds 0.72 kB on top of the editor, and nothing without the import. The
-slash menu entry, which hides itself without the block, is 0.19 kB of the
-main bundle.
+The block, its commands and its slash menu entry are part of the editor's
+main bundle. `useTableOfContents` and `getTableOfContents` are left out by
+your bundler if you never import them.

@@ -33,6 +33,11 @@ export type CaptionMenuOptions = {
 	actions?: BubbleAction[] | ((defaults: BubbleAction[]) => BubbleAction[]);
 	/** The resolved label set. Defaults to English. */
 	labels: ResolvedLabels;
+	/**
+	 * `false` keeps the name in the list but adds no toolbar, so
+	 * `BlockleafEditor` does not add its own. Defaults to `true`.
+	 */
+	enabled: boolean;
 };
 
 /**
@@ -51,12 +56,14 @@ export const CaptionMenu = /* @__PURE__ */ Extension.create<CaptionMenuOptions>(
 		addOptions() {
 			return {
 				actions: undefined,
-				labels: defaultLabels
+				labels: defaultLabels,
+				enabled: true
 			};
 		},
 
 		addExtensions() {
-			const { labels, actions } = this.options;
+			const { labels, actions, enabled } = this.options;
+			if (!enabled) return [];
 			return [
 				createBubbleMenuExtension({
 					actions: resolveBubbleActions(

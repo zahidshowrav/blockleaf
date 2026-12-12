@@ -7,15 +7,31 @@ icon: Smile
 Type `:` and a word, pick from the list, and the emoji goes into the text.
 Or type `/emoji` to browse every emoji in a grid, with a search field.
 
-```ts
-import { presets } from '@blockleaf/editor/extensions';
-import { withEmoji } from '@blockleaf/editor/emoji';
+Both are in `<BlockleafEditor />` by default, with no import. To pass
+[options](#your-own-list), use `withEmoji`. It adds a picker built from
+your options, and the editor then uses that one instead of its own:
 
-const extensions = withEmoji(presets.standard());
+```ts
+import { withEmoji } from '@blockleaf/editor';
+import { presets } from '@blockleaf/editor/extensions';
+
+const extensions = withEmoji(presets.standard(), { limit: 12 });
 ```
 
 ```tsx
 <BlockleafEditor extensions={extensions} />
+```
+
+The old import, `@blockleaf/editor/emoji`, still works and exports the
+same things.
+
+### Leaving it out
+
+Pass `emoji={false}`. Typing `:` then stays plain text, and the slash
+menu's Emoji item is not offered:
+
+```tsx
+<BlockleafEditor emoji={false} />
 ```
 
 ## What is stored
@@ -27,7 +43,7 @@ The emoji itself, as text:
 ```
 
 No node, no mark, no attribute. A document with emoji in it reads the same
-in every editor and renderer, with or without this import, and it needs no
+in every editor and renderer, with or without the picker, and it needs no
 schema version of its own.
 
 ## Typing
@@ -44,8 +60,8 @@ schema version of its own.
 
 ## The `/emoji` picker
 
-The same import adds an **Emoji** item to the slash menu. Without
-`withEmoji` the item is not there.
+The slash menu has an **Emoji** item. With `emoji={false}` the item is not
+there.
 
 - **A grid, nine to a row**, in Unicode's groups: smileys and emotion,
   people and body, animals and nature, food and drink, travel and places,
@@ -66,7 +82,7 @@ for an empty search, in one section, since a custom list has no groups.
 You can also put the grid anywhere in your own UI:
 
 ```tsx
-import { EmojiPicker } from '@blockleaf/editor/emoji';
+import { EmojiPicker } from '@blockleaf/editor';
 
 <EmojiPicker
 	onPick={(item) => insert(item.emoji)}
@@ -97,11 +113,7 @@ versions. It gets what was typed after the `:` and returns matches, or a
 promise of them:
 
 ```ts
-import {
-	searchEmoji,
-	withEmoji,
-	type EmojiItem
-} from '@blockleaf/editor/emoji';
+import { searchEmoji, withEmoji, type EmojiItem } from '@blockleaf/editor';
 
 const team: EmojiItem[] = [
 	{ emoji: '🦊', name: 'fox', keywords: ['mascot'] },
@@ -150,10 +162,8 @@ translated list is a custom `items`.
 
 ## Cost
 
-Measured with `size-limit`, minified and brotlied: the editor is
-**155.98 kB**, and the editor with emoji is **158.76 kB** — **2.78 kB** for
-both pickers and the search, before the list. The list adds about **37 kB**
-the first time it is used.
+Both pickers and the search are part of the editor's main bundle. The
+list is not: it adds about **37 kB** the first time it is used.
 
 ## Licences
 

@@ -1,23 +1,15 @@
 ---
 title: Text styles
-description: Text and background colour, font family and size, subscript, superscript and text alignment, as an opt-in subpath.
+description: Text and background colour, font family and size, subscript, superscript and text alignment, all in the editor by default.
 icon: Type
 ---
 
-Text styles ship as an opt-in subpath, not in the default bundle.
+Text styles are in the editor by default, with no import. The standard
+preset has them; the minimal preset does not. They are new in schema
+version 2.
 
-```ts
-import { presets } from '@blockleaf/editor/extensions';
-import { withTextStyle } from '@blockleaf/editor/text-style';
-
-const extensions = withTextStyle(presets.standard());
-```
-
-```tsx
-<BlockleafEditor extensions={extensions} />
-```
-
-They are new in schema version 2.
+The old import, `@blockleaf/editor/text-style`, still works and exports the
+same things. Its exports are in `@blockleaf/editor` too.
 
 ## Text colour
 
@@ -88,7 +80,7 @@ the schema has had since `0.1.0`, with a token in its `color`:
 - **Rendered as** `<mark data-color="blue" style="background-color: var(--bl-highlight-blue, blue); color: inherit">`
   by the editor and both renderer targets.
 - **The background group needs the highlight mark**, so the minimal preset
-  shows only the Text group.
+  with `withTextStyle` shows only the Text group.
 
 | Token    | Light     | Dark      |
 | -------- | --------- | --------- |
@@ -106,7 +98,7 @@ the schema has had since `0.1.0`, with a token in its `color`:
 
 A whole block can have a background, from the **Background** group in its
 [block menu](./chrome.mdx#the-block-menu). Unlike everything else on this
-page, it needs no subpath: it is in every preset.
+page, it is in every preset, the minimal one too.
 
 ```json
 {
@@ -140,12 +132,12 @@ editor.commands.setBlockBackground('yellow'); // the blocks in the selection
 editor.commands.setBlockBackground(null, pos); // take it off
 ```
 
-### Why it is not in the subpath
+### Why it is in every preset
 
-For the reason text alignment's attribute is not: an editor drops an
-attribute it does not know. A block coloured in one editor would lose its
-colour when the document was saved from another that did not load the
-subpath. A mark survives that; an attribute does not.
+For the reason text alignment's attribute is: an editor drops an attribute
+it does not know. A block coloured in one editor would lose its colour when
+the document was saved from another that left the text styles out. A mark
+survives that; an attribute does not.
 
 Colour, font and size are marks of their own rather than attributes of one
 shared `textStyle` mark. An editor keeps a mark it does not know but drops an
@@ -215,8 +207,7 @@ The **Font** panel's second group: Default, Small, Large and Extra large.
   at once, so turning one on turns the other off. A stored run never carries
   both.
 - **The bubble menu gains two buttons**, Subscript and Superscript, after
-  Highlight. An editor without the subpath has no such marks, so the buttons
-  are not offered there; see
+  Highlight. An editor that leaves the marks out does not offer the buttons; see
   [actions follow the extension set](./chrome.mdx#actions-follow-the-extension-set).
 - **Pasted `<sub>` and `<sup>` arrive as the marks**, from a web page or a
   word processor.
@@ -246,36 +237,51 @@ The **Font** panel's second group: Default, Small, Large and Extra large.
 - **`@blockleaf/renderer` writes `style="text-align: …"`**, as the editor
   does.
 
-### Why the attribute is not in the subpath
+### Why the attribute is in every preset
 
-The commands, shortcuts and menu entries come with
-`@blockleaf/editor/text-style`. The `textAlign` attribute itself is in every
-preset. An editor keeps a mark it does not know, but it drops an attribute
-it does not know — so if the attribute lived here, opening an aligned
-document in an editor without the subpath and saving it would remove the
-alignment, silently. With the attribute in the core, every editor shows and
-keeps it; only setting it needs the subpath.
+The commands, shortcuts and menu entries come with the `textAlign`
+extension, which the minimal preset leaves out. The `textAlign` attribute
+itself is in every preset. An editor keeps a mark it does not know, but it
+drops an attribute it does not know — so if the attribute came with the
+commands, opening an aligned document in an editor without them and saving
+it would remove the alignment, silently. With the attribute in every preset,
+every editor shows and keeps it; only setting it needs the commands.
 
-## Without the subpath
+## Leaving it out
 
-An editor that does not load `@blockleaf/editor/text-style` still opens a
-document that uses these styles. Subscript and superscript text shows
+Filter the text styles out of the preset by name:
+
+```ts
+import { presets } from '@blockleaf/editor/extensions';
+
+const names = [
+	'subscript',
+	'superscript',
+	'textAlign',
+	'textColor',
+	'fontFamily',
+	'fontSize'
+];
+const extensions = presets.standard().filter((e) => !names.includes(e.name));
+```
+
+An editor that leaves them out still opens a document that uses these
+styles. Subscript and superscript text shows
 plainly, and the marks are saved back exactly as they came in. Alignment
 shows and is kept, as above; it just cannot be changed. See
 [a block the editor does not know](./getting-started.mdx#a-block-the-editor-does-not-know).
 
-## `withTextStyle` versus `createTextStyle`
+## `withTextStyle` and `createTextStyle`
 
-`withTextStyle` removes any extension with the same name before adding its
+The standard preset already has the text styles, so you do not need either
+to turn them on. They are for a list of your own, such as one built on the
+minimal preset. `withTextStyle` removes any extension with the same name before adding its
 own, so adding it twice, or over Tiptap's own subscript, never leaves two
 extensions fighting over one name. `createTextStyle()` returns the same
 extensions as a plain array, for a list you are assembling from scratch.
 
 ## Cost
 
-Measured with `size-limit`, minified and brotlied: the editor is
-**152.58 kB**, and the editor with text styles is **153.03 kB**, so
-**0.45 kB** for the marks, the alignment, colour and font commands, and
-their shortcuts. Without the import, the main bundle still carries the alignment
-attribute and the chrome that offers these styles — the block menu's Align
-entries and the bubble menu's font and colour panels — and none of it appears.
+The marks, the alignment, colour and font commands, their shortcuts and
+the chrome that offers them are part of the editor's main bundle. The
+marks and commands themselves are about half a kilobyte of it.

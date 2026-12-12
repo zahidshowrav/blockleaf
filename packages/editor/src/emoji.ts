@@ -1,16 +1,10 @@
 /**
- * Emoji, as an opt-in subpath.
+ * Emoji: type `:` and a word, pick from the list, and the emoji goes in as
+ * plain text. Nothing new is stored.
  *
- * Type `:` and a word, pick from the list, and the emoji goes in as plain
- * text. Nothing new is stored, so a document with emoji in it is readable by
- * every editor and renderer, with or without this import.
- *
- * ```ts
- * import { presets } from '@blockleaf/editor/extensions';
- * import { withEmoji } from '@blockleaf/editor/emoji';
- *
- * const extensions = withEmoji(presets.standard());
- * ```
+ * `BlockleafEditor` adds the picker by default; `emoji={false}` leaves it
+ * out. The same exports are on the root, `@blockleaf/editor`; this path
+ * stays so existing imports keep working. `withEmoji` passes options.
  *
  * The built-in list is a separate chunk, loaded the first time the picker
  * opens.

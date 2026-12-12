@@ -14,19 +14,31 @@ import {
 	NORMALISATION_META
 } from './constants.js';
 import { BlockDirection } from './direction.js';
+import { FontFamily } from './marks/font-family.js';
+import { FontSize } from './marks/font-size.js';
 import { Highlight } from './marks/highlight.js';
 import { Link } from './marks/link.js';
+import { Subscript, Superscript } from './marks/script.js';
+import { TextColor } from './marks/text-color.js';
+import { MediaResize } from './media-resize.js';
+import { Attachment } from './nodes/attachment.js';
+import { Audio } from './nodes/audio.js';
 import { Callout } from './nodes/callout.js';
+import { Column, Columns } from './nodes/columns.js';
 import { Details } from './nodes/details.js';
+import { Embed } from './nodes/embed.js';
 import { Caption, Figure } from './nodes/figure.js';
 import { Image } from './nodes/image.js';
+import { LinkPreview } from './nodes/link-preview.js';
+import { TableOfContents } from './nodes/table-of-contents.js';
+import { Video } from './nodes/video.js';
 import { PasteNormalizer } from './paste.js';
 import { TableAccessibility } from './table-a11y.js';
 import { TableCellFormat } from './table-cell-format.js';
 import { TableCommands } from './table-commands.js';
 import { TableResize } from './table-resize.js';
 import { BlockleafTableView } from './table-view.js';
-import { TextAlignAttribute } from './text-align.js';
+import { TextAlign, TextAlignAttribute } from './text-align.js';
 import { UnknownContent } from './unknown-content.js';
 
 export type PresetName = 'minimal' | 'standard';
@@ -157,7 +169,9 @@ export const Shortcuts = Extension.create({
  *   strike, underline, code, sanitised links, and stable paragraph IDs).
  * - `standard`: Full Notion-style document core per apps/docs/content/docs/schema.mdx (StarterKit with
  *   capped heading levels 1–3, Underline, Link, Highlight, TaskList, TaskItem,
- *   Callout, and UniqueID for stable block IDs).
+ *   Callout, tables, images, video, audio, files, embeds, link cards, the
+ *   table of contents, columns, the text styles, and UniqueID for stable
+ *   block IDs).
  */
 export const createExtensions = (
 	preset: PresetName = 'standard'
@@ -211,8 +225,7 @@ export const createExtensions = (
 		Callout,
 		Details,
 		Image,
-		// In every preset, so no editor drops a stored alignment (F25). The
-		// commands and buttons are in `@blockleaf/editor/text-style`.
+		// In every preset, so no editor drops a stored alignment (F25).
 		TextAlignAttribute,
 		// A block's background colour; the block menu sets it.
 		BlockBackground,
@@ -248,7 +261,27 @@ export const createExtensions = (
 		PasteNormalizer,
 		// A block from a preset or subpath this editor did not load opens as a
 		// placeholder and is saved back exactly as it came in. FC-03.
-		UnknownContent
+		UnknownContent,
+		// Text styles: alignment's commands, sub- and superscript, colour,
+		// font and size.
+		Subscript,
+		Superscript,
+		TextAlign,
+		TextColor,
+		FontFamily,
+		FontSize,
+		TableOfContents,
+		// Video, audio and a file, and resizing for them and for images.
+		Video,
+		Audio,
+		Attachment,
+		MediaResize,
+		// Embedded players and link cards.
+		Embed,
+		LinkPreview,
+		// Blocks side by side.
+		Columns,
+		Column
 	];
 };
 

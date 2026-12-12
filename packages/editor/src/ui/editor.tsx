@@ -33,14 +33,17 @@ import {
 	type BubbleAction,
 	type BubbleMenuShouldShow
 } from './bubble-menu/index.js';
+import { createCaptionMenu } from './caption/index.js';
 import {
 	createDragHandleExtension,
 	type BlockAction
 } from './drag-handle/index.js';
+import { EmojiExtension } from './emoji/index.js';
 import {
 	createImageMenuExtension,
 	type ImageMenuOptions
 } from './image/index.js';
+import { createMediaMenu, type MediaMenuOptions } from './media/index.js';
 import {
 	createPlaceholderExtension,
 	type PlaceholderLabels
@@ -130,6 +133,24 @@ export type BlockleafEditorProps = Omit<
 	 */
 	imageActions?: ImageMenuOptions['actions'];
 	/**
+	 * Whether the toolbar for a selected video, audio clip, file or embed
+	 * is enabled. Defaults to `true`.
+	 */
+	mediaMenu?: boolean;
+	/**
+	 * Custom media toolbar actions array or a function receiving defaults.
+	 */
+	mediaActions?: MediaMenuOptions['actions'];
+	/**
+	 * Whether the caption toolbar, shown while the caret is in a caption,
+	 * is enabled. Defaults to `true`.
+	 */
+	captionMenu?: boolean;
+	/**
+	 * Whether typing `:` and a word offers emoji. Defaults to `true`.
+	 */
+	emoji?: boolean;
+	/**
 	 * Placeholder text for the focused empty block. A string applies to every
 	 * block; an object labels paragraphs and headings separately. `false`
 	 * turns the placeholder off.
@@ -189,6 +210,10 @@ export const BlockleafEditor = ({
 	cellActions,
 	imageMenu = true,
 	imageActions,
+	mediaMenu = true,
+	mediaActions,
+	captionMenu = true,
+	emoji = true,
 	placeholder,
 	labels,
 	...rest
@@ -199,9 +224,9 @@ export const BlockleafEditor = ({
 		// These extensions render strings but are not assembled here: the
 		// upload one is built by the host because it needs their adapter, and
 		// the table accessibility, unknown-content and toggle ones come with
-		// `createExtensions`, and the mention and emoji pickers, the table
-		// of contents and the media blocks and toolbars with their subpaths, and the formulas
-		// from `@blockleaf/math`; none knows anything about labels. Each, if nobody gave it labels
+		// `createExtensions`, and the mention picker with its subpath, and
+		// the formulas from `@blockleaf/math`; none knows anything about
+		// labels. Each, if nobody gave it labels
 		// of its own, gets these rather than staying English.
 		const chrome = base.map((extension) =>
 			LABELLED.has(extension.name) &&
@@ -276,6 +301,19 @@ export const BlockleafEditor = ({
 			);
 		}
 
+		const has = (name: string) => chrome.some((ext) => ext.name === name);
+		if (mediaMenu && !has(MEDIA_MENU_EXTENSION_NAME)) {
+			chrome.push(
+				createMediaMenu({ actions: mediaActions, labels: resolved })
+			);
+		}
+		if (captionMenu && !has(CAPTION_MENU_EXTENSION_NAME)) {
+			chrome.push(createCaptionMenu({ labels: resolved }));
+		}
+		if (emoji && !has(EMOJI_EXTENSION_NAME)) {
+			chrome.push(EmojiExtension.configure({ labels: resolved }));
+		}
+
 		const hasPlaceholder = chrome.some((ext) => ext.name === 'placeholder');
 		if (placeholder !== false && !hasPlaceholder) {
 			chrome.push(
@@ -305,6 +343,10 @@ export const BlockleafEditor = ({
 		cellActions,
 		imageMenu,
 		imageActions,
+		mediaMenu,
+		mediaActions,
+		captionMenu,
+		emoji,
 		placeholder,
 		labels
 	]);

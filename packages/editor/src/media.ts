@@ -1,23 +1,14 @@
 /**
- * Media, as an opt-in subpath.
+ * Media: video, audio and a file to download, each uploaded through the
+ * host's adapter and each captionable, with a toolbar for a selected one;
+ * the caption toolbar; and resize handles and full width for images and
+ * videos.
  *
- * Three blocks — video, audio and a file to download — each uploaded through
- * the host's adapter and each captionable, with a toolbar for a selected one.
- * And the caption toolbar: while the caret is in a caption, it offers the
- * caption's own alignment and a button to remove it. Captions themselves are
- * in the core — any image or table takes one.
- *
- * Images and videos get resize handles and a full width.
- *
- * The blocks are in the stored schema from version 2. An editor without this
- * subpath keeps a stored one as a placeholder and saves it back unchanged.
- *
- * ```ts
- * import { presets } from '@blockleaf/editor/extensions';
- * import { withMedia } from '@blockleaf/editor/media';
- *
- * const extensions = withMedia(presets.standard());
- * ```
+ * The blocks and resizing are in the standard preset, and
+ * `BlockleafEditor` adds both toolbars, so an editor has them without
+ * importing this. The same exports are on the root, `@blockleaf/editor`;
+ * this path stays so existing imports keep working. `withMedia` passes
+ * options.
  */
 import { type Extensions } from '@tiptap/core';
 
@@ -122,12 +113,14 @@ export const createMedia = (options: MediaOptions = {}): Extensions => [
 	Audio,
 	Attachment,
 	...(options.resize === false ? [] : [MediaResize]),
-	...(options.mediaMenu === false
-		? []
-		: [createMediaMenu(options.mediaMenu)]),
-	...(options.captionMenu === false
-		? []
-		: [createCaptionMenu(options.captionMenu)])
+	// Turned off, each stays in the list switched off, so `BlockleafEditor`
+	// does not add its own.
+	options.mediaMenu === false
+		? createMediaMenu({ enabled: false })
+		: createMediaMenu(options.mediaMenu),
+	options.captionMenu === false
+		? createCaptionMenu({ enabled: false })
+		: createCaptionMenu(options.captionMenu)
 ];
 
 /**

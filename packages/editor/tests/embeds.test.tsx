@@ -2,6 +2,7 @@ import { Editor, type JSONContent } from '@tiptap/core';
 import { Slice } from '@tiptap/pm/model';
 import { afterEach, describe, expect, it } from 'vitest';
 
+import { FEATURE, standardWithout } from './preset.js';
 import { createExtensions } from '../src/core/extensions.js';
 import { resolveLabels } from '../src/core/labels.js';
 import {
@@ -33,7 +34,7 @@ const blocks = () => createEmbeds({ mediaMenu: false, captionMenu: false });
 
 const open = (content: JSONContent[] | string, extra = blocks()) => {
 	const editor = new Editor({
-		extensions: [...createExtensions('standard'), ...extra],
+		extensions: [...standardWithout(...FEATURE.embeds), ...extra],
 		content:
 			typeof content === 'string' ? content : { type: 'doc', content }
 	});

@@ -217,8 +217,8 @@ const ALIGNABLE: ReadonlySet<string> = new Set(TEXT_ALIGN_TYPES);
 
 /**
  * An "Align" entry. Offered only where the commands are — the
- * attribute is in every preset, the commands come with
- * `@blockleaf/editor/text-style` — and only on a paragraph or heading.
+ * attribute is in every preset, the commands in the standard one — and
+ * only on a paragraph or heading.
  */
 const align = (
 	labels: BlockMenuLabels,

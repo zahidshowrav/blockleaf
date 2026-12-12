@@ -9,7 +9,7 @@ characters the document has. Select some text and it shows the selection's
 count out of the total.
 
 ```tsx
-import { TextCount } from '@blockleaf/editor/toc';
+import { TextCount } from '@blockleaf/editor';
 
 <BlockleafEditor defaultValue={doc}>
 	<TextCount />
@@ -21,9 +21,11 @@ import { TextCount } from '@blockleaf/editor/toc';
 12 of 412 words · 64 of 2,380 characters   ← with text selected
 ```
 
-It ships in `@blockleaf/editor/toc`, with the
-[table of contents](./table-of-contents.mdx). It needs no extension and
-stores nothing, so it works with any preset and changes no document.
+It is exported from `@blockleaf/editor`. The old import,
+`@blockleaf/editor/toc`, where it ships with the
+[table of contents](./table-of-contents.mdx), still works too. It needs no
+extension and stores nothing, so it works with any preset and changes no
+document.
 
 ## What counts
 
@@ -46,7 +48,7 @@ are counted by code point.
 towards a word limit, say:
 
 ```tsx
-import { useTextCount } from '@blockleaf/editor/toc';
+import { useTextCount } from '@blockleaf/editor';
 
 const Limit = () => {
 	const { words, characters, selection } = useTextCount();
@@ -68,7 +70,7 @@ until that block changes, so a keystroke recounts one block, not the whole
 document.
 
 For a stored document, with no editor, `countText(doc)` returns
-`{ words, characters }`. This subpath loads Tiptap, though; on a server,
+`{ words, characters }`. The editor package loads Tiptap, though; on a server,
 count `toPlainText` from `@blockleaf/renderer` instead.
 
 ## Translating it
@@ -100,4 +102,4 @@ when printing. Add `className` for your own.
 ## Cost
 
 The footer, the hook and the counting add about 0.6 kB on top of the
-editor, and nothing without the import.
+editor. Your bundler leaves them out if you never import them.

@@ -1,6 +1,7 @@
 import { Editor, type JSONContent } from '@tiptap/core';
 import { afterEach, describe, expect, it } from 'vitest';
 
+import { FEATURE, standardWithout } from './preset.js';
 import { createExtensions } from '../src/core/extensions.js';
 import { normalizePastedHTML } from '../src/core/paste.js';
 import { SCHEMA_VERSION } from '../src/core/schema.js';
@@ -160,7 +161,7 @@ describe('subscript and superscript (PA-07)', () => {
 		it('offers neither where it is not', () => {
 			const instance = openEditor(
 				'<p>x2</p>',
-				createExtensions('standard')
+				standardWithout(...FEATURE.textStyle)
 			);
 			instance.commands.setTextSelection({ from: 2, to: 3 });
 

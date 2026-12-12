@@ -7,12 +7,12 @@ import {
 
 import type { SlashMenuRef, SlashPickerProps } from './types.js';
 import { defaultLabels } from '../../core/labels.js';
-// Types only: the command comes from `@blockleaf/editor/layout`.
+// Types only: the command comes with the columns block.
 import type {} from '../../core/nodes/columns.js';
 
 /**
  * The fewest and most columns a row holds. Repeated rather than imported,
- * so the main entry does not carry the layout subpath's code.
+ * so the slash menu works in an editor that leaves the columns block out.
  */
 const MIN_COLUMNS = 2;
 const MAX_COLUMNS = 6;

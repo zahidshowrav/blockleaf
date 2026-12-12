@@ -108,7 +108,7 @@ const hasFreeHeight = (node: ProseMirrorNode) =>
  * none on the top or bottom, because only the width may change.
  *
  * An overlay rather than a node view, so the image keeps the exact markup
- * it has without this subpath, and with it every stylesheet and selector
+ * it has without resizing, and with it every stylesheet and selector
  * written against that markup.
  */
 class ResizeView implements PluginView {
@@ -301,8 +301,8 @@ class ResizeView implements PluginView {
 }
 
 /**
- * Resizing for images, videos, audio, files and embeds, from
- * `@blockleaf/editor/media`: a handle on each side of a selected one, the
+ * Resizing for images, videos, audio, files and embeds, in the standard
+ * preset: a handle on each side of a selected one, the
  * width only, with the height following the picture's own shape. And full
  * width, a named value rather than a pixel count.
  *

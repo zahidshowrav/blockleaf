@@ -2,6 +2,7 @@ import { fireEvent, render, screen } from '@testing-library/react';
 import { Editor, type JSONContent } from '@tiptap/core';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
+import { FEATURE, standardWithout } from './preset.js';
 import { createExtensions } from '../src/core/extensions.js';
 import { defaultLabels } from '../src/core/labels.js';
 import { SCHEMA_VERSION } from '../src/core/schema.js';
@@ -151,7 +152,7 @@ describe('font size (PA-11)', () => {
 
 		it('shows only the size group, focused, when only the size mark is loaded', () => {
 			const instance = open('<p>one two three</p>', [
-				...createExtensions('standard'),
+				...standardWithout(...FEATURE.textStyle),
 				FontSize
 			]);
 			selectTwo(instance);

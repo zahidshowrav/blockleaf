@@ -2,7 +2,7 @@ import { forwardRef } from 'react';
 
 import type { SlashMenuRef, SlashPickerProps } from './types.js';
 import { EMOJI_EXTENSION_NAME } from '../../core/constants.js';
-// Types only: the picker itself comes from `@blockleaf/editor/emoji`.
+// Types only: the picker itself comes with the emoji extension.
 import type {} from '../emoji/types.js';
 
 /**

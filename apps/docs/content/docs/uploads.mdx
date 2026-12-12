@@ -213,8 +213,7 @@ The slash menu's **Image** item opens a small popup with two tabs.
 **Upload** has a button that opens the device's file picker. **Embed** takes
 an `https://` link and shows the image from there, with no upload. Without
 an adapter the popup has only the Embed tab. The **Video**, **Audio** and
-**File** items from [`@blockleaf/editor/media`](./media.mdx) work the same
-way.
+**File** items for the [media blocks](./media.mdx) work the same way.
 
 A drop lands the image where the pointer was, not where the caret was. A
 paste lands it at the caret.
@@ -234,7 +233,8 @@ block. That is what the toolbars' **Replace** buttons do; see
 | `onUploadError`  | —                  | Called per rejected or failed file.    |
 
 Left unset, `uploadAccept` is images, plus video, audio and any other file
-once [`@blockleaf/editor/media`](./media.mdx) adds the blocks to hold them.
+when the editor has the [media blocks](./media.mdx) to hold them, as the
+standard preset does.
 Each file becomes the block for its type. Set it and only what you list is
 accepted, whatever is loaded.
 

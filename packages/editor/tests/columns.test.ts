@@ -2,6 +2,7 @@ import { Editor, getSchema, type JSONContent } from '@tiptap/core';
 import { TextSelection } from '@tiptap/pm/state';
 import { afterEach, describe, expect, it } from 'vitest';
 
+import { FEATURE, standardWithout } from './preset.js';
 import { createExtensions } from '../src/core/extensions.js';
 import {
 	createEmptyDocument,
@@ -40,9 +41,10 @@ const row = (...columns: JSONContent[]): JSONContent => ({
 let editor: Editor | null = null;
 
 const openEditor = (content: JSONContent[], layout = true) => {
-	const base = createExtensions('standard');
 	editor = new Editor({
-		extensions: layout ? withLayout(base) : base,
+		extensions: layout
+			? withLayout(createExtensions('standard'))
+			: standardWithout(...FEATURE.layout),
 		content: withBlockIds({
 			...createEmptyDocument(),
 			content: content as BlockNode[]

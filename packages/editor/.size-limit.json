@@ -1,9 +1,9 @@
 [
 	{
-		"name": "BlockleafEditor + Tiptap (what a consumer actually ships)",
+		"name": "BlockleafEditor + Tiptap, with text styles, table of contents, emoji, media, embeds and columns (what a consumer actually ships)",
 		"path": "dist/index.js",
 		"import": "{ BlockleafEditor }",
-		"limit": "170 kB",
+		"limit": "183 kB",
 		"ignore": ["react", "react-dom"]
 	},
 	{

@@ -47,9 +47,12 @@ files](./media.mdx), [embeds and link previews](./embeds.mdx),
 
 Two promises hold across all of it:
 
-- **Nothing lands in the main entry.** Every addition is a separate import,
-  and the base bundle is unchanged if you do not use it. Installing the
-  editor does not get heavier because a feature exists.
+- **The heavy parts stay separate.** Math, mentions and syntax
+  highlighting are separate imports, so you pay for them only if you use
+  them. The lighter features — text styles, media, embeds, the table of
+  contents, emoji and columns — are in the editor by default. With them, the
+  editor's main bundle is about 181 kB, minified and compressed, and it is
+  held under a hard size limit.
 - **Fonts and colours store a token, not a CSS value.** A stored `14px` is
   wrong on a phone, and a colour picked against a white background is often
   unreadable in dark mode. Tokens resolve through the `--bl-*`
