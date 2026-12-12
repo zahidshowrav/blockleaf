@@ -219,12 +219,16 @@ test.describe('media blocks', () => {
 			'Launch day'
 		);
 
-		// An embed's Replace takes an address only.
+		// An embed's Replace has the same two tabs, open on Embed.
 		await expect(toolbar).toBeVisible();
 		await toolbar.getByRole('button', { name: 'Replace embed' }).click();
 		await expect(
 			page.locator('.blockleaf-bubble-menu [role="tab"]')
-		).toHaveText(['Embed']);
+		).toHaveText(['Upload', 'Embed']);
+		await expect(page.getByRole('tab', { name: 'Embed' })).toHaveAttribute(
+			'aria-selected',
+			'true'
+		);
 		const address = page.getByRole('textbox', { name: 'Embed address' });
 		await expect(address).toBeFocused();
 		await address.fill('https://example.com/nothing');

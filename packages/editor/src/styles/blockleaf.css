@@ -285,7 +285,8 @@
 	:is(
 		.blockleaf-video,
 		.blockleaf-audio,
-		.blockleaf-attachment
+		.blockleaf-attachment,
+		.blockleaf-link-preview
 	)[data-align='center'] {
 	margin-inline: auto;
 }
@@ -294,7 +295,8 @@
 	:is(
 		.blockleaf-video,
 		.blockleaf-audio,
-		.blockleaf-attachment
+		.blockleaf-attachment,
+		.blockleaf-link-preview
 	)[data-align='right'] {
 	margin-inline: auto 0;
 }
@@ -389,12 +391,16 @@
 }
 
 /* A link shown as a card: its text, then its picture at the end of the line.
-   In a right-to-left block the picture is on the left. */
+   In a right-to-left block the picture is on the left. It fills the line
+   unless it was given a width, an inline style, like a file card. */
 .blockleaf-editor__content .blockleaf-link-preview {
 	display: flex;
 	flex-direction: column;
 	position: relative;
+	box-sizing: border-box;
+	max-width: 100%;
 	min-height: 96px;
+	margin-inline: 0 auto;
 	padding-inline-end: min(33%, 200px);
 	overflow: hidden;
 	border: 1px solid var(--bl-color-border);
@@ -561,7 +567,8 @@
 .blockleaf-editor__content .blockleaf-video[data-width='full'],
 .blockleaf-editor__content .blockleaf-audio[data-width='full'],
 .blockleaf-editor__content .blockleaf-attachment[data-width='full'],
-.blockleaf-editor__content .blockleaf-embed[data-width='full'] {
+.blockleaf-editor__content .blockleaf-embed[data-width='full'],
+.blockleaf-editor__content .blockleaf-link-preview[data-width='full'] {
 	width: 100%;
 }
 
@@ -861,7 +868,8 @@
 		> .blockleaf-video,
 		> .blockleaf-audio,
 		> .blockleaf-attachment,
-		> .blockleaf-embed
+		> .blockleaf-embed,
+		> .blockleaf-link-preview
 	) {
 	width: fit-content;
 	max-width: 100%;
@@ -870,7 +878,8 @@
 .blockleaf-editor__content
 	.blockleaf-figure:has(
 		> [data-width='full'],
-		> .blockleaf-embed:not([width])
+		> .blockleaf-embed:not([width]),
+		> .blockleaf-link-preview:not([style])
 	) {
 	width: auto;
 }
@@ -881,7 +890,8 @@
 		> .blockleaf-video,
 		> .blockleaf-audio,
 		> .blockleaf-attachment,
-		> .blockleaf-embed
+		> .blockleaf-embed,
+		> .blockleaf-link-preview
 	)
 	> .blockleaf-caption {
 	contain: inline-size;
@@ -1398,10 +1408,12 @@
 	box-sizing: border-box;
 }
 
+/* Mounted on the body, in a wrapper that carries the editor's
+   `data-theme`, so the theme is read from there as well as from the menu. */
 @media (prefers-color-scheme: dark) {
-	.blockleaf-slash-menu:not([data-theme='light']),
-	.blockleaf-mention-menu:not([data-theme='light']),
-	.blockleaf-emoji-menu:not([data-theme='light']) {
+	.blockleaf-slash-menu:not([data-theme='light'], [data-theme='light'] *),
+	.blockleaf-mention-menu:not([data-theme='light'], [data-theme='light'] *),
+	.blockleaf-emoji-menu:not([data-theme='light'], [data-theme='light'] *) {
 		--bl-slash-bg: #0d1117;
 		--bl-slash-fg: #e6edf3;
 		--bl-slash-muted: #8b949e;
@@ -1416,7 +1428,10 @@
 
 .blockleaf-slash-menu[data-theme='dark'],
 .blockleaf-mention-menu[data-theme='dark'],
-.blockleaf-emoji-menu[data-theme='dark'] {
+.blockleaf-emoji-menu[data-theme='dark'],
+[data-theme='dark'] .blockleaf-slash-menu,
+[data-theme='dark'] .blockleaf-mention-menu,
+[data-theme='dark'] .blockleaf-emoji-menu {
 	--bl-slash-bg: #0d1117;
 	--bl-slash-fg: #e6edf3;
 	--bl-slash-muted: #8b949e;
@@ -1627,8 +1642,10 @@
 	box-sizing: border-box;
 }
 
+/* A toolbar sits inside the editor's box, so it follows the editor's own
+   `data-theme` as well as one of its own. */
 @media (prefers-color-scheme: dark) {
-	.blockleaf-bubble-menu:not([data-theme='light']) {
+	.blockleaf-bubble-menu:not([data-theme='light'], [data-theme='light'] *) {
 		--bl-text-gray: #9ca3af;
 		--bl-text-brown: #d4a373;
 		--bl-text-orange: #fb923c;
@@ -1660,7 +1677,8 @@
 	}
 }
 
-.blockleaf-bubble-menu[data-theme='dark'] {
+.blockleaf-bubble-menu[data-theme='dark'],
+[data-theme='dark'] .blockleaf-bubble-menu {
 	--bl-text-gray: #9ca3af;
 	--bl-text-brown: #d4a373;
 	--bl-text-orange: #fb923c;
@@ -2357,6 +2375,11 @@
 	box-sizing: border-box;
 	width: 360px;
 	max-width: calc(100vw - 16px);
+}
+
+/* An embed's list of sites needs the room a pasted link does. */
+.blockleaf-media-picker:has(.blockleaf-url-picker__help) {
+	width: 420px;
 }
 
 .blockleaf-media-picker__tabs {

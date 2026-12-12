@@ -4,6 +4,7 @@ import {
 	ATTACHMENT_NODE,
 	AUDIO_NODE,
 	EMBED_NODE,
+	LINK_PREVIEW_NODE,
 	VIDEO_NODE
 } from '../../core/constants.js';
 import { defaultLabels, type MediaLabels } from '../../core/labels.js';
@@ -27,12 +28,13 @@ export const selectedMediaType = (editor: Editor): string | null => {
 	return node?.type.name ?? null;
 };
 
-/** The blocks that line up like an image. A link card fills the line. */
+/** The blocks that line up like an image. */
 const ALIGNABLE: ReadonlySet<string> = new Set([
 	VIDEO_NODE,
 	EMBED_NODE,
 	AUDIO_NODE,
-	ATTACHMENT_NODE
+	ATTACHMENT_NODE,
+	LINK_PREVIEW_NODE
 ]);
 
 const isAlignable = (editor: Editor) =>
@@ -72,10 +74,7 @@ const align = (
 	}
 });
 
-/**
- * The toolbar for a selected video, audio clip, file, embed or link card.
- * Alignment and full width show for all but the link card.
- */
+/** The toolbar for a selected video, audio clip, file, embed or link card. */
 export const createMediaActions = (
 	labels: MediaLabels = defaultLabels.media
 ): BubbleAction[] => [

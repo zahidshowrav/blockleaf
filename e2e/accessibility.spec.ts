@@ -450,6 +450,16 @@ test.describe('Chrome accessibility in a real browser', () => {
 	});
 
 	test('a link preview card has no violations', async ({ page }) => {
+		// The sandbox's server would fetch the real page; the test answers instead.
+		await page.route(/\/api\/link-preview\?/, (route) =>
+			route.fulfill({
+				json: {
+					title: 'A page at /notes',
+					description: 'Filled in by the test, as a host would.',
+					siteName: 'example.com'
+				}
+			})
+		);
 		await page.goto('/?embeds');
 		await page.locator(EDITOR).click();
 		await page.keyboard.type('/preview');

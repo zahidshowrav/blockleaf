@@ -599,6 +599,8 @@ export interface LinkPreviewAttributes {
 	description: string | undefined;
 	image: string | undefined;
 	siteName: string | undefined;
+	width: number | 'full' | undefined;
+	align: 'left' | 'center' | 'right' | undefined;
 }
 
 /**
@@ -622,7 +624,9 @@ export const linkPreviewAttributes = (
 		title: optionalString(node.attrs?.title),
 		description: optionalString(node.attrs?.description),
 		image: image ? (sanitizeSrc(image) ?? undefined) : undefined,
-		siteName: optionalString(node.attrs?.siteName)
+		siteName: optionalString(node.attrs?.siteName),
+		width: mediaWidth(node.attrs?.width),
+		align: mediaAlign(node.attrs?.align)
 	};
 };
 

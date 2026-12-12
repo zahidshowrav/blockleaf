@@ -2,8 +2,10 @@ import react from '@vitejs/plugin-react';
 import { fileURLToPath } from 'node:url';
 import { defineConfig } from 'vite';
 
+import { linkPreviewServer } from './link-preview-server.js';
+
 export default defineConfig({
-	plugins: [react()],
+	plugins: [react(), linkPreviewServer()],
 	resolve: {
 		alias: [
 			{

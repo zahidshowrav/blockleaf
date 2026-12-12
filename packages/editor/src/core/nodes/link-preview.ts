@@ -7,10 +7,12 @@ import {
 	mergeAttributes
 } from '@tiptap/core';
 import { type Node as ProseMirrorNode } from '@tiptap/pm/model';
+import { NodeSelection } from '@tiptap/pm/state';
 
 import { CAPTIONABLE_GROUP, LINK_PREVIEW_NODE } from '../constants.js';
 import { sanitizeSrc } from './image.js';
 import { sanitizeHref } from '../marks/link.js';
+import { boxSizeAttributes, type MediaWidth } from '../media-width.js';
 
 /** What a host's `fetchLinkPreview` hands back for an address. */
 export interface LinkPreviewData {
@@ -25,6 +27,9 @@ export interface LinkPreviewData {
 export interface LinkPreviewAttributes extends LinkPreviewData {
 	/** The page the card links to. `https:` only. */
 	url: string;
+	/** Pixels, or `'full'` for the width of the page. */
+	width?: MediaWidth | null;
+	align?: 'left' | 'center' | 'right' | null;
 }
 
 /**
@@ -52,6 +57,14 @@ declare module '@tiptap/core' {
 			 * `fetchLinkPreview` fills it in.
 			 */
 			setLinkPreview: (attrs: LinkPreviewAttributes) => ReturnType;
+			/**
+			 * Points the selected card at another page. Its title,
+			 * description, picture and site name are cleared, for the
+			 * host's `fetchLinkPreview` to fill in again; its size,
+			 * alignment and caption stay. False for an address that is
+			 * not `https:`.
+			 */
+			setLinkPreviewUrl: (url: string) => ReturnType;
 		};
 	}
 }
@@ -59,8 +72,11 @@ declare module '@tiptap/core' {
 const CLASS_NAME = 'blockleaf-link-preview';
 
 type LinkPreviewStorage = {
-	/** Ids of the cards already fetched, so each is fetched once. */
-	started: Set<unknown>;
+	/**
+	 * The address each card was last fetched for, by its id, so a card is
+	 * fetched once for each address it is given.
+	 */
+	started: Map<unknown, string>;
 	/** Aborts every fetch still running when the editor goes. */
 	controller: AbortController;
 };
@@ -156,10 +172,16 @@ const read = (element: HTMLElement, name: string): string | null => {
 };
 
 /**
- * Fills in the card with this id, if it is still there and still has no
- * title. Not an undo step: undo removes the card, not its title.
+ * Fills in the card with this id, if it is still there, still points at
+ * the address fetched, and still has no title. Not an undo step: undo
+ * removes the card, not its title.
  */
-const fill = (editor: Editor, id: unknown, data: LinkPreviewData) => {
+const fill = (
+	editor: Editor,
+	id: unknown,
+	url: string,
+	data: LinkPreviewData
+) => {
 	const { state } = editor;
 	let pos = -1;
 	state.doc.descendants((child, at) => {
@@ -167,7 +189,7 @@ const fill = (editor: Editor, id: unknown, data: LinkPreviewData) => {
 		return pos === -1;
 	});
 	const card = pos === -1 ? null : state.doc.nodeAt(pos);
-	if (!card || card.attrs.title) return;
+	if (!card || card.attrs.url !== url || card.attrs.title) return;
 	editor.view.dispatch(
 		state.tr
 			.setNodeMarkup(pos, undefined, { ...card.attrs, ...clean(data) })
@@ -234,7 +256,9 @@ export const LinkPreview = /* @__PURE__ */ Node.create<LinkPreviewOptions>({
 				parseHTML: (element) =>
 					text(read(element, 'site'), LIMITS.siteName),
 				renderHTML: () => ({})
-			}
+			},
+			// Pixels or `'full'`, and an alignment, as on a file.
+			...boxSizeAttributes()
 		};
 	},
 
@@ -316,6 +340,32 @@ export const LinkPreview = /* @__PURE__ */ Node.create<LinkPreviewOptions>({
 						type: this.name,
 						attrs: { url: safe, ...clean(data) }
 					});
+				},
+			setLinkPreviewUrl:
+				(url) =>
+				({ state, tr, dispatch }) => {
+					const { selection } = state;
+					const safe = sanitizeLinkPreviewUrl(url);
+					if (
+						safe === null ||
+						!(selection instanceof NodeSelection) ||
+						selection.node.type.name !== this.name
+					) {
+						return false;
+					}
+					if (dispatch) {
+						const pos = selection.from;
+						tr.setNodeMarkup(pos, undefined, {
+							...selection.node.attrs,
+							url: safe,
+							title: null,
+							description: null,
+							image: null,
+							siteName: null
+						});
+						tr.setSelection(NodeSelection.create(tr.doc, pos));
+					}
+					return true;
 				}
 		};
 	},
@@ -343,17 +393,17 @@ export const LinkPreview = /* @__PURE__ */ Node.create<LinkPreviewOptions>({
 				const url: unknown = node.attrs.url;
 				if (
 					id == null ||
-					storage.started.has(id) ||
-					node.attrs.title ||
-					typeof url !== 'string'
+					typeof url !== 'string' ||
+					storage.started.get(id) === url ||
+					node.attrs.title
 				) {
 					continue;
 				}
-				storage.started.add(id);
+				storage.started.set(id, url);
 				void fetch(url, { signal: storage.controller.signal })
 					.then((data) => {
 						if (!data || editor.isDestroyed) return;
-						fill(editor, id, data);
+						fill(editor, id, url, data);
 					})
 					.catch(() => {
 						// The card keeps its address and host name.
@@ -363,7 +413,7 @@ export const LinkPreview = /* @__PURE__ */ Node.create<LinkPreviewOptions>({
 	},
 
 	addStorage(): LinkPreviewStorage {
-		return { started: new Set(), controller: new AbortController() };
+		return { started: new Map(), controller: new AbortController() };
 	},
 
 	onDestroy() {

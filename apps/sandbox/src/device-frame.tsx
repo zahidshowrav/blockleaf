@@ -4,6 +4,7 @@ import type { BlockleafDocument } from '@blockleaf/editor';
 
 import { EditorPane, RendererPane } from './panes.js';
 import { params } from './params.js';
+import { initialTheme, usePageTheme, type Theme } from './theme.js';
 
 /**
  * The device preview. A `div` of phone width would not do: the stylesheet's
@@ -53,6 +54,7 @@ type DeviceFrameProps = {
 	device: Device;
 	all: boolean;
 	dir?: 'rtl';
+	theme: Theme;
 	doc: BlockleafDocument;
 	onChange: (doc: BlockleafDocument) => void;
 };
@@ -63,6 +65,7 @@ export const DeviceFrame = ({
 	device,
 	all,
 	dir,
+	theme,
 	doc,
 	onChange
 }: DeviceFrameProps) => {
@@ -77,6 +80,7 @@ export const DeviceFrame = ({
 		else next.delete('all');
 		if (dir) next.set('rtl', '');
 		else next.delete('rtl');
+		next.set('theme', theme);
 		return `${window.location.pathname}?${next.toString()}`;
 	})();
 
@@ -133,6 +137,8 @@ export const FramedApp = ({ pane }: { pane: FramedPane }) => {
 	const [doc, setDoc] = useState<BlockleafDocument | null>(null);
 	const all = params.has('all');
 	const dir = params.has('rtl') ? 'rtl' : undefined;
+	const theme = initialTheme();
+	usePageTheme(theme);
 
 	useEffect(() => {
 		const onMessage = (event: MessageEvent) => {
@@ -159,6 +165,7 @@ export const FramedApp = ({ pane }: { pane: FramedPane }) => {
 					doc={doc}
 					all={all}
 					dir={dir}
+					theme={theme}
 					onChange={send}
 					// Every keystroke, so switching back loses nothing.
 					onTyping={send}
@@ -167,6 +174,7 @@ export const FramedApp = ({ pane }: { pane: FramedPane }) => {
 				<RendererPane
 					doc={doc}
 					dir={dir}
+					theme={theme}
 				/>
 			)}
 		</main>

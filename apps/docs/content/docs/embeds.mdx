@@ -129,11 +129,14 @@ someone presses play. A start time in the link, such as `?t=90` or
 
 - **Paste a link on an empty line.** A supported link pasted alone on a
   line of its own becomes an embed. Pasted into a sentence, it stays a link.
-- **Type `/embed`.** The slash menu asks for the link, with a line under
-  the field listing the sites and files it takes. Press `Enter` to embed
-  it, or `Escape` to go back to the list. A link it cannot embed gets a
-  message saying so, and nothing changes. The line is the `embeds.help`
-  label, so you can shorten it or translate it.
+- **Type `/embed`.** The slash menu opens the same **Upload** and
+  **Embed** tabs as the media blocks, on Embed. It asks for the link, with a line
+  under the field listing the sites and files it takes. Press `Enter` to
+  embed it, or `Escape` to go back to the list. A link it cannot embed gets
+  a message saying so, and nothing changes. The line is the `embeds.help`
+  label, so you can shorten it or translate it. Upload, shown when you
+  have an [upload adapter](./uploads.mdx), takes a picture, video or audio
+  file, which becomes that file's own block.
 
 Or with a command, from host code or your own chrome:
 
@@ -186,7 +189,12 @@ keeps its shape and never stores one.
 **A click selects an embed; it does not start the player.** Once it is
 selected, the player works, so a second click plays it. Select it and the
 media toolbar appears, with alignment, **Full width**, **Add caption** (or
-**Remove caption**) and **Delete**.
+**Remove caption**), **Replace embed** and **Delete**.
+
+**Replace embed** opens the same Upload and Embed tabs, on Embed. A new link from a
+site on the list goes into the same embed. A link to a media file, or an
+uploaded file, turns the embed into that file's block, in the same place,
+with the same size, alignment and caption. One undo puts the embed back.
 
 A new embed starts **640px wide**, so a video player does not fill the
 screen. On a narrower page it shrinks to fit.
@@ -307,7 +315,9 @@ It returns `false` for a link that is not `https:`.
 		"title": "An article",
 		"description": "What it is about.",
 		"image": "https://example.com/cover.png",
-		"siteName": "Example"
+		"siteName": "Example",
+		"width": 480,
+		"align": "center"
 	}
 }
 ```
@@ -316,11 +326,30 @@ The text is stored, so a card is drawn without a fetch, in the editor and
 in the renderer. Whitespace is collapsed and long text is cut: a title to
 300 characters, a description to 500, a site name to 100. `url` must be
 `https:`; `image` follows the image rule, and an unsafe one is dropped.
+`width` is pixels or `"full"`, and `align` is `left`, `center` or `right`,
+as on a file. Without a width, a card fills the line.
 
 In the editor, a click selects the card; it does not follow the link.
-Select it for the media toolbar, with **Add caption** (or **Remove caption**)
-and **Delete**.
+Select it for the media toolbar, with alignment, **Full width**,
+**Add caption** (or **Remove caption**), **Change link** and **Delete**.
 Published, it is an ordinary link.
+
+**A card resizes like a file:** a handle on each side for the width, and
+`Alt`+`Shift`+`←` or `→` from the keyboard. It is never narrower than
+240 pixels. Once it is narrower than the page, the alignment buttons move
+it left, to the centre or right.
+
+**Change link** takes a new address for the same card. Its title,
+description, picture and site name are cleared, and your
+`fetchLinkPreview` fills them in again for the new page. Its size,
+alignment and caption stay. From host code:
+
+```ts
+editor.commands.setLinkPreviewUrl('https://example.com/another'); // the selected card
+```
+
+It returns `false` for a link that is not `https:`, or when no card is
+selected.
 
 ## What it costs
 

@@ -13,6 +13,7 @@ import {
 	ATTACHMENT_NODE,
 	AUDIO_NODE,
 	EMBED_NODE,
+	LINK_PREVIEW_NODE,
 	MEDIA_RESIZE_EXTENSION_NAME,
 	VIDEO_NODE
 } from './constants.js';
@@ -30,7 +31,8 @@ const RESIZABLE: ReadonlySet<string> = new Set([
 	VIDEO_NODE,
 	EMBED_NODE,
 	AUDIO_NODE,
-	ATTACHMENT_NODE
+	ATTACHMENT_NODE,
+	LINK_PREVIEW_NODE
 ]);
 
 /** Narrower than this and a picture stops being one. */
@@ -91,7 +93,8 @@ const pageWidth = (view: EditorView): number => {
  */
 const MIN_WIDTH: Readonly<Record<string, number>> = {
 	[AUDIO_NODE]: 240,
-	[ATTACHMENT_NODE]: 200
+	[ATTACHMENT_NODE]: 200,
+	[LINK_PREVIEW_NODE]: 240
 };
 
 const minWidthOf = (type: string) => MIN_WIDTH[type] ?? MIN_MEDIA_WIDTH;

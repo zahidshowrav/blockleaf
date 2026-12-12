@@ -348,6 +348,16 @@ test.describe('embeds', () => {
 		page
 	}) => {
 		await open(page);
+		// The sandbox's server would fetch the real page; the test answers instead.
+		await page.route(/\/api\/link-preview\?/, (route) =>
+			route.fulfill({
+				json: {
+					title: 'A page at /notes',
+					description: 'Filled in by the test, as a host would.',
+					siteName: 'example.com'
+				}
+			})
+		);
 		await page.keyboard.type('/preview');
 		await page.keyboard.press('Enter');
 		const field = page.getByRole('textbox', {
@@ -374,5 +384,60 @@ test.describe('embeds', () => {
 		await expect(
 			page.getByRole('toolbar', { name: 'Media' })
 		).toBeVisible();
+	});
+
+	test('a link preview resizes, lines up and takes a new link', async ({
+		page
+	}) => {
+		await open(page);
+		await page.route(/\/api\/link-preview\?/, (route) => {
+			const url = new URL(route.request().url()).searchParams.get('url');
+			return route.fulfill({
+				json: { title: `Page ${new URL(url!).pathname}` }
+			});
+		});
+		await page.keyboard.type('/preview');
+		await page.keyboard.press('Enter');
+		const field = page.getByRole('textbox', {
+			name: 'Link preview address'
+		});
+		await field.fill('https://example.com/one');
+		await field.press('Enter');
+		const card = page.locator(`${EDITOR} a.blockleaf-link-preview`);
+		await expect(card).toContainText('Page /one');
+		await card.click();
+		await expect(card).toHaveClass(/ProseMirror-selectednode/);
+
+		// Narrower from the right-hand handle, then centred.
+		const before = (await card.boundingBox())!.width;
+		const handle = page.locator(
+			'.blockleaf-resize__handle[data-side="right"]'
+		);
+		const box = (await handle.boundingBox())!;
+		await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+		await page.mouse.down();
+		await page.mouse.move(box.x - 300, box.y + box.height / 2, {
+			steps: 5
+		});
+		await page.mouse.up();
+		await expect(json(page)).toContainText(/"width": \d+/);
+		await expect
+			.poll(async () => (await card.boundingBox())!.width)
+			.toBeLessThan(before - 200);
+		const toolbar = page.getByRole('toolbar', { name: 'Media' });
+		await toolbar.getByRole('button', { name: 'Align centre' }).click();
+		await expect(card).toHaveAttribute('data-align', 'center');
+
+		// Change link: the same card, fetched again for the new page.
+		await toolbar.getByRole('button', { name: 'Change link' }).click();
+		const address = page.getByRole('textbox', {
+			name: 'Link preview address'
+		});
+		await expect(address).toBeFocused();
+		await address.fill('https://example.com/two');
+		await address.press('Enter');
+		await expect(card).toHaveAttribute('href', 'https://example.com/two');
+		await expect(card).toContainText('Page /two');
+		await expect(card).toHaveAttribute('data-align', 'center');
 	});
 });

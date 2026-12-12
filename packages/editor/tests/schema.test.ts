@@ -500,7 +500,7 @@ describe('document schema', () => {
 						}
 					]
 				},
-				// A link card: the text it shows is stored on it.
+				// A link card: the text it shows is stored on it, and its size.
 				{
 					type: 'linkPreview' as const,
 					attrs: {
@@ -509,7 +509,9 @@ describe('document schema', () => {
 						title: 'An article',
 						description: 'What it is about.',
 						image: 'https://example.com/cover.png',
-						siteName: 'Example'
+						siteName: 'Example',
+						width: 480,
+						align: 'center'
 					}
 				},
 				// PA-20: an image with a caption, aligned on its own.
