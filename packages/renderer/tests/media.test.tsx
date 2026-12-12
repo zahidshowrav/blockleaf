@@ -266,6 +266,25 @@ describe('link preview cards', () => {
 			}
 		],
 		[
+			'a card at a width, aligned',
+			{
+				type: 'linkPreview',
+				attrs: {
+					...card.attrs,
+					id: 'w',
+					width: 360,
+					align: 'center'
+				}
+			}
+		],
+		[
+			'a full-width card',
+			{
+				type: 'linkPreview',
+				attrs: { ...card.attrs, id: 'f', width: 'full' }
+			}
+		],
+		[
 			'a captioned card',
 			{
 				type: 'figure',

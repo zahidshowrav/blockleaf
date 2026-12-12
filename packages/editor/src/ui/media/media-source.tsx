@@ -23,6 +23,10 @@ export type MediaSourceProps = {
 	placeholder: string;
 	/** The Embed tab's button. */
 	submit: string;
+	/** A line under the address field saying what it takes. Optional. */
+	help?: string;
+	/** The tab it opens on, where there are both. Upload by default. */
+	startOn?: Tab;
 	/**
 	 * Takes the typed address. Returns why it was refused, which is shown
 	 * under the field, or `null` once it is in place.
@@ -34,8 +38,8 @@ export type MediaSourceProps = {
 /**
  * Where a file comes from: an Upload tab, whose button opens the device's
  * file picker, and an Embed tab, which takes an address. Shared by the slash
- * menu's picker, which adds a block, and the toolbar's Replace panel, which
- * puts a new file into one.
+ * menu's pickers, which add a block, and the toolbar's Replace panel, which
+ * puts a new file or address into one.
  */
 export const MediaSource = ({
 	name,
@@ -46,11 +50,15 @@ export const MediaSource = ({
 	address,
 	placeholder,
 	submit,
+	help,
+	startOn = 'upload',
 	onSubmit,
 	onCancel
 }: MediaSourceProps) => {
 	const tabs: Tab[] = uploadButton ? ['upload', 'embed'] : ['embed'];
-	const [tab, setTab] = useState<Tab>(tabs[0]!);
+	const [tab, setTab] = useState<Tab>(
+		tabs.includes(startOn) ? startOn : tabs[0]!
+	);
 	const [value, setValue] = useState('');
 	const [error, setError] = useState<string | null>(null);
 	const tabRefs = useRef<Partial<Record<Tab, HTMLButtonElement>>>({});
@@ -191,7 +199,14 @@ export const MediaSource = ({
 							placeholder={placeholder}
 							aria-label={address}
 							aria-invalid={error !== null || undefined}
-							aria-describedby={error ? `${id}-error` : undefined}
+							aria-describedby={
+								[
+									error ? `${id}-error` : '',
+									help ? `${id}-help` : ''
+								]
+									.filter(Boolean)
+									.join(' ') || undefined
+							}
 							onChange={(event) => {
 								setValue(event.target.value);
 								setError(null);
@@ -210,6 +225,14 @@ export const MediaSource = ({
 								role="alert"
 							>
 								{error}
+							</p>
+						) : null}
+						{help ? (
+							<p
+								id={`${id}-help`}
+								className="blockleaf-url-picker__help"
+							>
+								{help}
 							</p>
 						) : null}
 					</form>

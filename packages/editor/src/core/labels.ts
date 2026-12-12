@@ -253,6 +253,12 @@ export type EmbedLabels = {
 	previewInsert: string;
 	/** Shown when the address is not an `https:` link. */
 	previewInvalid: string;
+	/**
+	 * The toolbar button that puts a new address into the selected link
+	 * preview, which is also its panel's button, and that panel's one tab.
+	 */
+	previewChange: string;
+	previewTab: string;
 };
 
 export type MediaPickerLabels = {
@@ -260,7 +266,8 @@ export type MediaPickerLabels = {
 	upload: string;
 	embed: string;
 	/** The Upload tab's button, which opens the device's file picker. */
-	uploadButton: Record<MediaKind, string>;
+	/** The Upload tab's button, by kind, and for an embed. */
+	uploadButton: Record<MediaKind | 'embed', string>;
 	/** Accessible name of the Embed tab's address field. */
 	address: string;
 	/** Shown in that field while it is empty. */
@@ -776,7 +783,9 @@ export const defaultLabels: ResolvedLabels = {
 		previewAddress: 'Link preview address',
 		previewPlaceholder: 'Paste a link',
 		previewInsert: 'Add preview',
-		previewInvalid: 'Use a link that starts with https://.'
+		previewInvalid: 'Use a link that starts with https://.',
+		previewChange: 'Change link',
+		previewTab: 'Link'
 	},
 	mediaPicker: {
 		upload: 'Upload',
@@ -785,7 +794,8 @@ export const defaultLabels: ResolvedLabels = {
 			image: 'Upload image',
 			video: 'Upload video',
 			audio: 'Upload audio',
-			file: 'Upload file'
+			file: 'Upload file',
+			embed: 'Upload media'
 		},
 		address: 'Media address',
 		placeholder: 'Enter URL',

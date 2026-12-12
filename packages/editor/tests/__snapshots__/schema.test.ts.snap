@@ -505,12 +505,14 @@ exports[`document schema > matches committed schema snapshot fixture (EC-10) 1`]
     },
     {
       "attrs": {
+        "align": "center",
         "description": "What it is about.",
         "id": "card-1",
         "image": "https://example.com/cover.png",
         "siteName": "Example",
         "title": "An article",
         "url": "https://example.com/article",
+        "width": 480,
       },
       "type": "linkPreview",
     },

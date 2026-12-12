@@ -33,6 +33,7 @@ import type { SlashCommand } from './types.js';
 import { createUrlPicker } from './url-picker.js';
 import {
 	ATTACHMENT_NODE,
+	EMBED_UPLOAD_ACCEPT,
 	AUDIO_NODE,
 	DETAILS_NODE,
 	EMBED_NODE,
@@ -51,38 +52,6 @@ import {
 	type BlockTypeLabels,
 	type SlashMenuLabels
 } from '../../core/labels.js';
-import {
-	canInsertMediaLink,
-	insertMediaLink,
-	mediaKindOf
-} from '../../core/media-link.js';
-
-/** The block a link to a media file goes into, where the editor has it. */
-const mediaLinkKind = (editor: Editor, url: string) => {
-	const kind = mediaKindOf(url);
-	return kind && canInsertMediaLink(editor, kind, url) ? kind : null;
-};
-
-/**
- * The address field for an embed. It asks the command whether it can embed
- * the address, so the provider list stays out of this bundle. A link to an
- * image, video, audio clip or file becomes that block instead of a frame:
- * those tags show the file without running the other site's page.
- */
-const EmbedPicker = /* @__PURE__ */ createUrlPicker({
-	strings: (labels) => ({
-		...labels.embeds,
-		invalid: labels.embeds.unsupported
-	}),
-	canInsert: (editor, url) =>
-		editor.can().setEmbed({ src: url }) ||
-		mediaLinkKind(editor, url) !== null,
-	insert: (editor, url) => {
-		if (editor.chain().focus().setEmbed({ src: url }).run()) return;
-		const kind = mediaLinkKind(editor, url);
-		if (kind) insertMediaLink(editor, kind, url);
-	}
-});
 
 /** The address field for a link preview card. */
 const LinkPreviewPicker = /* @__PURE__ */ createUrlPicker({
@@ -103,6 +72,9 @@ const LinkPreviewPicker = /* @__PURE__ */ createUrlPicker({
  * new labels without remounting an open one.
  */
 const ImagePicker = /* @__PURE__ */ createMediaPicker('image', ['image/*']);
+const EmbedPicker = /* @__PURE__ */ createMediaPicker('embed', [
+	...EMBED_UPLOAD_ACCEPT
+]);
 const MEDIA_PICKERS = {
 	video: /* @__PURE__ */ createMediaPicker('video', ['video/*']),
 	audio: /* @__PURE__ */ createMediaPicker('audio', ['audio/*']),

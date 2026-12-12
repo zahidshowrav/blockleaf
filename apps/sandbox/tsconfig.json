@@ -1,5 +1,5 @@
 {
 	"extends": "@blockleaf/tsconfig/react-library.json",
-	"include": ["src", "vite.config.ts"],
+	"include": ["src", "vite.config.ts", "link-preview-server.ts"],
 	"exclude": ["dist", "node_modules"]
 }

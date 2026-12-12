@@ -139,6 +139,18 @@ a forced dark theme prints with the light palette — see
 
 ### Forcing a theme
 
+Give the editor a `theme` to keep it, and every menu it opens, in that
+theme whatever the system's. Leave it out to follow the system. A change
+does not reopen the editor, so it can follow your application's own
+light and dark switch:
+
+```tsx
+<BlockleafEditor
+	defaultValue={doc}
+	theme={isDark ? 'dark' : 'light'}
+/>
+```
+
 On anything you render yourself — the renderer's wrapper, a read-only
 preview — put the attribute on the wrapper:
 
@@ -152,26 +164,6 @@ preview — put the attribute on the wrapper:
 	</div>
 </div>
 ```
-
-<Callout type="warn" title="The editor component does not forward it yet">
-
-`BlockleafEditor` writes its own wrapper and does not pass `data-theme`
-through, so an application with its own light/dark toggle cannot drive the
-editor from it today. Until it does, re-declare the palette under your own
-toggle's selector, which is one class more specific than the media query
-and therefore wins:
-
-```css
-html.dark .blockleaf-editor,
-html.dark .blockleaf-slash-menu {
-	--bl-color-bg: #0d1117;
-	--bl-color-fg: #e6edf3;
-	--bl-color-border: #30363d;
-	--bl-color-code-bg: #161b22;
-}
-```
-
-</Callout>
 
 ### Your own palette
 
