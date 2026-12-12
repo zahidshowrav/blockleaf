@@ -30,8 +30,8 @@ Mentions are already built: use [`@blockleaf/editor/mentions`](./mentions.mdx)
 rather than `@tiptap/extension-mention`. Both name their node `mention`, and
 Blockleaf's stores the shape its schema documents.
 
-The same goes for a table of contents: use
-[`@blockleaf/editor/toc`](./table-of-contents.mdx) rather than
+The same goes for a table of contents: the standard preset already has
+[one](./table-of-contents.mdx), so do not add
 `@tiptap/extension-table-of-contents`. Blockleaf's is a block stored in the
 document, with a `tableOfContents` node its schema and renderer know.
 
@@ -44,7 +44,8 @@ thing under a longer name.
 
 Passing `extensions` replaces the **content** extensions, not the editing
 furniture. `BlockleafEditor` appends the slash menu, bubble menu, drag
-handle, table controls, image menu and placeholder afterwards, and skips any
+handle, table controls, image menu, media menu, caption menu, emoji picker
+and placeholder afterwards, and skips any
 whose name is already in your array. Turn them off with the flags rather
 than by omission:
 
@@ -183,6 +184,11 @@ Before adding one, check it is not already there:
 | Tables              | `standard` — `TableKit`, non-resizable by default           |
 | Task lists          | `standard` — nested enabled                                 |
 | Highlight           | `standard` — multicolour                                    |
+| Text colour, fonts  | `standard`, see [text styles](./text-style.mdx)             |
+| Video, audio, files | `standard`, see [media](./media.mdx)                        |
+| Embeds, link cards  | `standard`, see [embeds](./embeds.mdx)                      |
+| Columns             | `standard`, see [columns](./columns.mdx)                    |
+| Emoji               | `BlockleafEditor`, see [emoji](./emoji.mdx)                 |
 | Underline, link     | Both presets                                                |
 | Stable block ids    | `UniqueID`, on every block type                             |
 | Syntax highlighting | A separate entry point, see [code blocks](./code-block.mdx) |

@@ -1,18 +1,10 @@
 /**
- * The table of contents and the word count, as an opt-in subpath.
+ * The table of contents and the word count.
  *
- * The `tableOfContents` node is in the stored schema from version 2, but an
- * editor that never lists its headings should not ship it. Importing from
- * here is what adds the block and its slash-menu entry. An editor without it
- * keeps a stored table of contents as a placeholder and saves it back
- * unchanged.
- *
- * ```ts
- * import { presets } from '@blockleaf/editor/extensions';
- * import { withTableOfContents } from '@blockleaf/editor/toc';
- *
- * const extensions = withTableOfContents(presets.standard());
- * ```
+ * The block is in the standard preset, so an editor has it without
+ * importing this. The same exports are on the root, `@blockleaf/editor`;
+ * this path stays so existing imports keep working. `withTableOfContents`
+ * passes options to the block.
  *
  * The word count is React and needs no extension: put `<TextCount />` inside
  * `BlockleafEditor`, or call `useTextCount`.

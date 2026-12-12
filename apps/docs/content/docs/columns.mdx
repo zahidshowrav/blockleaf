@@ -1,6 +1,6 @@
 ---
 title: Columns
-description: Put blocks side by side, two to six in a row, from the opt-in layout subpath.
+description: Put blocks side by side, two to six in a row. Columns are in the editor by default.
 icon: Columns2
 ---
 
@@ -14,21 +14,39 @@ Columns put blocks side by side:
 └──────────────┴──────────────┘
 ```
 
-They ship as an opt-in subpath, and the blocks are new in schema version 2.
+They are in the editor by default, with no import, and the blocks are new
+in schema version 2. To pass options, such as `HTMLAttributes`, use
+`withLayout`. It replaces the columns blocks in the list with ones built
+from your options:
 
 ```ts
+import { withLayout } from '@blockleaf/editor';
 import { presets } from '@blockleaf/editor/extensions';
-import { withLayout } from '@blockleaf/editor/layout';
 
-const extensions = withLayout(presets.standard());
+const extensions = withLayout(presets.standard(), {
+	HTMLAttributes: { class: 'my-columns' }
+});
 ```
 
 ```tsx
 <BlockleafEditor extensions={extensions} />
 ```
 
-An editor without the subpath keeps stored columns as a placeholder and
-saves them back unchanged.
+The old import, `@blockleaf/editor/layout`, still works and exports the
+same things.
+
+### Leaving it out
+
+Filter the two blocks out of the preset:
+
+```ts
+const extensions = presets
+	.standard()
+	.filter((e) => !['columns', 'column'].includes(e.name));
+```
+
+An editor that leaves the blocks out keeps stored columns as a placeholder
+and saves them back unchanged.
 
 ## Making columns
 
@@ -179,6 +197,4 @@ and `labels.slashMenu.columnCountSummary`. See [i18n](./i18n.mdx).
 
 ## Bundle cost
 
-The subpath adds about 2.3 kB on top of the editor. The main entry grows
-only by the slash menu item and its picker, which hide themselves without
-the subpath.
+Columns are part of the editor's main bundle.

@@ -43,13 +43,13 @@ keywords and descriptions; `↑`/`↓` move, `Enter` runs, `Escape` dismisses.
 The twenty-three defaults are Text, Heading 1–3, Bullet list, Numbered list,
 To-do list, Quote, Code, Callout, Toggle, Divider, Table, Image, Video,
 Audio, File, Embed, Link preview, Table of contents, Math, 2 columns and
-3 columns. Some need more than the editor:
-Image needs an upload adapter; Video, Audio and File need one and
-[`@blockleaf/editor/media`](./media.mdx); Embed and Link preview need
-[`@blockleaf/editor/embeds`](./embeds.mdx); Table of contents needs
-[`@blockleaf/editor/toc`](./table-of-contents.mdx); Math needs
-[`@blockleaf/math`](./math.mdx); the columns need
-[`@blockleaf/editor/layout`](./columns.mdx). Each hides itself without.
+3 columns. Most are there by default. Some need more than the editor:
+Image, Video, Audio and File need an upload adapter, and Math needs
+[`@blockleaf/math`](./math.mdx). An item also hides itself when you leave
+its block out of the extensions, such as the
+[media blocks](./media.mdx), [embeds](./embeds.mdx), the
+[table of contents](./table-of-contents.mdx) or the
+[columns](./columns.mdx).
 
 They are displayed grouped by their `group` — Basic blocks, Headings, Lists,
 Advanced — which is not the order the array is in. `↑` and `↓` follow the rows
@@ -98,9 +98,9 @@ gets when it renders its own menu, and the path `Mod`+`Alt`+`T` already takes
 ### Commands that are not always there
 
 A command can carry an `isAvailable` predicate and is hidden when it returns
-false. **Video** uses one: it only shows where
-[`@blockleaf/editor/media`](./media.mdx) added the video block, since without
-the block there is nothing for the item to insert.
+false. **Video** uses one: it only shows where the editor has the
+[video block](./media.mdx), since without the block there is nothing for the
+item to insert.
 
 ```ts
 isAvailable?: (editor: Editor) => boolean;
@@ -108,8 +108,8 @@ isAvailable?: (editor: Editor) => boolean;
 
 **Toggle** uses one too: it is hidden when the editor's extensions have no
 `details` node, as with the `minimal` preset. **Video**, **Audio** and
-**File** need both: the blocks from [`@blockleaf/editor/media`](./media.mdx)
-and an upload adapter. Each opens the picker showing only its own kind of
+**File** need both: their [blocks](./media.mdx), which the standard preset
+has, and an upload adapter. Each opens the picker showing only its own kind of
 file.
 
 It is evaluated every time the menu opens, not once at startup, so a host that
@@ -127,8 +127,8 @@ Select text and a toolbar appears above it. It offers the six mark toggles and
 a link editor, reflects what is already applied through `aria-pressed`, and
 hides any toggle that cannot apply to the current selection.
 
-With [`@blockleaf/editor/text-style`](./text-style.mdx) loaded it also offers
-subscript and superscript, and **Font** and **Color** buttons that open a
+With the [text styles](./text-style.mdx), which the standard preset has, it
+also offers subscript and superscript, and **Font** and **Color** buttons that open a
 panel in place of the toolbar, the way the link editor does.
 
 It does not appear inside a code block, where none of these marks can apply —
@@ -276,13 +276,14 @@ Once any column of the table has a width of its own, the table's **Actions**
 group also offers **Equal column widths**, the same item as in the column
 menu.
 
-With [`@blockleaf/editor/text-style`](./text-style.mdx#text-alignment) loaded,
-a paragraph or heading gets a third group between them, **Align**: Left,
-Center, Right and Justify. Without the subpath it is not offered.
+With [text alignment](./text-style.mdx#text-alignment), which the standard
+preset has, a paragraph or heading gets a third group between them,
+**Align**: Left, Center, Right and Justify. An editor that leaves it out
+does not offer it.
 
 A paragraph, heading, quote, list or toggle also gets **Background**: Default
 and the nine colours, each with a swatch, and the current one marked. It
-needs no subpath. See [block background colour](./text-style.mdx#block-background-colour).
+is in every preset. See [block background colour](./text-style.mdx#block-background-colour).
 
 Move up on the first block, and move down on the last, are _removed_ rather
 than disabled, on the same reasoning as the bubble menu: a control that is
@@ -460,8 +461,8 @@ full width, add or remove caption, alt text, **Replace image**, delete.
 Replace image opens the same Upload and Embed tabs the slash menu's Image
 item does, and puts the new picture into the same block; see
 [media](/docs/media#replacing-and-renaming). **Full width** is only there
-with [`@blockleaf/editor/media`](/docs/media#resizing), which also adds
-resize handles.
+with [resizing](/docs/media#resizing), which the standard preset has and
+which also adds resize handles.
 
 | Prop           | Default | What it does                                     |
 | -------------- | ------- | ------------------------------------------------ |
@@ -511,8 +512,39 @@ image gets a centred caption. `editor.commands.setCaptionAlign('right')` gives
 it one; `null` goes back to following. See [Captions](/docs/schema#captions)
 for how it is stored, and [the image block](/docs/uploads#caption-or-alt-text)
 for what a caption is for that alt text is not. A toolbar for the caption
-itself, with its alignment, comes with
-[`@blockleaf/editor/media`](/docs/media#the-caption-toolbar).
+itself, with its alignment, is the [caption menu](#caption-menu).
+
+---
+
+## Media menu
+
+Select a video, an audio clip, a file or an embed and a toolbar appears
+above it: alignment, full width, caption, replace, rename and delete. See
+[media](/docs/media#in-the-editor).
+
+| Prop           | Default | What it does                                     |
+| -------------- | ------- | ------------------------------------------------ |
+| `mediaMenu`    | `true`  | Turns the media toolbar off.                     |
+| `mediaActions` | —       | An array of actions, or `(defaults) => actions`. |
+
+## Caption menu
+
+Put the caret in a caption and a toolbar appears above it, to align the
+caption or remove it. See
+[the caption toolbar](/docs/media#the-caption-toolbar).
+
+| Prop          | Default | What it does                   |
+| ------------- | ------- | ------------------------------ |
+| `captionMenu` | `true`  | Turns the caption toolbar off. |
+
+## Emoji picker
+
+Type `:` and a word and a list of emoji appears; the slash menu's
+**Emoji** item opens a grid of them. See [emoji](./emoji.mdx).
+
+| Prop    | Default | What it does                                    |
+| ------- | ------- | ----------------------------------------------- |
+| `emoji` | `true`  | Turns the picker and the slash menu's item off. |
 
 ---
 
@@ -602,25 +634,25 @@ requirement, not a nice-to-have, and
 `e2e/accessibility.spec.ts` builds a document — heading, list and table —
 using only the keys below.
 
-| Key                           | Does                                                             |
-| ----------------------------- | ---------------------------------------------------------------- |
-| `/`                           | Open the slash menu.                                             |
-| `↑` `↓`                       | Move through a menu.                                             |
-| `←` `→`                       | Move along the bubble menu, or around the grid picker.           |
-| `Home` `End`                  | First / last entry.                                              |
-| `Enter`                       | Run the focused entry.                                           |
-| `Escape`                      | Dismiss. Returns focus to the document.                          |
-| `Backspace`                   | In the grid picker, back to the list.                            |
-| `Mod`+`K`                     | Link editor for the selection.                                   |
-| `Alt`+`F10`                   | Focus the toolbar for the selection; in a table, the cell menu.  |
-| `Shift`+`F10`                 | Block menu for the current block.                                |
-| `Mod`+`Alt`+`M`               | Block menu, for keyboards without `F10`.                         |
-| `Mod`+`Alt`+`R` / `C`         | Row / column menu, inside a table.                               |
-| `Mod`+`Alt`+`T`               | Insert a 3 × 3 table, no menu involved.                          |
-| `Mod`+`Enter`                 | Open or close the toggle around the caret.                       |
-| `Mod`+`,` / `.`               | Subscript / superscript, with the text-style subpath.            |
-| `Mod`+`Shift`+`L` `E` `R` `J` | Align left, center, right, justify, with the text-style subpath. |
-| `Tab` / `Shift`+`Tab`         | Next / previous cell, inside a table.                            |
+| Key                           | Does                                                            |
+| ----------------------------- | --------------------------------------------------------------- |
+| `/`                           | Open the slash menu.                                            |
+| `↑` `↓`                       | Move through a menu.                                            |
+| `←` `→`                       | Move along the bubble menu, or around the grid picker.          |
+| `Home` `End`                  | First / last entry.                                             |
+| `Enter`                       | Run the focused entry.                                          |
+| `Escape`                      | Dismiss. Returns focus to the document.                         |
+| `Backspace`                   | In the grid picker, back to the list.                           |
+| `Mod`+`K`                     | Link editor for the selection.                                  |
+| `Alt`+`F10`                   | Focus the toolbar for the selection; in a table, the cell menu. |
+| `Shift`+`F10`                 | Block menu for the current block.                               |
+| `Mod`+`Alt`+`M`               | Block menu, for keyboards without `F10`.                        |
+| `Mod`+`Alt`+`R` / `C`         | Row / column menu, inside a table.                              |
+| `Mod`+`Alt`+`T`               | Insert a 3 × 3 table, no menu involved.                         |
+| `Mod`+`Enter`                 | Open or close the toggle around the caret.                      |
+| `Mod`+`,` / `.`               | Subscript / superscript.                                        |
+| `Mod`+`Shift`+`L` `E` `R` `J` | Align left, center, right, justify.                             |
+| `Tab` / `Shift`+`Tab`         | Next / previous cell, inside a table.                           |
 
 `Shift`+`F10` is the platform's context-menu key, and the one a screen reader
 user reaches for first. The drag handle only appears on hover, so without it

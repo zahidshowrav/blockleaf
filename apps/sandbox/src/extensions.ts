@@ -1,11 +1,6 @@
-import { withEmbeds, type FetchLinkPreview } from '@blockleaf/editor/embeds';
-import { withEmoji } from '@blockleaf/editor/emoji';
+import { withEmbeds, type FetchLinkPreview } from '@blockleaf/editor';
 import { presets } from '@blockleaf/editor/extensions';
-import { withLayout } from '@blockleaf/editor/layout';
-import { withMedia } from '@blockleaf/editor/media';
 import { withMentions, type MentionItem } from '@blockleaf/editor/mentions';
-import { withTextStyle } from '@blockleaf/editor/text-style';
-import { withTableOfContents } from '@blockleaf/editor/toc';
 import { withMath } from '@blockleaf/math';
 
 import { params } from './params.js';
@@ -51,22 +46,41 @@ const sandboxLinkPreview: FetchLinkPreview = (url) =>
 	});
 
 /**
- * The opt-in subpaths, each behind its own flag so a test loads only what it
- * exercises. The header's "All features" switch, or `?all`, turns every one
- * on.
+ * What the default editor does not have, each behind its own flag so a test
+ * loads only what it exercises: mentions, formulas, and link cards that fill
+ * themselves in. Text styles, the table of contents, emoji, media, embeds
+ * and columns are in the default editor. The header's "All features"
+ * switch, or `?all`, turns every flag on.
  */
-const FLAGS = [
-	'mentions',
-	'textstyle',
-	'emoji',
-	'toc',
-	'media',
-	'embeds',
-	'math',
-	'layout'
-] as const;
+const FLAGS = ['mentions', 'embeds', 'math'] as const;
 
 export type Flag = (typeof FLAGS)[number];
+
+/**
+ * What `?without=` leaves out of the default editor, comma-separated, so a
+ * test can see an editor that left a feature out: `?without=media,textstyle`.
+ */
+const LEAVE_OUT: Record<string, readonly string[]> = {
+	textstyle: [
+		'subscript',
+		'superscript',
+		'textAlign',
+		'textColor',
+		'fontFamily',
+		'fontSize'
+	],
+	toc: ['tableOfContents'],
+	media: ['video', 'audio', 'attachment'],
+	embeds: ['embed', 'linkPreview'],
+	layout: ['columns', 'column']
+};
+
+const leftOut = (): Set<string> =>
+	new Set(
+		(params.get('without') ?? '')
+			.split(',')
+			.flatMap((feature) => LEAVE_OUT[feature.trim()] ?? [])
+	);
 
 /** Whether a subpath is on, given the state of the "All features" switch. */
 export const isOn = (flag: Flag, all: boolean) => all || params.has(flag);
@@ -77,13 +91,12 @@ export const isOn = (flag: Flag, all: boolean) => all || params.has(flag);
  */
 export const buildExtensions = (all: boolean): Extensions | undefined => {
 	const on = (flag: Flag) => isOn(flag, all);
-	if (!FLAGS.some(on)) return undefined;
-	let base = presets.standard();
+	const without = leftOut();
+	if (!FLAGS.some(on) && without.size === 0) return undefined;
+	let base = presets
+		.standard()
+		.filter((extension) => !without.has(extension.name));
 	if (on('mentions')) base = withSandboxMentions(base);
-	if (on('textstyle')) base = withTextStyle(base);
-	if (on('emoji')) base = withEmoji(base);
-	if (on('toc')) base = withTableOfContents(base);
-	if (on('media')) base = withMedia(base);
 	if (on('embeds')) {
 		base = withEmbeds(base, { fetchLinkPreview: sandboxLinkPreview });
 	}
@@ -91,7 +104,6 @@ export const buildExtensions = (all: boolean): Extensions | undefined => {
 	if (params.get('math') === 'html') {
 		void import('katex/dist/katex.min.css');
 	}
-	if (on('layout')) base = withLayout(base);
 	if (on('math')) {
 		base = withMath(base, {
 			output: params.get('math') === 'html' ? 'html' : 'mathml'

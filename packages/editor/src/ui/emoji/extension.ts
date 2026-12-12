@@ -44,8 +44,8 @@ export const EmojiExtension = /* @__PURE__ */ Extension.create<
 >({
 	name: EMOJI_EXTENSION_NAME,
 
-	// The grid `/emoji` opens. The slash menu finds it here, so it is only
-	// in the bundle of an editor that loads this subpath.
+	// The grid `/emoji` opens. The slash menu finds it here, so the slash menu
+	// itself does not import it.
 	addStorage() {
 		return { picker: EmojiSlashPicker };
 	},

@@ -21,10 +21,10 @@ export const readTextAlign = (value: unknown): TextAlignment | undefined =>
 /**
  * Text alignment as an attribute — only the attribute.
  *
- * It is in every preset, not in `@blockleaf/editor/text-style` with the
+ * It is in every preset, the minimal one included, not only with the
  * commands and buttons, because an editor drops an attribute it does not
  * know: a document aligned in one editor would lose it when saved from
- * another that skipped the subpath. A mark survives that; an attribute
+ * another that left the commands out. A mark survives that; an attribute
  * does not.
  *
  * Stored as a token, never a CSS value. Anything else — pasted
@@ -77,8 +77,8 @@ declare module '@tiptap/core' {
 
 /**
  * The commands and shortcuts for `textAlign`: `Mod-Shift-L`, `E`,
- * `R` and `J`. Exported from `@blockleaf/editor/text-style`, not the root —
- * the attribute itself is `TextAlignAttribute`, in every preset.
+ * `R` and `J`. In the standard preset; the attribute itself is
+ * `TextAlignAttribute`, in every preset.
  */
 export const TextAlign = /* @__PURE__ */ Extension.create({
 	name: TEXT_ALIGN_EXTENSION_NAME,

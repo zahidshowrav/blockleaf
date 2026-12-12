@@ -18,7 +18,7 @@ const alignOf = (editor: Editor): string | null => {
 
 /**
  * Full width for a selected image or video. Offered only where
- * `@blockleaf/editor/media` added the resize commands; pressed while the
+ * the resize commands are loaded; pressed while the
  * width is `'full'`.
  */
 export const createFullWidthAction = (

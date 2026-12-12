@@ -1,26 +1,17 @@
 /**
- * Embeds, as an opt-in subpath.
+ * Embeds: a video, song, pen or other page from a fixed list of sites,
+ * shown in a frame; and a link preview card for any `https:` link.
  *
- * A YouTube, Vimeo or Loom video, a Spotify track, album, playlist, episode
- * or show, or a CodePen pen, shown in a frame. Only those providers: the
- * schema holds the list, and a document can point a frame nowhere else.
- *
- * Paste a supported link on an empty line, or choose Embed in the slash
- * menu and paste it there. An embed is captionable, resizes like a video,
- * and gets the media toolbar.
- *
- * And a link preview: any `https:` link as a card with the page's title,
- * description, site name and picture, which the host fetches.
- *
- * The blocks are in the stored schema from version 2. An editor without
- * this subpath keeps a stored one as a placeholder and saves it back
- * unchanged.
+ * Both blocks are in the standard preset, so an editor has them without
+ * importing this. The same exports are on the root, `@blockleaf/editor`;
+ * this path stays so existing imports keep working. `withEmbeds` passes
+ * options, such as the host's `fetchLinkPreview`:
  *
  * ```ts
  * import { presets } from '@blockleaf/editor/extensions';
- * import { withEmbeds } from '@blockleaf/editor/embeds';
+ * import { withEmbeds } from '@blockleaf/editor';
  *
- * const extensions = withEmbeds(presets.standard());
+ * const extensions = withEmbeds(presets.standard(), { fetchLinkPreview });
  * ```
  */
 import { type Extensions } from '@tiptap/core';
@@ -106,7 +97,7 @@ const NAMES: ReadonlySet<string> = new Set([
 
 /**
  * The embed and link preview blocks and their chrome: the media toolbar,
- * the caption toolbar and resizing, the same ones `@blockleaf/editor/media`
+ * the caption toolbar and resizing, the same ones `withMedia`
  * adds.
  */
 export const createEmbeds = (options: EmbedsOptions = {}): Extensions => [
@@ -120,12 +111,14 @@ export const createEmbeds = (options: EmbedsOptions = {}): Extensions => [
 		? LinkPreview.configure({ fetchLinkPreview: options.fetchLinkPreview })
 		: LinkPreview,
 	...(options.resize === false ? [] : [MediaResize]),
-	...(options.mediaMenu === false
-		? []
-		: [createMediaMenu(options.mediaMenu)]),
-	...(options.captionMenu === false
-		? []
-		: [createCaptionMenu(options.captionMenu)])
+	// Turned off, each stays in the list switched off, so `BlockleafEditor`
+	// does not add its own.
+	options.mediaMenu === false
+		? createMediaMenu({ enabled: false })
+		: createMediaMenu(options.mediaMenu),
+	options.captionMenu === false
+		? createCaptionMenu({ enabled: false })
+		: createCaptionMenu(options.captionMenu)
 ];
 
 /**

@@ -44,7 +44,7 @@ import {
 	UPLOAD_EXTENSION_NAME,
 	VIDEO_NODE
 } from '../../core/constants.js';
-// Types only: the command comes from `@blockleaf/editor/layout`.
+// Types only: the command comes with the columns block.
 import type {} from '../../core/nodes/columns.js';
 import {
 	defaultLabels,
@@ -126,7 +126,7 @@ const uploadOrFocus = (accept: string[]) => (editor: Editor) => {
 
 /**
  * An item for one media block: a popup to upload a file of that kind or
- * embed one by its address. Only where `@blockleaf/editor/media` added the
+ * embed one by its address. Only where the editor has the
  * block; without an upload adapter the popup has only the Embed tab.
  */
 const media = (
@@ -312,7 +312,7 @@ export const createSlashCommands = (
 		keywords: ['image', 'img', 'photo', 'picture', 'upload', 'media'],
 		// Every editor has the image block. Without an upload adapter the
 		// popup still embeds an image by its address.
-		// Narrowed to images: with `@blockleaf/editor/media` the upload
+		// Narrowed to images: with the media blocks the upload
 		// accepts video, audio and any file too, each with its own item.
 		picker: ImagePicker,
 		run: uploadOrFocus(['image/*'])
@@ -377,7 +377,7 @@ export const createSlashCommands = (
 			'video',
 			'music'
 		],
-		// Only where `@blockleaf/editor/embeds` added the block.
+		// Only where the editor has the block.
 		isAvailable: (editor) => editor.schema.nodes[EMBED_NODE] !== undefined,
 		picker: EmbedPicker,
 		// Without the picker there is no address to embed; pasting one on
@@ -394,7 +394,7 @@ export const createSlashCommands = (
 		group: labels.groups.advanced,
 		icon: LinkPreviewIcon,
 		keywords: ['link', 'preview', 'bookmark', 'card', 'url', 'web'],
-		// Only where `@blockleaf/editor/embeds` added the block.
+		// Only where the editor has the block.
 		isAvailable: (editor) =>
 			editor.schema.nodes[LINK_PREVIEW_NODE] !== undefined,
 		picker: LinkPreviewPicker,
@@ -410,7 +410,7 @@ export const createSlashCommands = (
 		group: labels.groups.advanced,
 		icon: TableOfContentsIcon,
 		keywords: ['table', 'contents', 'toc', 'outline', 'headings', 'index'],
-		// Only where `@blockleaf/editor/toc` added the block.
+		// Only where the editor has the block.
 		isAvailable: (editor) =>
 			editor.schema.nodes[TABLE_OF_CONTENTS_NODE] !== undefined,
 		run: (editor) => editor.chain().focus().insertTableOfContents().run()
@@ -443,7 +443,7 @@ export const createSlashCommands = (
 		group: labels.groups.advanced,
 		icon: ColumnsIcon,
 		keywords: ['columns', 'layout', 'side by side', 'grid'],
-		// Only where `@blockleaf/editor/layout` added the block.
+		// Only where the editor has the block.
 		isAvailable: (editor) =>
 			editor.schema.nodes[COLUMNS_NODE] !== undefined,
 		// Asks how many, two to six. Without the picker: two.
@@ -458,7 +458,7 @@ export const createSlashCommands = (
 		group: labels.groups.advanced,
 		icon: EmojiIcon,
 		keywords: ['emoji', 'emoticon', 'smiley', 'face', 'icon'],
-		// Only where `@blockleaf/editor/emoji` added the picker.
+		// Only where the editor has the picker.
 		isAvailable: (editor) =>
 			editor.extensionManager.extensions.some(
 				(extension) => extension.name === EMOJI_EXTENSION_NAME

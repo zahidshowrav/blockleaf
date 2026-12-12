@@ -1,17 +1,10 @@
 /**
- * Text styles, as an opt-in subpath.
+ * Text styles: text colour, font family and size, subscript, superscript and
+ * text alignment.
  *
- * The marks are in the stored schema from version 2. An editor that does not
- * load them keeps a stored one as a placeholder and saves it back unchanged.
- * Text alignment is the exception: it is an attribute, so the attribute is
- * in every preset and only its commands and shortcuts are here.
- *
- * ```ts
- * import { presets } from '@blockleaf/editor/extensions';
- * import { withTextStyle } from '@blockleaf/editor/text-style';
- *
- * const extensions = withTextStyle(presets.standard());
- * ```
+ * In the standard preset, so an editor has them without importing this. The
+ * same exports are on the root, `@blockleaf/editor`; this path stays so
+ * existing imports keep working.
  */
 import type { Extensions } from '@tiptap/core';
 
@@ -48,7 +41,7 @@ export { TextColor, readColorToken } from './core/marks/text-color.js';
 export { readStyleToken } from './core/marks/token-mark.js';
 export { TextAlign, type TextAlignment } from './core/text-align.js';
 
-/** Every text style this subpath has, ready to add to an extension list. */
+/** Every text style, ready to add to an extension list. */
 export const createTextStyle = (): Extensions => [
 	Subscript,
 	Superscript,

@@ -238,3 +238,11 @@ export {
 	type TableControlsOptions,
 	type TableMenuProps
 } from './ui/index.js';
+// Text styles, the table of contents, emoji, media, embeds and columns are
+// in the standard preset; their subpaths stay, as the same exports.
+export * from './text-style.js';
+export * from './toc.js';
+export * from './emoji.js';
+export * from './media.js';
+export * from './embeds.js';
+export * from './layout.js';

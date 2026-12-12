@@ -2,7 +2,7 @@ import { fireEvent, render, screen } from '@testing-library/react';
 import { Editor, type Extensions } from '@tiptap/core';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
-import { createExtensions } from '../src/core/extensions.js';
+import { FEATURE, standardWithout } from './preset.js';
 import { defaultLabels, resolveLabels } from '../src/core/labels.js';
 import {
 	fileNameOf,
@@ -35,7 +35,14 @@ const upload = () =>
 /** An editor holding one line, `/<typed>`, as the slash menu leaves it. */
 const open = (typed: string, extra: Extensions = blocks()) => {
 	const editor = new Editor({
-		extensions: [...createExtensions('standard'), ...extra],
+		extensions: [
+			...standardWithout(
+				...FEATURE.media,
+				...FEATURE.embeds,
+				...FEATURE.resize
+			),
+			...extra
+		],
 		content: {
 			type: 'doc',
 			content: [

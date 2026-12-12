@@ -8,11 +8,39 @@ Flags are referenced by id from [`progress-tracker.md`](./progress-tracker.md). 
 recording the decision inline and moving it to **Settled**, rather than deleting
 it; the reasoning is worth more later than the tidiness is now.
 
-**Open:** none · **Settled:** F1, F2, F3, F4, F5, F6, F7, F8, F9, F10, F11, F12, F13, F14, F15, F16, F17, F18, F19, F20, F21, F22, F23, F24, F25, F26, F27, F28, F29, F30, F31, F32, F33, F34, F35 · **Last reviewed:** 2026-12-09
+**Open:** none · **Settled:** F1, F2, F3, F4, F5, F6, F7, F8, F9, F10, F11, F12, F13, F14, F15, F16, F17, F18, F19, F20, F21, F22, F23, F24, F25, F26, F27, F28, F29, F30, F31, F32, F33, F34, F35, F36 · **Last reviewed:** 2026-12-12
 
 ---
 
 ## Settled
+
+### F36 — Six subpaths move into the core; ceiling raised to 183 kB · decided 2026-12-12
+
+The developer moved text styles, the table of contents, emoji, media, embeds
+and columns into the core. Measured with the size check's own tool, each on
+top of the core at 167.87 kB:
+
+| Added            |          Core |      Cost |
+| ---------------- | ------------: | --------: |
+| `./text-style`   |     168.37 kB |  +0.50 kB |
+| `./toc`          |     168.55 kB |  +0.68 kB |
+| `./emoji`        |     170.55 kB |  +2.68 kB |
+| `./media`        |     171.35 kB |  +3.48 kB |
+| `./embeds`       |     173.72 kB |  +5.85 kB |
+| `./layout`       |     170.66 kB |  +2.79 kB |
+| All six, shipped | **180.91 kB** | +13.04 kB |
+
+**Decision: the `standard` preset has their blocks and marks, and
+`BlockleafEditor` adds the media toolbar, the caption toolbar and the emoji
+picker (each with a prop to turn it off). The ceiling moves from 170 kB to
+183 kB.** The emoji list stays a lazy chunk. The six subpaths stay, exporting
+the same things, and the root exports them too, so nothing a host wrote
+breaks; the `withX` helpers are now how options are passed. The stored shape
+does not move: the blocks were in schema version 2 already.
+
+Still opt-in, unchanged: `./code-block` (+19.1 kB), `./mentions` (+1.0 kB) and
+`@blockleaf/math` (KaTeX, about 62 kB). The AI reasoning under `F35` stands:
+`@blockleaf/ai` stays its own package.
 
 ### F35 — Ceiling raised to 170 kB; every `TB` row lands in the core · decided 2026-12-09
 

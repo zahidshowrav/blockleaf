@@ -364,14 +364,18 @@ test.describe('media blocks', () => {
 		await page.keyboard.type('/');
 		const menu = page.getByRole('listbox');
 		for (const name of ['Video', 'Audio', 'File']) {
-			await expect(menu.getByRole('option', { name })).toBeVisible();
+			// The name starts with the title; Embed's description says "video"
+			// too.
+			await expect(
+				menu.getByRole('option', { name: new RegExp(`^${name} `) })
+			).toBeVisible();
 		}
 	});
 
-	test('without the media subpath a PDF is refused and only images upload', async ({
+	test('without the media blocks a PDF is refused and only images upload', async ({
 		page
 	}) => {
-		await open(page, '/');
+		await open(page, '/?without=media');
 		await dropFile(page, 'report.pdf', 'start', 'application/pdf');
 		await expect(page.locator('.sandbox__upload-error')).toBeVisible();
 		await expect(

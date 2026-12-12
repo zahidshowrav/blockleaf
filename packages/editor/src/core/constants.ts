@@ -109,14 +109,14 @@ export const CAPTION_NODE = 'caption';
 export const CAPTIONABLE_GROUP = 'captionable';
 
 /**
- * The caption toolbar, from `@blockleaf/editor/media`. Named so
+ * The caption toolbar. Named so
  * `BlockleafEditor` can hand it the resolved labels.
  */
 export const CAPTION_MENU_EXTENSION_NAME = 'captionMenu';
 
 /**
  * The media blocks: in the schema from version
- * 2, loaded from `@blockleaf/editor/media`. Each is captionable.
+ * 2, in the standard preset. Each is captionable.
  */
 export const VIDEO_NODE = 'video';
 export const AUDIO_NODE = 'audio';
@@ -124,14 +124,14 @@ export const ATTACHMENT_NODE = 'attachment';
 
 /**
  * An embedded page from a fixed list of providers: in the schema
- * from version 2, loaded from `@blockleaf/editor/embeds`. Captionable.
+ * from version 2, in the standard preset. Captionable.
  */
 export const EMBED_NODE = 'embed';
 
 /**
  * A link shown as a card, with the page's title, description, site name and
- * picture stored on it: in the schema from version 2, loaded from
- * `@blockleaf/editor/embeds`. Captionable.
+ * picture stored on it: in the schema from version 2, in the standard
+ * preset. Captionable.
  */
 export const LINK_PREVIEW_NODE = 'linkPreview';
 
@@ -145,7 +145,7 @@ export const MATH_BLOCK_NODE = 'mathBlock';
 
 /**
  * Blocks side by side: a `columns` row holding two to six `column`s. In
- * the schema from version 2, loaded from `@blockleaf/editor/layout`.
+ * the schema from version 2, in the standard preset.
  */
 export const COLUMNS_NODE = 'columns';
 export const COLUMN_NODE = 'column';
@@ -183,7 +183,7 @@ export const DETAILS_NODE = 'details';
 /**
  * A table of contents. It stores no entries: the editor and
  * the renderer list the document's headings each time they draw it. In the
- * schema from version 2; the editor loads it from `@blockleaf/editor/toc`.
+ * schema from version 2; the standard preset loads it.
  */
 export const TABLE_OF_CONTENTS_NODE = 'tableOfContents';
 
@@ -201,7 +201,7 @@ export const MENTIONS_EXTENSION_NAME = 'blockleafMentions';
 /** What a mention shows before its label, in the editor and the renderer. */
 export const MENTION_PREFIX = '@';
 
-/** Subscript and superscript: marks in the schema from version 2, loaded from `@blockleaf/editor/text-style`. */
+/** Subscript and superscript: marks in the schema from version 2, in the standard preset. */
 export const SUBSCRIPT_MARK = 'subscript';
 export const SUPERSCRIPT_MARK = 'superscript';
 
@@ -281,7 +281,7 @@ export const EMOJI_EXTENSION_NAME = 'blockleafEmoji';
 
 /**
  * Text colour: a mark in the schema from version 2,
- * loaded from `@blockleaf/editor/text-style`. It stores a token, never a CSS
+ * in the standard preset. It stores a token, never a CSS
  * value; these are the ones the stylesheet defines and the picker offers.
  */
 export const TEXT_COLOR_MARK = 'textColor';
@@ -299,7 +299,7 @@ export const TEXT_COLORS = [
 
 /**
  * Font family: a token mark in the schema from version 2,
- * loaded from `@blockleaf/editor/text-style`. These are the families the
+ * in the standard preset. These are the families the
  * stylesheet defines and the picker offers; a host may define more.
  */
 export const FONT_FAMILY_MARK = 'fontFamily';
@@ -316,7 +316,7 @@ export const STYLE_TOKEN = /^[a-z][a-z0-9-]{0,31}$/;
 
 /**
  * Font size: a token mark in the schema from version 2,
- * loaded from `@blockleaf/editor/text-style`. Steps around the body size;
+ * in the standard preset. Steps around the body size;
  * the body size itself is no mark at all, and anything bigger than `xl` is
  * a heading's job.
  */

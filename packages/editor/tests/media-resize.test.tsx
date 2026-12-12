@@ -1,6 +1,7 @@
 import { Editor, type JSONContent } from '@tiptap/core';
 import { afterEach, describe, expect, it } from 'vitest';
 
+import { FEATURE, standardWithout } from './preset.js';
 import { createExtensions } from '../src/core/extensions.js';
 import {
 	MEDIA_RESIZE_EXTENSION_NAME,
@@ -43,7 +44,14 @@ const open = (content: JSONContent[], extra = [Video, MediaResize]) => {
 	containers.push(element);
 	const editor = new Editor({
 		element,
-		extensions: [...createExtensions('standard'), ...extra],
+		extensions: [
+			...standardWithout(
+				...FEATURE.media,
+				...FEATURE.embeds,
+				...FEATURE.resize
+			),
+			...extra
+		],
 		content: { type: 'doc', content }
 	});
 	editors.push(editor);

@@ -87,8 +87,8 @@ export const createBubbleActions = (
 		),
 		run: (editor) => editor.chain().focus().toggleHighlight().run()
 	},
-	// PA-07. Offered only where `@blockleaf/editor/text-style` is loaded:
-	// without it the marks are not in the schema.
+	// PA-07. Offered only where the marks are in the schema, as
+	// they are in the standard preset.
 	{
 		id: 'subscript',
 		title: labels.actions['subscript'],

@@ -1,22 +1,40 @@
 ---
 title: Embeds
-description: Videos, music, code, designs, documents, boards and maps from a fixed list of sites in a frame, and link preview cards, from the opt-in embeds subpath.
+description: Videos, music, code, designs, documents, boards and maps from a fixed list of sites in a frame, and link preview cards. Both blocks are in the editor by default.
 icon: SquarePlay
 ---
 
-`@blockleaf/editor/embeds` adds two blocks: an **embed**, a video, a song
+The editor has two blocks for other sites: an **embed**, a video, a song
 or a pen from another site shown in a frame, and a **link preview**, any
-link shown as a card with the page's title and picture.
+link shown as a card with the page's title and picture. Both are in the
+editor by default, with no import. To pass [options](#options), use
+`withEmbeds`. It replaces the two blocks in the list with ones built from
+your options:
 
 ```ts
+import { withEmbeds } from '@blockleaf/editor';
 import { presets } from '@blockleaf/editor/extensions';
-import { withEmbeds } from '@blockleaf/editor/embeds';
 
-const extensions = withEmbeds(presets.standard());
+const extensions = withEmbeds(presets.standard(), { fetchLinkPreview });
 ```
 
-Both blocks are new in schema version 2. An editor without this subpath
-keeps a stored one as a placeholder and saves it back unchanged.
+The old import, `@blockleaf/editor/embeds`, still works and exports the
+same things.
+
+Both blocks are new in schema version 2.
+
+### Leaving it out
+
+Filter the two blocks out of the preset:
+
+```ts
+const extensions = presets
+	.standard()
+	.filter((e) => !['embed', 'linkPreview'].includes(e.name));
+```
+
+An editor that leaves them out keeps a stored one as a placeholder and
+saves it back unchanged.
 
 ## Which sites
 
@@ -98,8 +116,8 @@ show the file without running the other site's code. A link to any other
 page is still refused.
 
 What a link holds is read from its file ending, such as `.png` or `.mp4`.
-A video, audio or file link needs
-[`@blockleaf/editor/media`](./media.mdx); without it only image links work.
+A video, audio or file link needs the [media blocks](./media.mdx); an
+editor that leaves them out takes only image links.
 Pasting a link on an empty line does not do this: a pasted media link stays
 a link.
 
@@ -128,7 +146,7 @@ Both return `false` for a link no provider on the list serves. The helpers
 behind them are exported too:
 
 ```ts
-import { toEmbedSrc, embedProviderOf } from '@blockleaf/editor/embeds';
+import { toEmbedSrc, embedProviderOf } from '@blockleaf/editor';
 
 toEmbedSrc('https://youtu.be/dQw4w9WgXcQ');
 // 'https://www.youtube-nocookie.com/embed/dQw4w9WgXcQ'
@@ -204,9 +222,11 @@ withEmbeds(presets.standard(), {
 });
 ```
 
-The toolbars and resizing are the ones [`@blockleaf/editor/media`](./media.mdx)
-adds. With both subpaths loaded they are shared, and each is in the editor
-once.
+The toolbars and resizing are the same ones the [media blocks](./media.mdx)
+use, and each is in the editor once. `mediaMenu: false` and
+`captionMenu: false` only take the toolbar out of this list:
+`<BlockleafEditor />` adds its own unless you also pass `mediaMenu={false}`
+or `captionMenu={false}` to it. See [the chrome](./chrome.mdx).
 
 Strings are under `labels.embeds`: each provider's name for its frame, and
 the slash menu's two address fields. See [i18n](./i18n.mdx).
@@ -304,10 +324,8 @@ Published, it is an ordinary link.
 
 ## What it costs
 
-The subpath adds about 3.5 kB on top of the editor, or 1.9 kB when
-[`@blockleaf/editor/media`](./media.mdx) is loaded too, because the two
-share their toolbars and resizing. The editor's own bundle does not carry
-either block unless you import it.
+Both blocks, and the toolbars and resizing they share with the media
+blocks, are part of the editor's main bundle.
 
 ## Content Security Policy
 

@@ -174,14 +174,17 @@ describe('withMedia (PA-21)', () => {
 		).toHaveLength(1);
 	});
 
-	it('leaves it out when asked to', () => {
+	// Switched off rather than missing, so `BlockleafEditor` does not add
+	// its own in its place.
+	it('switches it off when asked to', () => {
 		const without = withMedia(createExtensions('standard'), {
 			captionMenu: false
 		});
+		const caption = without.find(
+			(extension) => extension.name === CAPTION_MENU_EXTENSION_NAME
+		);
 		expect(
-			without.some(
-				(extension) => extension.name === CAPTION_MENU_EXTENSION_NAME
-			)
+			(caption?.options as { enabled?: boolean } | undefined)?.enabled
 		).toBe(false);
 	});
 

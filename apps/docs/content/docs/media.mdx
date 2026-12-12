@@ -1,29 +1,48 @@
 ---
 title: Media
-description: Video, audio and file blocks, resizing, and the caption toolbar, from the opt-in media subpath.
+description: Video, audio and file blocks, resizing, and the caption toolbar. All of it is in the editor by default.
 icon: Film
 ---
 
-`@blockleaf/editor/media` adds three blocks — **video**, **audio** and a
-**file** to download — a toolbar for each, **resizing** for images,
-videos, audio, files and embeds, and the **caption toolbar**.
-
-```ts
-import { presets } from '@blockleaf/editor/extensions';
-import { withMedia } from '@blockleaf/editor/media';
-
-const extensions = withMedia(presets.standard());
-```
+The editor has three media blocks — **video**, **audio** and a **file** to
+download — a toolbar for each, **resizing** for images, videos, audio, files
+and embeds, and the **caption toolbar**. All of it is in the editor by
+default, with no import. Give it an upload adapter and it is ready:
 
 ```tsx
-<BlockleafEditor
-	extensions={extensions}
-	upload={adapter}
-/>
+<BlockleafEditor upload={adapter} />
 ```
 
-The blocks are new in schema version 2. An editor without this subpath keeps
-a stored one as a placeholder and saves it back unchanged.
+To pass [options](#options), use `withMedia`. It replaces the media
+extensions in the list with ones built from your options:
+
+```ts
+import { withMedia } from '@blockleaf/editor';
+import { presets } from '@blockleaf/editor/extensions';
+
+const extensions = withMedia(presets.standard(), { resize: false });
+```
+
+The old import, `@blockleaf/editor/media`, still works and exports the same
+things.
+
+The blocks are new in schema version 2.
+
+### Leaving it out
+
+Filter the blocks, and resizing if you like, out of the preset:
+
+```ts
+const extensions = presets
+	.standard()
+	.filter(
+		(e) => !['video', 'audio', 'attachment', 'mediaResize'].includes(e.name)
+	);
+```
+
+An editor that leaves the blocks out keeps a stored one as a placeholder
+and saves it back unchanged. To keep the blocks but drop a toolbar, pass
+`mediaMenu={false}` or `captionMenu={false}` to `<BlockleafEditor />`.
 
 ## Getting a file in
 
@@ -38,11 +57,11 @@ Each item opens a popup with two tabs, as **Image** does:
 - **Embed** takes a link and shows the file from where it is, with no
   upload. The link must start with `https://`. Anything else gets a
   message, and nothing changes.
-- **A video or music page is not a file.** With
-  [`@blockleaf/editor/embeds`](./embeds.mdx) loaded, a YouTube, Vimeo,
-  Loom or Spotify link under **Video** or **Audio** becomes an embed, which
-  plays it. Under **Image** or **File** it gets a message pointing to
-  `/embed`. Without the embeds subpath, the link is taken as a file.
+- **A video or music page is not a file.** A
+  YouTube, Vimeo, Loom or Spotify link under **Video** or **Audio** becomes
+  an [embed](./embeds.mdx), which plays it. Under **Image** or **File** it
+  gets a message pointing to `/embed`. In an editor that leaves the embed
+  block out, the link is taken as a file.
 
 Without an adapter the popup has only the Embed tab, so the items still
 work. Escape closes the popup and keeps what you typed.
@@ -57,7 +76,7 @@ asks that site for the file, so that site can see who opened the page.
 Host code can do the same:
 
 ```ts
-import { insertMediaLink, mediaKindOf } from '@blockleaf/editor/media';
+import { insertMediaLink, mediaKindOf } from '@blockleaf/editor';
 
 insertMediaLink(editor, 'video', 'https://cdn.example.com/talk.mp4');
 mediaKindOf('https://cdn.example.com/talk.mp4'); // 'video'
@@ -77,8 +96,8 @@ What a file becomes depends on its type:
 | `audio/*` | an audio clip, titled from its file name   |
 | any other | a file block, with its name, size and type |
 
-With this subpath loaded, the upload accepts all of them. Without it, only
-images, as before. If you pass your own `uploadAccept`, that is what is
+With the media blocks in the editor, the upload accepts all of them. In an
+editor that leaves them out, only images. If you pass your own `uploadAccept`, that is what is
 accepted, whatever is loaded. So `uploadAccept={['image/*', 'application/pdf']}`
 gives you images and PDFs and nothing else.
 
@@ -260,9 +279,9 @@ caption and the ordinary text toolbar takes over, so you can bold it or add
 a link, for a photo credit say.
 
 With the keyboard, `Tab` from the caption moves to the toolbar, like every
-other toolbar in the editor. `Escape` goes back to the caption. With
-[`@blockleaf/editor/text-style`](./text-style.mdx) loaded, its alignment
-shortcuts work in a caption too.
+other toolbar in the editor. `Escape` goes back to the caption. The
+[text alignment](./text-style.mdx#text-alignment) shortcuts work in a
+caption too.
 
 Everything the toolbar does is a command, so your own chrome can do it:
 
@@ -274,18 +293,22 @@ editor.commands.toggleCaption(); // add or remove
 
 ## Options
 
-```ts
-withMedia(presets.standard(), {
-	mediaMenu: {
-		actions: (defaults) => defaults.filter((a) => a.id !== 'delete')
-	},
-	captionMenu: false
-});
+The toolbars are set on `<BlockleafEditor />`:
+
+```tsx
+<BlockleafEditor
+	mediaActions={(defaults) => defaults.filter((a) => a.id !== 'delete')}
+	captionMenu={false}
+/>
 ```
 
-`mediaMenu: false` or `captionMenu: false` leaves that toolbar out, and
-`resize: false` leaves out resizing. The
-blocks are always added. Their strings are under `labels.media` and
+`mediaMenu={false}` or `captionMenu={false}` leaves that toolbar out, and
+`mediaActions` changes the media toolbar's buttons, as an array or a
+function of the defaults.
+
+`withMedia(extensions, { resize: false })` leaves out resizing. It also
+takes `mediaMenu` and `captionMenu`, as options for each toolbar; the editor
+then uses those toolbars instead of its own. The blocks are always added. Their strings are under `labels.media` and
 `labels.caption`, including how a file size is written; see
 [i18n](./i18n.mdx).
 
@@ -299,5 +322,5 @@ size.
 
 ## What it costs
 
-The subpath adds about 1.8 kB on top of the editor. The editor's own bundle
-does not carry the blocks unless you import it.
+The blocks, the toolbars and resizing are part of the editor's main
+bundle.
