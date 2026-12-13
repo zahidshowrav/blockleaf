@@ -1,4 +1,4 @@
-import { Extension, type Editor } from '@tiptap/core';
+import { Extension, posToDOMRect, type Editor } from '@tiptap/core';
 import { BubbleMenuPlugin } from '@tiptap/extension-bubble-menu';
 import { ReactRenderer } from '@tiptap/react';
 
@@ -17,6 +17,8 @@ type BubbleMenuStorage = {
 	renderer: ReactRenderer<unknown, BubbleMenuProps> | null;
 	openLinkRequest: number;
 	focusRequest: number;
+	/** Set while a shrunk panel stays below what it is about. */
+	keepBelow: boolean;
 };
 
 /** A text selection, and not a cell selection: the text toolbar's. */
@@ -76,7 +78,12 @@ export const BubbleMenuExtension =
 		},
 
 		addStorage(): BubbleMenuStorage {
-			return { renderer: null, openLinkRequest: 0, focusRequest: 0 };
+			return {
+				renderer: null,
+				openLinkRequest: 0,
+				focusRequest: 0,
+				keepBelow: false
+			};
 		},
 
 		addKeyboardShortcuts() {
@@ -159,14 +166,27 @@ export const BubbleMenuExtension =
 			// A panel is a different size from the toolbar it replaces, so the
 			// menu is placed again whenever its size changes; otherwise it
 			// keeps the toolbar's position and lands off to one side.
+			//
+			// A menu that shrinks stays on the side it was on. A panel moved
+			// below a block because it did not fit above would otherwise jump
+			// back up when a shorter tab opens, away from the pointer.
 			if (typeof ResizeObserver !== 'undefined') {
+				let lastHeight = 0;
 				new ResizeObserver(() => {
 					const { view } = this.editor;
+					const height = element.offsetHeight;
+					const shrank = height < lastHeight;
+					lastHeight = height;
 					if (
 						view.isDestroyed ||
 						element.style.visibility !== 'visible'
 					)
 						return;
+					const { from, to } = view.state.selection;
+					storage.keepBelow =
+						shrank &&
+						element.getBoundingClientRect().top >
+							posToDOMRect(view, from, to).top;
 					view.dispatch(
 						view.state.tr
 							.setMeta(pluginKey, 'updatePosition')
@@ -186,11 +206,21 @@ export const BubbleMenuExtension =
 					options: {
 						placement: 'top',
 						offset: this.options.offset ?? 8,
-						flip: true,
+						// Rules out the space above while the menu keeps
+						// to the side below, so the flip lands there.
+						flip: () => ({
+							padding: storage.keepBelow
+								? { top: Number.MAX_SAFE_INTEGER }
+								: 0
+						}),
 						shift: { padding: 8 }
 					}
 				})
 			];
+		},
+
+		onSelectionUpdate() {
+			(this.storage as BubbleMenuStorage).keepBelow = false;
 		},
 
 		onDestroy() {

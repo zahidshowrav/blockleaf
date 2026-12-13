@@ -176,8 +176,20 @@ test.describe('embeds', () => {
 		await expect(help).toContainText('Google Docs');
 		await expect(help).toContainText('video, audio and other files');
 		await expect(field).toHaveAccessibleDescription(/Works with YouTube/);
-		const box = await page.locator('.blockleaf-slash-menu').boundingBox();
-		expect(box!.width).toBeGreaterThanOrEqual(400);
+
+		// Both tabs are as wide as the other media pickers.
+		const width = async () =>
+			(await page.locator('.blockleaf-media-picker').boundingBox())!
+				.width;
+		const embedWidth = await width();
+		await page.getByRole('tab', { name: 'Upload' }).click();
+		expect(await width()).toBe(embedWidth);
+		await page.keyboard.press('Escape');
+		await page.keyboard.press('Control+a');
+		await page.keyboard.press('Backspace');
+		await page.keyboard.type('/image');
+		await page.keyboard.press('Enter');
+		expect(await width()).toBe(embedWidth);
 	});
 
 	test('a supported link pasted alone on an empty line becomes an embed', async ({

@@ -171,7 +171,7 @@ export const MediaSource = ({
 					<button
 						ref={uploadRef}
 						type="button"
-						className="blockleaf-media-picker__button blockleaf-media-picker__button--wide"
+						className="blockleaf-media-picker__button"
 						onClick={onUpload}
 					>
 						{uploadButton}

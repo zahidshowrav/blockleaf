@@ -2377,11 +2377,6 @@
 	max-width: calc(100vw - 16px);
 }
 
-/* An embed's list of sites needs the room a pasted link does. */
-.blockleaf-media-picker:has(.blockleaf-url-picker__help) {
-	width: 420px;
-}
-
 .blockleaf-media-picker__tabs {
 	display: flex;
 	border-block-end: 1px solid var(--bl-slash-border);
@@ -2410,8 +2405,16 @@
 	padding: 8px;
 }
 
-.blockleaf-media-picker__input,
-.blockleaf-media-picker__button--wide {
+/* In a toolbar's Replace panel the picker takes the toolbar's colours,
+   so its field and buttons keep their borders. */
+.blockleaf-bubble-menu .blockleaf-media-picker {
+	--bl-slash-muted: var(--bl-bubble-muted);
+	--bl-slash-border: var(--bl-bubble-border);
+	--bl-slash-selected: var(--bl-bubble-hover);
+	--bl-slash-selected-fg: var(--bl-bubble-active-fg);
+}
+
+.blockleaf-media-picker__input {
 	box-sizing: border-box;
 }
 
@@ -2429,11 +2432,6 @@
 	color: inherit;
 	font: inherit;
 	cursor: pointer;
-}
-
-.blockleaf-media-picker__button--wide {
-	flex: 1 0 100%;
-	font-weight: 600;
 }
 
 .blockleaf-media-picker__button:hover,
