@@ -1,4 +1,4 @@
-import { Extension, posToDOMRect, type Editor } from '@tiptap/core';
+import { Extension, type Editor } from '@tiptap/core';
 import { BubbleMenuPlugin } from '@tiptap/extension-bubble-menu';
 import { ReactRenderer } from '@tiptap/react';
 
@@ -182,11 +182,10 @@ export const BubbleMenuExtension =
 						element.style.visibility !== 'visible'
 					)
 						return;
-					const { from, to } = view.state.selection;
 					storage.keepBelow =
 						shrank &&
 						element.getBoundingClientRect().top >
-							posToDOMRect(view, from, to).top;
+							view.coordsAtPos(view.state.selection.from).top;
 					view.dispatch(
 						view.state.tr
 							.setMeta(pluginKey, 'updatePosition')
@@ -209,9 +208,7 @@ export const BubbleMenuExtension =
 						// Rules out the space above while the menu keeps
 						// to the side below, so the flip lands there.
 						flip: () => ({
-							padding: storage.keepBelow
-								? { top: Number.MAX_SAFE_INTEGER }
-								: 0
+							padding: storage.keepBelow ? { top: 1e9 } : 0
 						}),
 						shift: { padding: 8 }
 					}
