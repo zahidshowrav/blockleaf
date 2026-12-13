@@ -1,3 +1,4 @@
+import { fireEvent, render, screen } from '@testing-library/react';
 import { Editor, type JSONContent } from '@tiptap/core';
 import { NodeSelection } from '@tiptap/pm/state';
 import { afterEach, describe, expect, it } from 'vitest';
@@ -12,6 +13,7 @@ import {
 	VIDEO_NODE,
 	createMedia
 } from '../src/media.js';
+import { createReplacePanel } from '../src/ui/media/panels.js';
 
 const editors: Editor[] = [];
 
@@ -264,5 +266,117 @@ describe('replacing a block from an upload', () => {
 				})
 			})
 		]);
+	});
+
+	it('swaps an embed for the uploaded file, keeping its size, alignment and caption', async () => {
+		const editor = open(
+			[
+				captioned({
+					type: 'embed',
+					attrs: {
+						src: 'https://player.vimeo.com/video/1',
+						width: 600,
+						align: 'center'
+					}
+				})
+			],
+			true
+		);
+		select(editor, 'embed');
+		editor.commands.uploadFiles(
+			[new File(['x'], 'talk.mp4', { type: 'video/mp4' })],
+			undefined,
+			{ replace: true }
+		);
+		await settle();
+		expect(blocks(editor)).toEqual([
+			expect.objectContaining({
+				type: VIDEO_NODE,
+				attrs: expect.objectContaining({
+					src: '/uploads/talk.mp4',
+					width: 600,
+					align: 'center'
+				})
+			})
+		]);
+		expect(editor.getText()).toContain('Launch day');
+		expect(editor.state.selection).toBeInstanceOf(NodeSelection);
+	});
+});
+
+describe('the Replace panel', () => {
+	const Panel = createReplacePanel().component;
+
+	it('offers an embed the same Upload and Embed tabs', () => {
+		const editor = open(
+			[
+				{
+					type: 'embed',
+					attrs: { src: 'https://player.vimeo.com/video/1' }
+				}
+			],
+			true
+		);
+		select(editor, 'embed');
+		render(
+			<Panel
+				editor={editor}
+				onClose={() => {}}
+			/>
+		);
+		const tabs = screen.getAllByRole('tab');
+		expect(tabs.map((tab) => tab.textContent)).toEqual(['Upload', 'Embed']);
+		expect(document.activeElement).toBe(screen.getByRole('textbox'));
+		fireEvent.click(screen.getByRole('tab', { name: 'Upload' }));
+		expect(
+			screen.getByRole('button', { name: 'Upload media' })
+		).toBeTruthy();
+		expect(createReplacePanel().label(editor)).toBe('Replace embed');
+	});
+
+	it('changes the link of a link preview', () => {
+		const editor = open([
+			{
+				type: 'linkPreview',
+				attrs: {
+					url: 'https://example.com/a',
+					title: 'A',
+					width: 400,
+					align: 'right'
+				}
+			}
+		]);
+		select(editor, 'linkPreview');
+		let closed = false;
+		render(
+			<Panel
+				editor={editor}
+				onClose={() => {
+					closed = true;
+				}}
+			/>
+		);
+		expect(createReplacePanel().label(editor)).toBe('Change link');
+		expect(
+			screen.getAllByRole('tab').map((tab) => tab.textContent)
+		).toEqual(['Link']);
+		const field = screen.getByRole('textbox', {
+			name: 'Link preview address'
+		});
+		fireEvent.change(field, { target: { value: 'http://example.com/b' } });
+		fireEvent.submit(field.closest('form')!);
+		expect(screen.getByRole('alert')).toBeTruthy();
+		expect(closed).toBe(false);
+
+		fireEvent.change(field, { target: { value: 'https://example.com/b' } });
+		fireEvent.submit(field.closest('form')!);
+		expect(closed).toBe(true);
+		const card = editor.getJSON().content?.[0];
+		expect(card?.attrs).toMatchObject({
+			url: 'https://example.com/b',
+			title: null,
+			width: 400,
+			align: 'right'
+		});
 	});
 });

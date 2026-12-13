@@ -136,6 +136,16 @@ export const EMBED_NODE = 'embed';
 export const LINK_PREVIEW_NODE = 'linkPreview';
 
 /**
+ * What an embed's Upload tab takes. A file becomes its own block: a
+ * picture, a video player or an audio player.
+ */
+export const EMBED_UPLOAD_ACCEPT: readonly string[] = [
+	'image/*',
+	'video/*',
+	'audio/*'
+];
+
+/**
  * A formula inside a line of text, and a formula as its own block. In the
  * schema from version 2, stored as LaTeX source, and loaded from the
  * separate `@blockleaf/math` package so the editor never carries KaTeX.

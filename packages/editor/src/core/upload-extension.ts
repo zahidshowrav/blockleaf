@@ -6,6 +6,7 @@ import { Decoration, DecorationSet } from '@tiptap/pm/view';
 import {
 	ATTACHMENT_NODE,
 	AUDIO_NODE,
+	EMBED_NODE,
 	UPLOAD_EXTENSION_NAME,
 	VIDEO_NODE
 } from './constants.js';
@@ -249,7 +250,8 @@ export interface UploadExtensionOptions {
 export interface UploadFilesOptions {
 	/**
 	 * Put the file into the selected image, video, audio clip or file
-	 * rather than beside it. Only one file is taken.
+	 * rather than beside it. Only one file is taken. A selected embed
+	 * gives way to the file's own block.
 	 */
 	replace?: boolean;
 }
@@ -434,6 +436,39 @@ const altFromFileName = (name: string): string => {
 		.replace(/[_-]+/g, ' ')
 		.trim();
 	return base.length > 0 ? base : name;
+};
+
+/**
+ * Puts an uploaded file in place of the embed at `pos`, as the file's own
+ * block: a picture, a video or an audio player. Its size and alignment
+ * stay where the new block has them, and so does a caption around it.
+ */
+const swapEmbedForUpload = (
+	editor: Editor,
+	pos: number,
+	target: ProseMirrorNode,
+	file: File,
+	result: UploadResult
+) => {
+	const content = uploadedContent(editor.schema, file, result);
+	const type = editor.schema.nodes[content.type ?? ''];
+	if (!type) return;
+	const kept: Record<string, unknown> = {};
+	for (const name of ['width', 'align']) {
+		if (name in (type.spec.attrs ?? {}) && target.attrs[name] != null) {
+			kept[name] = target.attrs[name];
+		}
+	}
+	editor
+		.chain()
+		.command(({ tr }) => {
+			const created = type.createAndFill({ ...content.attrs, ...kept });
+			if (!created) return false;
+			tr.replaceWith(pos, pos + target.nodeSize, created);
+			tr.setSelection(NodeSelection.create(tr.doc, pos));
+			return true;
+		})
+		.run();
 };
 
 /** The blocks a file can replace the source of. */
@@ -911,6 +946,10 @@ const uploadOne = async (
 		const target = replace ? editor.state.doc.nodeAt(position) : null;
 		if (target && REPLACEABLE.has(target.type.name)) {
 			replaceWithUpload(editor, position, target, file, result);
+			return;
+		}
+		if (target?.type.name === EMBED_NODE) {
+			swapEmbedForUpload(editor, position, target, file, result);
 			return;
 		}
 

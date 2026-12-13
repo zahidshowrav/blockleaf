@@ -393,6 +393,8 @@ export const createHtmlNodes = (
 			{
 				'data-id': blockId(node),
 				'data-type': 'linkPreview',
+				...boxWidthAttributes(attrs.width),
+				'data-align': attrs.align,
 				class: 'blockleaf-link-preview',
 				href: attrs.url
 			},

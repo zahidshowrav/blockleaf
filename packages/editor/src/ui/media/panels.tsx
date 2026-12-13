@@ -7,6 +7,8 @@ import {
 	ATTACHMENT_NODE,
 	AUDIO_NODE,
 	EMBED_NODE,
+	EMBED_UPLOAD_ACCEPT,
+	LINK_PREVIEW_NODE,
 	UPLOAD_EXTENSION_NAME
 } from '../../core/constants.js';
 import { defaultLabels, type ResolvedLabels } from '../../core/labels.js';
@@ -23,24 +25,29 @@ import type {
 import type { IconProps } from '../slash-menu/icons.js';
 
 /** What the device's file picker offers for each kind. */
-const ACCEPT: Record<MediaKind, string[]> = {
+const ACCEPT: Record<MediaKind | 'embed', string[]> = {
 	image: ['image/*'],
 	video: ['video/*'],
 	audio: ['audio/*'],
-	file: ['*/*']
+	file: ['*/*'],
+	embed: [...EMBED_UPLOAD_ACCEPT]
 };
 
-/** The selected block's kind, `'embed'`, or `null` for anything else. */
-const replaceKind = (editor: Editor): MediaKind | 'embed' | null => {
+type ReplaceKind = MediaKind | 'embed' | 'linkPreview';
+
+/** The selected block's kind, `'embed'`, `'linkPreview'`, or `null`. */
+const replaceKind = (editor: Editor): ReplaceKind | null => {
 	const type = selectedMediaType(editor);
 	if (type === EMBED_NODE) return 'embed';
+	if (type === LINK_PREVIEW_NODE) return 'linkPreview';
 	return type ? mediaKindOfNode(type) : null;
 };
 
 /**
  * Puts a new file or address into the selected block, from the same Upload
  * and Embed tabs that added it. The block keeps its size, alignment and
- * caption. An embed has the Embed tab only.
+ * caption. An upload into an embed becomes that file's block. A link
+ * preview takes a new address only.
  */
 const ReplacePanel = ({
 	editor,
@@ -50,23 +57,40 @@ const ReplacePanel = ({
 	const kind = replaceKind(editor);
 	if (!kind) return null;
 	const strings = labels.mediaPicker;
-	const canUpload =
-		kind !== 'embed' &&
-		editor.extensionManager.extensions.some(
-			(extension) => extension.name === UPLOAD_EXTENSION_NAME
-		)
-			? kind
-			: null;
+
+	if (kind === 'linkPreview') {
+		return (
+			<MediaSource
+				name={labels.embeds.previewChange}
+				uploadTab={strings.upload}
+				embedTab={labels.embeds.previewTab}
+				onUpload={onClose}
+				address={labels.embeds.previewAddress}
+				placeholder={labels.embeds.previewPlaceholder}
+				submit={labels.embeds.previewChange}
+				onSubmit={(url) => {
+					if (!editor.chain().focus().setLinkPreviewUrl(url).run()) {
+						return labels.embeds.previewInvalid;
+					}
+					onClose();
+					return null;
+				}}
+				onCancel={onClose}
+			/>
+		);
+	}
+
+	const isEmbed = kind === 'embed';
+	const canUpload = editor.extensionManager.extensions.some(
+		(extension) => extension.name === UPLOAD_EXTENSION_NAME
+	);
 	return (
 		<MediaSource
 			name={strings.replace[kind]}
 			uploadTab={strings.upload}
 			embedTab={strings.embed}
-			uploadButton={
-				canUpload ? strings.uploadButton[canUpload] : undefined
-			}
+			uploadButton={canUpload ? strings.uploadButton[kind] : undefined}
 			onUpload={() => {
-				if (kind === 'embed') return;
 				editor
 					.chain()
 					.focus()
@@ -74,13 +98,14 @@ const ReplacePanel = ({
 					.run();
 				onClose();
 			}}
-			address={kind === 'embed' ? labels.embeds.address : strings.address}
+			address={isEmbed ? labels.embeds.address : strings.address}
 			placeholder={
-				kind === 'embed'
-					? labels.embeds.placeholder
-					: strings.placeholder
+				isEmbed ? labels.embeds.placeholder : strings.placeholder
 			}
 			submit={strings.replace[kind]}
+			help={isEmbed ? labels.embeds.help : undefined}
+			// An embed is mostly a link: it opens on the address field.
+			startOn={isEmbed ? 'embed' : 'upload'}
 			onSubmit={(url) => {
 				const result = replaceMediaLink(editor, url);
 				if (result === null) {
@@ -88,9 +113,7 @@ const ReplacePanel = ({
 					return null;
 				}
 				if (result === 'notAFile') return strings.notAFile;
-				return kind === 'embed'
-					? labels.embeds.unsupported
-					: strings.invalid;
+				return isEmbed ? labels.embeds.unsupported : strings.invalid;
 			}}
 			onCancel={onClose}
 		/>
@@ -209,13 +232,17 @@ const RenameIcon = (props: IconProps) => (
 	</svg>
 );
 
-/** The Replace button and panel, for an image, video, audio, file or embed. */
+/**
+ * The Replace button and panel, for an image, video, audio, file or embed,
+ * and the Change link button and panel for a link preview.
+ */
 export const createReplacePanel = (
 	labels: ResolvedLabels = defaultLabels
 ): BubbleMenuPanel => ({
 	id: 'replace',
 	label: (editor) => {
 		const kind = replaceKind(editor);
+		if (kind === 'linkPreview') return labels.embeds.previewChange;
 		return kind ? labels.mediaPicker.replace[kind] : '';
 	},
 	icon: ReplaceIcon,

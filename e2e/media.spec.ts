@@ -219,12 +219,16 @@ test.describe('media blocks', () => {
 			'Launch day'
 		);
 
-		// An embed's Replace takes an address only.
+		// An embed's Replace has the same two tabs, open on Embed.
 		await expect(toolbar).toBeVisible();
 		await toolbar.getByRole('button', { name: 'Replace embed' }).click();
 		await expect(
 			page.locator('.blockleaf-bubble-menu [role="tab"]')
-		).toHaveText(['Embed']);
+		).toHaveText(['Upload', 'Embed']);
+		await expect(page.getByRole('tab', { name: 'Embed' })).toHaveAttribute(
+			'aria-selected',
+			'true'
+		);
 		const address = page.getByRole('textbox', { name: 'Embed address' });
 		await expect(address).toBeFocused();
 		await address.fill('https://example.com/nothing');
@@ -234,6 +238,52 @@ test.describe('media blocks', () => {
 		);
 		await address.press('Escape');
 		await expect(toolbar).toBeVisible();
+	});
+
+	test('the Replace panel keeps its side when a shorter tab opens', async ({
+		page
+	}) => {
+		await open(page);
+		await dropFile(page, 'old.mp4', 'start', 'video/mp4');
+		const video = page.locator(`${EDITOR} video`);
+		await expect(video).toHaveAttribute('src', '/media/old.mp4', {
+			timeout: 10000
+		});
+		await video.click({ position: { x: 150, y: 16 }, force: true });
+		const toolbar = page.getByRole('toolbar', { name: 'Media' });
+		await toolbar.getByRole('button', { name: 'Replace video' }).click();
+		await page.getByRole('tab', { name: 'Embed' }).click();
+		const field = page.getByRole('textbox', { name: 'Media address' });
+		await field.fill('https://youtu.be/dQw4w9WgXcQ');
+		await field.press('Enter');
+		const frame = page.locator(`${EDITOR} iframe.blockleaf-embed`);
+		await expect(frame).toBeVisible();
+
+		await toolbar.getByRole('button', { name: 'Replace embed' }).click();
+		const panel = page.locator(
+			'.blockleaf-bubble-menu .blockleaf-media-picker'
+		);
+		await expect(panel).toBeVisible();
+		const below = async () => {
+			const box = await panel.boundingBox();
+			const block = await frame.boundingBox();
+			return box!.y > block!.y;
+		};
+		const startedBelow = await below();
+
+		// Each button in the panel has a border, as in the slash menu.
+		for (const name of ['Replace embed', 'Upload media']) {
+			if (name === 'Upload media')
+				await page.getByRole('tab', { name: 'Upload' }).click();
+			const button = panel.getByRole('button', { name, exact: true });
+			await expect(button).toHaveCSS('border-top-style', 'solid');
+			await expect(button).not.toHaveCSS('border-top-width', '0px');
+		}
+		await page.waitForTimeout(200);
+		expect(await below()).toBe(startedBelow);
+		await page.getByRole('tab', { name: 'Embed' }).click();
+		await page.waitForTimeout(200);
+		expect(await below()).toBe(startedBelow);
 	});
 
 	test('Replace video uploads a new file into the same block', async ({

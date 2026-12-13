@@ -11,6 +11,7 @@ import { RenderDocument } from '@blockleaf/renderer/react';
 
 import { buildExtensions } from './extensions.js';
 import { params } from './params.js';
+import type { Theme } from './theme.js';
 import { sandboxUpload } from './upload-adapter.js';
 
 /**
@@ -38,6 +39,8 @@ type EditorPaneProps = {
 	all: boolean;
 	/** The "Right to left" switch. */
 	dir?: 'rtl';
+	/** The "Dark mode" switch. A change does not remount the editor. */
+	theme: Theme;
 	onChange: (doc: BlockleafDocument) => void;
 	/** On every keystroke, with the document as it stands. */
 	onTyping?: (doc: BlockleafDocument) => void;
@@ -48,6 +51,7 @@ export const EditorPane = ({
 	doc,
 	all,
 	dir,
+	theme,
 	onChange,
 	onTyping,
 	onUploadError
@@ -58,6 +62,7 @@ export const EditorPane = ({
 		<BlockleafEditor
 			defaultValue={doc}
 			dir={dir}
+			theme={theme}
 			labels={labels}
 			extensions={extensions}
 			autofocus
@@ -87,14 +92,17 @@ const components = createMathComponents({
  */
 export const RendererPane = ({
 	doc,
-	dir
+	dir,
+	theme
 }: {
 	doc: BlockleafDocument;
 	dir?: 'rtl';
+	theme: Theme;
 }) => (
 	<article
 		className="blockleaf-editor sandbox__rendered"
 		dir={dir}
+		data-theme={theme}
 	>
 		<div className="blockleaf-editor__content">
 			<RenderDocument

@@ -24,6 +24,11 @@ export type BlockleafEditorProps = UseBlockleafEditorOptions & {
 	 * script reads the right way without this.
 	 */
 	dir?: TextDirection;
+	/**
+	 * `'light'` or `'dark'` keeps the editor and its menus in that theme,
+	 * whatever the operating system's. Left out, they follow the system.
+	 */
+	theme?: 'light' | 'dark';
 	/** Rendered before the editor is ready, so layout does not jump. */
 	fallback?: ReactNode;
 	/**
@@ -37,6 +42,7 @@ export type BlockleafEditorProps = UseBlockleafEditorOptions & {
 export const BlockleafEditor = ({
 	className,
 	dir,
+	theme,
 	fallback = null,
 	children,
 	...options
@@ -55,6 +61,7 @@ export const BlockleafEditor = ({
 	return (
 		<div
 			dir={dir}
+			data-theme={theme}
 			className={
 				className
 					? `${EDITOR_CLASS_NAME} ${className}`

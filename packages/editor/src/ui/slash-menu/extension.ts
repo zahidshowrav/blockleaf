@@ -97,15 +97,12 @@ export const SlashMenuExtension =
 									props.editor.view.dom.closest(
 										'.blockleaf-editor'
 									);
-								if (
-									editorEl &&
-									editorEl.getAttribute('data-theme') ===
-										'dark' &&
-									component.element
-								) {
+								const theme =
+									editorEl?.getAttribute('data-theme');
+								if (theme && component.element) {
 									component.element.setAttribute(
 										'data-theme',
-										'dark'
+										theme
 									);
 								}
 								// Mounted on the body, so it takes the

@@ -587,6 +587,8 @@ export const mediaRenderers = (
 			<a
 				data-id={blockId(node)}
 				data-type="linkPreview"
+				{...boxWidthProps(attrs.width)}
+				data-align={attrs.align}
 				className="blockleaf-link-preview"
 				href={attrs.url}
 			>

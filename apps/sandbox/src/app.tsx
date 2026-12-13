@@ -12,6 +12,7 @@ import {
 import { initialDocument } from './documents.js';
 import { EditorPane, RendererPane } from './panes.js';
 import { params } from './params.js';
+import { initialTheme, usePageTheme, type Theme } from './theme.js';
 
 /**
  * Not a demo — a workbench. It exists so extension work has a fast reload loop
@@ -31,13 +32,19 @@ const TABS: { id: Tab; label: string }[] = [
 ];
 
 /**
- * `?all` and `?rtl` survive a reload, so each switch is written back to the
- * address.
+ * `?all`, `?rtl` and `?theme` survive a reload, so each switch is written
+ * back to the address.
  */
 const remember = (name: 'all' | 'rtl', on: boolean) => {
 	const next = new URL(window.location.href);
 	if (on) next.searchParams.set(name, '');
 	else next.searchParams.delete(name);
+	window.history.replaceState(null, '', next);
+};
+
+const rememberTheme = (theme: Theme) => {
+	const next = new URL(window.location.href);
+	next.searchParams.set('theme', theme);
 	window.history.replaceState(null, '', next);
 };
 
@@ -49,6 +56,8 @@ const Workbench = () => {
 	const [all, setAll] = useState(() => params.has('all'));
 	const [rtl, setRtl] = useState(() => params.has('rtl'));
 	const dir = rtl ? 'rtl' : undefined;
+	const [theme, setTheme] = useState<Theme>(initialTheme);
+	usePageTheme(theme);
 	// `null` is the full width of the window.
 	const [device, setDevice] = useState<Device | null>(null);
 
@@ -76,6 +85,13 @@ const Workbench = () => {
 		setDoc(latest.current);
 		remember('rtl', !rtl);
 		setRtl(!rtl);
+	};
+
+	// The editor keeps its document: only its `data-theme` changes.
+	const toggleTheme = () => {
+		const next = theme === 'dark' ? 'light' : 'dark';
+		rememberTheme(next);
+		setTheme(next);
 	};
 
 	const pickDevice = (next: Device | null) => {
@@ -177,6 +193,16 @@ const Workbench = () => {
 							/>
 							Right to left
 						</label>
+
+						<label className="sandbox__switch">
+							<input
+								type="checkbox"
+								role="switch"
+								checked={theme === 'dark'}
+								onChange={toggleTheme}
+							/>
+							Dark mode
+						</label>
 					</div>
 				</div>
 			</header>
@@ -195,6 +221,7 @@ const Workbench = () => {
 							device={device}
 							all={all}
 							dir={dir}
+							theme={theme}
 							doc={doc}
 							onChange={onChange}
 						/>
@@ -207,6 +234,7 @@ const Workbench = () => {
 						doc={doc}
 						all={all}
 						dir={dir}
+						theme={theme}
 						onChange={onChange}
 						onTyping={onTyping}
 						onUploadError={setUploadError}
@@ -245,6 +273,7 @@ const Workbench = () => {
 							device={device}
 							all={all}
 							dir={dir}
+							theme={theme}
 							doc={doc}
 							onChange={onChange}
 						/>
@@ -252,6 +281,7 @@ const Workbench = () => {
 						<RendererPane
 							doc={doc}
 							dir={dir}
+							theme={theme}
 						/>
 					))}
 			</section>

@@ -354,6 +354,34 @@ describe('/embed with a link to a media file', () => {
 		expect(types(editor)).not.toContain('embed');
 	});
 
+	it('has the same Upload tab, for a picture, video or audio file', () => {
+		const { editor, range } = open('embed', [...blocks(), upload()]);
+		const click = vi
+			.spyOn(HTMLInputElement.prototype, 'click')
+			.mockImplementation(() => {});
+		const Picker = item('embed');
+		render(
+			<Picker
+				editor={editor}
+				range={range}
+				onCancel={() => {}}
+			/>
+		);
+		expect(
+			screen.getAllByRole('tab').map((tab) => tab.textContent)
+		).toEqual(['Upload', 'Embed']);
+		// It opens on the address field: an embed is mostly a link.
+		expect(document.activeElement).toBe(screen.getByRole('textbox'));
+		fireEvent.click(screen.getByRole('tab', { name: 'Upload' }));
+		fireEvent.click(screen.getByRole('button', { name: 'Upload media' }));
+		const input =
+			document.querySelector<HTMLInputElement>('input[type="file"]');
+		expect(input?.accept).toBe('image/*,video/*,audio/*');
+		input?.remove();
+		click.mockRestore();
+		expect(editor.getText()).toBe('');
+	});
+
 	it('still embeds a player in a frame', () => {
 		const editor = embed('https://codepen.io/team/codepen/pen/PNaGbb');
 		const node = editor
