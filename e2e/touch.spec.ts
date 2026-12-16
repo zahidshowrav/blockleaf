@@ -269,3 +269,49 @@ test.describe('Adding a table row on a phone', () => {
 		await expect(page.locator(`${EDITOR} tr`)).toHaveCount(4);
 	});
 });
+
+// TB-09. The same wide table as `@blockleaf/renderer` publishes it, read on a
+// phone: a finger swiping sideways scrolls the table's own box, and the page
+// stays where it is. The renderer adds no script for this; the browser does it.
+test.describe('A wide table in the renderer, on a phone', () => {
+	test('a sideways swipe scrolls the table, not the page', async ({
+		page
+	}) => {
+		await page.goto('/?wide');
+		await page.getByRole('tab', { name: 'Renderer' }).tap();
+		const scroller = page.locator(
+			'.sandbox__rendered .blockleaf-table-scroll'
+		);
+		await expect(scroller.locator('table')).toBeVisible();
+
+		const box = await scroller.boundingBox();
+		if (!box) throw new Error('the table wrapper has no box');
+
+		// Playwright has no swipe, so send Chromium the raw touch events: a
+		// finger put down on the table and dragged 200px to the left.
+		const x = Math.round(box.x + box.width / 2);
+		const y = Math.round(box.y + box.height / 2);
+		const session = await page.context().newCDPSession(page);
+		const touch = (
+			type: 'touchStart' | 'touchMove' | 'touchEnd',
+			touchPoints: { x: number; y: number }[]
+		) => session.send('Input.dispatchTouchEvent', { type, touchPoints });
+
+		await touch('touchStart', [{ x, y }]);
+		for (let step = 1; step <= 10; step++) {
+			await touch('touchMove', [{ x: x - step * 20, y }]);
+		}
+		await touch('touchEnd', []);
+
+		await expect
+			.poll(() => scroller.evaluate((element) => element.scrollLeft))
+			.toBeGreaterThan(0);
+		expect(
+			await page.evaluate(() => ({
+				pageScrolledSideways: window.scrollX !== 0,
+				pageOverflows:
+					document.documentElement.scrollWidth > window.innerWidth
+			}))
+		).toEqual({ pageScrolledSideways: false, pageOverflows: false });
+	});
+});
