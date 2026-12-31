@@ -9,6 +9,7 @@ import {
 	TEXT_COLOR_MARK
 } from '../../core/constants.js';
 import { type ResolvedLabels } from '../../core/labels.js';
+import { hasColors } from '../text-style-options.js';
 
 /**
  * The font and colour panels, for a toolbar that formats text. Each is
@@ -35,7 +36,8 @@ export const createTextPanels = (labels: ResolvedLabels): BubbleMenuPanel[] => [
 		isActive: (editor) =>
 			editor.isActive(TEXT_COLOR_MARK) ||
 			Boolean(editor.getAttributes(HIGHLIGHT_MARK).color),
-		isAvailable: (editor) => TEXT_COLOR_MARK in editor.schema.marks,
+		isAvailable: (editor) =>
+			TEXT_COLOR_MARK in editor.schema.marks && hasColors(editor),
 		component: ColorPanel
 	}
 ];

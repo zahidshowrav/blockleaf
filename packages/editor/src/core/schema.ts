@@ -58,7 +58,7 @@ export interface SuperscriptMark {
 }
 
 /**
- * Version 2. `color` is a token — one of the built-in nine
+ * Version 2. `color` is a token — one of the built-in ones
  * or one a host defines in CSS — never a CSS colour.
  */
 export interface TextColorMark {

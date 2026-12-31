@@ -30,6 +30,15 @@ changes shape with no new bump.
   gone.
 - **Font family stays a token**, with twelve built in. The names are fonts a
   computer usually has, so nothing is downloaded.
+- **Colours stay tokens**, 24 of them: twelve hues and a strong version of
+  each. A raw colour could not change with the theme. Body text is 4.5:1 or
+  better on every background, checked by a unit test; links are not on every
+  strong one.
+- **The block menu's backgrounds are one entry that opens a palette**, since
+  25 rows would not fit.
+- **A palette reads its colours from the editor**, so a menu on
+  `document.body` shows a host's own, and the stylesheet no longer repeats
+  the palette for each menu.
 - **`--bl-font-body` is not set**, so the default font is the host page's.
 - **One prop, `textStyles`**, holds the lists the menus offer. A list
   replaces the built-in one; a function changes it. The options sit in an

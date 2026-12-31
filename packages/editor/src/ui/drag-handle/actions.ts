@@ -18,15 +18,14 @@ import {
 	FIGURE_NODE,
 	TABLE_FULL_WIDTH,
 	TEXT_ALIGN_TYPES,
-	TEXT_COLORS,
 	TURN_INTO_TYPES
 } from '../../core/constants.js';
 import {
 	defaultLabels,
 	type BlockMenuLabels,
-	type BlockTypeLabels,
-	type TextColorLabels
+	type BlockTypeLabels
 } from '../../core/labels.js';
+import { ColorGroup } from '../bubble-menu/color-group.js';
 import { FullWidthIcon } from '../image/icons.js';
 import {
 	BulletListIcon,
@@ -48,6 +47,7 @@ import {
 	EqualWidthsIcon,
 	FitWidthIcon
 } from '../table-controls/icons.js';
+import { hasColors } from '../text-style-options.js';
 
 /** Puts the cursor inside the block so the node commands act on the right one. */
 const focusBlock = (editor: Editor, pos: number) =>
@@ -240,38 +240,32 @@ const align = (
 
 const COLOURABLE: ReadonlySet<string> = new Set(BLOCK_BACKGROUND_TYPES);
 
-/** A square of the colour, or an empty one for none. */
-const swatch = (color: string | null) => () =>
-	createElement('span', {
-		className: 'blockleaf-block-menu__swatch',
-		style: color
-			? { background: `var(--bl-highlight-${color})` }
-			: undefined
-	});
-
-/**
- * A "Background" entry: one colour, or `null` for none. On the
- * text blocks only — a callout, a code block, a table and media have their
- * own look.
- */
-const background = (
-	labels: BlockMenuLabels,
-	colors: TextColorLabels,
-	color: (typeof TEXT_COLORS)[number] | null
-): BlockAction => ({
-	id: `background-${color ?? 'none'}`,
-	title: color ? colors.colors[color] : colors.none,
-	group: labels.groups.background,
-	icon: swatch(color),
-	isActive: (editor, pos) =>
-		(blockAt(editor, pos)?.attrs.backgroundColor ?? null) === color,
-	isAvailable: (editor, pos) =>
-		'setBlockBackground' in editor.commands &&
-		COLOURABLE.has(blockAt(editor, pos)?.type.name ?? ''),
-	run: (editor, pos) => {
-		editor.chain().focus().setBlockBackground(color, pos).run();
-	}
-});
+/** The background colours, for the block at `pos`. */
+const BackgroundPanel = ({
+	editor,
+	labels = defaultLabels,
+	pos,
+	onClose,
+	autoFocus
+}: BlockActionPanelProps) =>
+	createElement(
+		'div',
+		{ className: 'blockleaf-color-panel' },
+		createElement(ColorGroup, {
+			editor,
+			labels,
+			kind: 'highlight',
+			label: labels.blockMenu.actions.background,
+			current: (blockAt(editor, pos)?.attrs.backgroundColor ?? null) as
+				string | null,
+			onPick: (color) => {
+				editor.commands.setBlockBackground(color, pos);
+				onClose();
+			},
+			onEscape: onClose,
+			autoFocus
+		})
+	);
 
 /**
  * The default block actions, built against a label set.
@@ -281,8 +275,7 @@ const background = (
  */
 export const createBlockActions = (
 	labels: BlockMenuLabels = defaultLabels.blockMenu,
-	blockTypes: BlockTypeLabels = defaultLabels.blockTypes,
-	colors: TextColorLabels = defaultLabels.textColor
+	blockTypes: BlockTypeLabels = defaultLabels.blockTypes
 ): BlockAction[] => [
 	/* @__PURE__ */ turnInto(
 		labels.groups.turnInto,
@@ -363,8 +356,20 @@ export const createBlockActions = (
 	/* @__PURE__ */ align(labels, 'center', AlignCenterIcon, 'Mod+Shift+E'),
 	/* @__PURE__ */ align(labels, 'right', AlignRightIcon, 'Mod+Shift+R'),
 	/* @__PURE__ */ align(labels, 'justify', AlignJustifyIcon, 'Mod+Shift+J'),
-	/* @__PURE__ */ background(labels, colors, null),
-	...TEXT_COLORS.map((color) => background(labels, colors, color)),
+	{
+		// On the text blocks only: a callout, a code block, a table and
+		// media have their own look.
+		id: 'background',
+		title: labels.actions.background,
+		group: labels.groups.actions,
+		icon: CellColorIcon,
+		isAvailable: (editor, pos) =>
+			'setBlockBackground' in editor.commands &&
+			COLOURABLE.has(blockAt(editor, pos)?.type.name ?? '') &&
+			hasColors(editor, ['highlight']),
+		panel: BackgroundPanel,
+		run: () => undefined
+	},
 	{
 		id: 'move-up',
 		title: labels.actions['move-up'],
@@ -418,7 +423,8 @@ export const createBlockActions = (
 		icon: CellColorIcon,
 		isAvailable: (editor, pos) =>
 			tablePos(editor, pos) !== null &&
-			'setCellTextColor' in editor.commands,
+			'setCellTextColor' in editor.commands &&
+			hasColors(editor),
 		panel: TableColorPanel,
 		// The submenu does the work; nothing happens as it opens.
 		run: () => undefined

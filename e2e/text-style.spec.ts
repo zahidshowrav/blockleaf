@@ -168,7 +168,7 @@ test.describe('text color', () => {
 			exact: true
 		});
 		await expect(palette).toBeVisible();
-		await palette.getByRole('radio', { name: 'Red' }).click();
+		await palette.getByRole('radio', { name: 'Red', exact: true }).click();
 
 		const span = page.locator(`${EDITOR} span[data-color="red"]`);
 		await expect(span).toHaveText('Warning');
@@ -187,7 +187,7 @@ test.describe('text color', () => {
 		await page.getByRole('button', { name: 'Color', exact: true }).click();
 		await page
 			.getByRole('radiogroup', { name: 'Text', exact: true })
-			.getByRole('radio', { name: 'Red' })
+			.getByRole('radio', { name: 'Red', exact: true })
 			.click();
 
 		await expect(
@@ -213,7 +213,9 @@ test.describe('text color', () => {
 		).toBeFocused();
 		await page.keyboard.press('ArrowRight');
 		await page.keyboard.press('ArrowRight');
-		await expect(text.getByRole('radio', { name: 'Brown' })).toBeFocused();
+		await expect(
+			text.getByRole('radio', { name: 'Brown', exact: true })
+		).toBeFocused();
 		await page.keyboard.press('Enter');
 
 		await expect(
@@ -355,7 +357,7 @@ test.describe('background colour', () => {
 
 		await page
 			.getByRole('radiogroup', { name: 'Background' })
-			.getByRole('radio', { name: 'Blue' })
+			.getByRole('radio', { name: 'Blue', exact: true })
 			.click();
 
 		const mark = page.locator(`${EDITOR} mark[data-color="blue"]`);

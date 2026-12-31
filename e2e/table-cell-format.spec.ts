@@ -55,7 +55,7 @@ test.describe('cell colour', () => {
 		await toolbar(page).getByRole('button', { name: 'Cell color' }).click();
 		await page
 			.getByRole('radiogroup', { name: 'Background' })
-			.getByRole('radio', { name: 'Yellow' })
+			.getByRole('radio', { name: 'Yellow', exact: true })
 			.click();
 
 		for (const name of ['b1', 'b2', 'c1', 'c2']) {
@@ -98,7 +98,9 @@ test.describe('cell colour', () => {
 		// The panel claims focus once it mounts; a key before that is lost.
 		await expect(group.locator(':focus')).toHaveCount(1);
 		await page.keyboard.press('ArrowRight');
-		await expect(group.getByRole('radio', { name: 'Gray' })).toBeFocused();
+		await expect(
+			group.getByRole('radio', { name: 'Gray', exact: true })
+		).toBeFocused();
 		await page.keyboard.press('Enter');
 
 		await expect(cell(page, 'b2')).toHaveAttribute(
@@ -192,13 +194,13 @@ test.describe('formatting a whole row or column', () => {
 
 		await submenu
 			.getByRole('radiogroup', { name: 'Background' })
-			.getByRole('radio', { name: 'Yellow' })
+			.getByRole('radio', { name: 'Yellow', exact: true })
 			.click();
 		await expect(menu).toBeVisible();
 		await menu.getByRole('menuitem', { name: 'Cell color' }).click();
 		await submenu
 			.getByRole('radiogroup', { name: 'Text color' })
-			.getByRole('radio', { name: 'Red' })
+			.getByRole('radio', { name: 'Red', exact: true })
 			.click();
 
 		for (const name of ['b1', 'b2', 'b3']) {
@@ -279,7 +281,7 @@ test.describe('formatting a whole row or column', () => {
 		await page
 			.getByRole('dialog', { name: 'Cell color' })
 			.getByRole('radiogroup', { name: 'Background' })
-			.getByRole('radio', { name: 'Green' })
+			.getByRole('radio', { name: 'Green', exact: true })
 			.click();
 		await menu.getByRole('menuitem', { name: 'Align' }).click();
 		await page
@@ -338,7 +340,7 @@ test.describe('formatting a whole row or column', () => {
 		// the button; the other dropdown opens from there.
 		await dropdown
 			.getByRole('radiogroup', { name: 'Text color' })
-			.getByRole('radio', { name: 'Red' })
+			.getByRole('radio', { name: 'Red', exact: true })
 			.click();
 		await expect(cell(page, 'a1')).toHaveAttribute(
 			'data-text-color',

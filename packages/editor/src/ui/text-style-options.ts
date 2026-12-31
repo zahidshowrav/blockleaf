@@ -1,7 +1,7 @@
 import { Extension, type Editor } from '@tiptap/core';
 
-import { FONT_FAMILIES, FONT_SIZES } from '../core/constants.js';
-import { type ResolvedLabels } from '../core/labels.js';
+import { FONT_FAMILIES, FONT_SIZES, TEXT_COLORS } from '../core/constants.js';
+import { defaultLabels, type ResolvedLabels } from '../core/labels.js';
 import { readFontSize } from '../core/marks/font-size.js';
 import { readStyleToken } from '../core/marks/token-mark.js';
 
@@ -29,6 +29,13 @@ export type TextStyleOptions = {
 	fontSizes?: OptionList<number>;
 	/** The typefaces. Each is drawn with `--bl-font-<value>`. */
 	fontFamilies?: OptionList<StyleOption>;
+	/** The colours for text. Each is drawn with `--bl-text-<value>`. */
+	textColors?: OptionList<StyleOption>;
+	/**
+	 * The background colours, for text, blocks and table cells. Each is
+	 * drawn with `--bl-highlight-<value>`.
+	 */
+	backgroundColors?: OptionList<StyleOption>;
 };
 
 const resolve = <Option>(
@@ -74,6 +81,29 @@ const named = (
 
 export const fontFamilyOptions = (editor: Editor, labels: ResolvedLabels) =>
 	named(optionsOf(editor).fontFamilies, FONT_FAMILIES, labels.font.families);
+
+/** Which palette: the custom properties are `--bl-<kind>-<value>`. */
+export type ColorKind = 'text' | 'highlight';
+
+export const colorOptions = (
+	editor: Editor,
+	kind: ColorKind,
+	labels: ResolvedLabels
+) => {
+	const { textColors, backgroundColors } = optionsOf(editor);
+	return named(
+		kind === 'text' ? textColors : backgroundColors,
+		TEXT_COLORS,
+		labels.textColor.colors
+	);
+};
+
+/** Whether there is any colour to offer, of either kind or of one. */
+export const hasColors = (
+	editor: Editor,
+	kinds: readonly ColorKind[] = ['text', 'highlight']
+): boolean =>
+	kinds.some((kind) => colorOptions(editor, kind, defaultLabels).length > 0);
 
 /** The sizes to offer. One the document could not store is left out. */
 export const fontSizeOptions = (editor: Editor): number[] =>

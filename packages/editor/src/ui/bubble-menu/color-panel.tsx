@@ -1,17 +1,14 @@
-import { useCallback, useMemo } from 'react';
+import { useCallback } from 'react';
 
-import { TokenGroup, type TokenOption } from './token-group.js';
+import { ColorGroup } from './color-group.js';
 import type { BubbleMenuPanelProps } from './types.js';
-import {
-	HIGHLIGHT_MARK,
-	TEXT_COLOR_MARK,
-	TEXT_COLORS
-} from '../../core/constants.js';
+import { HIGHLIGHT_MARK, TEXT_COLOR_MARK } from '../../core/constants.js';
 import { defaultLabels } from '../../core/labels.js';
+import { colorOptions } from '../text-style-options.js';
 
 /**
  * The colour panel: text colour and background colour,
- * each "Default" and the nine built-in tokens, each its own radio group.
+ * each a radio group of its own.
  * Picking applies the colour and closes. The background group is left out
  * where there is no highlight mark — the minimal preset.
  */
@@ -20,7 +17,9 @@ export const ColorPanel = ({
 	labels = defaultLabels,
 	onClose
 }: BubbleMenuPanelProps) => {
-	const hasText = TEXT_COLOR_MARK in editor.schema.marks;
+	const hasText =
+		TEXT_COLOR_MARK in editor.schema.marks &&
+		colorOptions(editor, 'text', labels).length > 0;
 	const hasBackground = HIGHLIGHT_MARK in editor.schema.marks;
 	const currentText =
 		(editor.getAttributes(TEXT_COLOR_MARK).color as string | undefined) ??
@@ -28,47 +27,6 @@ export const ColorPanel = ({
 	const currentBackground =
 		(editor.getAttributes(HIGHLIGHT_MARK).color as string | undefined) ??
 		null;
-
-	const textOptions = useMemo<TokenOption[]>(
-		() => [
-			{ value: null, name: labels.textColor.none, content: 'A' },
-			...TEXT_COLORS.map((color) => ({
-				value: color,
-				name: labels.textColor.colors[color],
-				content: (
-					<span
-						aria-hidden="true"
-						style={{
-							color: `var(--bl-text-${color}, currentColor)`
-						}}
-					>
-						A
-					</span>
-				)
-			}))
-		],
-		[labels]
-	);
-
-	const backgroundOptions = useMemo<TokenOption[]>(
-		() => [
-			{ value: null, name: labels.textColor.none, content: 'A' },
-			...TEXT_COLORS.map((color) => ({
-				value: color,
-				name: labels.textColor.colors[color],
-				content: (
-					<span
-						aria-hidden="true"
-						className="blockleaf-color-panel__background"
-						style={{ background: `var(--bl-highlight-${color})` }}
-					>
-						A
-					</span>
-				)
-			}))
-		],
-		[labels]
-	);
 
 	const pickText = useCallback(
 		(color: string | null) => {
@@ -93,25 +51,27 @@ export const ColorPanel = ({
 	return (
 		<div className="blockleaf-color-panel">
 			{hasText ? (
-				<TokenGroup
+				<ColorGroup
+					editor={editor}
+					labels={labels}
 					label={labels.textColor.text}
-					options={textOptions}
+					kind="text"
 					current={currentText}
 					onPick={pickText}
 					onEscape={onClose}
 					autoFocus
-					className="blockleaf-color-panel__group"
 				/>
 			) : null}
 			{hasBackground ? (
-				<TokenGroup
+				<ColorGroup
+					editor={editor}
+					labels={labels}
 					label={labels.textColor.background}
-					options={backgroundOptions}
+					kind="highlight"
 					current={currentBackground}
 					onPick={pickBackground}
 					onEscape={onClose}
 					autoFocus={!hasText}
-					className="blockleaf-color-panel__group"
 				/>
 			) : null}
 		</div>

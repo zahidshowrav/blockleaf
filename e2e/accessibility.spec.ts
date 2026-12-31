@@ -266,7 +266,9 @@ test.describe('Chrome accessibility in a real browser', () => {
 
 		expect(await violations(page, '.blockleaf-color-panel')).toEqual([]);
 
-		await palette.getByRole('radio', { name: 'Yellow' }).click();
+		await palette
+			.getByRole('radio', { name: 'Yellow', exact: true })
+			.click();
 		await expect(page.locator(`${EDITOR} span[data-color]`)).toBeVisible();
 		expect(await violations(page, `${EDITOR} p`)).toEqual([]);
 	});

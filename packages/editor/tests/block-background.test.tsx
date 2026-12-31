@@ -1,10 +1,18 @@
+import { fireEvent, render, screen } from '@testing-library/react';
 import { Editor, type JSONContent } from '@tiptap/core';
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 
-import { BLOCK_BACKGROUND_TYPES } from '../src/core/constants.js';
+import { BLOCK_BACKGROUND_TYPES, TEXT_COLORS } from '../src/core/constants.js';
 import { createExtensions } from '../src/core/extensions.js';
 import { resolveLabels } from '../src/core/labels.js';
+import { ColorPanel } from '../src/ui/bubble-menu/color-panel.js';
+import { createTextPanels } from '../src/ui/bubble-menu/text-panels.js';
 import { createBlockActions } from '../src/ui/drag-handle/actions.js';
+import { CellColorPanel } from '../src/ui/table-controls/cell-color-panel.js';
+import {
+	TextStyleOptionsExtension,
+	type TextStyleOptions
+} from '../src/ui/text-style-options.js';
 import { safeValidateDocument } from '../src/validate.js';
 
 const editors: Editor[] = [];
@@ -174,49 +182,151 @@ describe('setBlockBackground', () => {
 });
 
 describe('the block menu', () => {
-	const actions = createBlockActions(
-		undefined,
-		undefined,
-		resolveLabels({ textColor: { colors: { yellow: 'Jaune' } } }).textColor
+	const background = createBlockActions().find(
+		(action) => action.id === 'background'
 	);
-	const byId = (id: string) => actions.find((action) => action.id === id);
 
-	it('offers Default and the nine colours under Background', () => {
-		const ids = actions
-			.filter((action) => action.group === 'Background')
-			.map((action) => action.id);
-		expect(ids).toEqual([
-			'background-none',
-			'background-gray',
-			'background-brown',
-			'background-orange',
-			'background-yellow',
-			'background-green',
-			'background-blue',
-			'background-purple',
-			'background-pink',
-			'background-red'
-		]);
-		expect(byId('background-yellow')?.title).toBe('Jaune');
-		expect(byId('background-none')?.title).toBe('Default');
-	});
+	const openPanel = (editor: Editor, labels = resolveLabels()) => {
+		const Panel = background!.panel!;
+		const onClose = vi.fn();
+		const view = render(
+			<Panel
+				editor={editor}
+				labels={labels}
+				pos={0}
+				onClose={onClose}
+			/>
+		);
+		return { onClose, unmount: view.unmount };
+	};
 
-	it('shows them for a text block only, and marks the current one', () => {
+	const names = () =>
+		screen
+			.getAllByRole('radio')
+			.map((radio) => radio.getAttribute('aria-label'));
+
+	it('has one Background entry, for a text block only', () => {
 		const editor = open([
-			paragraph('x', { backgroundColor: 'yellow' }),
+			paragraph('x'),
 			{ type: 'codeBlock', content: [{ type: 'text', text: 'code' }] }
 		]);
 		const code = editor.state.doc.child(0).nodeSize;
-		expect(byId('background-yellow')?.isAvailable?.(editor, 0)).toBe(true);
-		expect(byId('background-yellow')?.isActive?.(editor, 0)).toBe(true);
-		expect(byId('background-none')?.isActive?.(editor, 0)).toBe(false);
-		expect(byId('background-yellow')?.isAvailable?.(editor, code)).toBe(
-			false
+		expect(background?.title).toBe('Background');
+		expect(background?.isAvailable?.(editor, 0)).toBe(true);
+		expect(background?.isAvailable?.(editor, code)).toBe(false);
+	});
+
+	it('opens the palette, with the current colour checked', () => {
+		const editor = open([paragraph('x', { backgroundColor: 'yellow' })]);
+		openPanel(
+			editor,
+			resolveLabels({ textColor: { colors: { yellow: 'Jaune' } } })
+		);
+		expect(names()).toHaveLength(TEXT_COLORS.length + 1);
+		expect(
+			screen
+				.getByRole('radio', { checked: true })
+				.getAttribute('aria-label')
+		).toBe('Jaune');
+	});
+
+	it('colours the block, and Default takes the colour off', () => {
+		const editor = open([paragraph('x')]);
+		const first = openPanel(editor);
+		fireEvent.click(screen.getByRole('radio', { name: 'Strong teal' }));
+		expect(blocks(editor)[0]?.attrs?.backgroundColor).toBe('teal-strong');
+		expect(first.onClose).toHaveBeenCalled();
+		first.unmount();
+
+		openPanel(editor);
+		fireEvent.click(screen.getByRole('radio', { name: 'Default' }));
+		expect(blocks(editor)[0]?.attrs).not.toHaveProperty('backgroundColor');
+	});
+});
+
+describe('the colours a host sets', () => {
+	const withOptions = (options: TextStyleOptions) => {
+		const editor = new Editor({
+			extensions: [
+				...createExtensions('standard'),
+				TextStyleOptionsExtension.configure(options)
+			],
+			content: { type: 'doc', content: [paragraph('one')] }
+		});
+		editors.push(editor);
+		return editor;
+	};
+
+	const options: TextStyleOptions = {
+		textColors: [{ value: 'brand', name: 'Brand' }],
+		backgroundColors: (colors) => [
+			...colors.filter(({ value }) => value === 'red'),
+			{ value: 'sand', name: 'Sand' }
+		]
+	};
+
+	const group = (name: string) =>
+		[
+			...screen
+				.getByRole('radiogroup', { name })
+				.querySelectorAll('[role="radio"]')
+		].map((radio) => radio.getAttribute('aria-label'));
+
+	it('are the same in the toolbar, the cell menu and the block menu', () => {
+		const editor = withOptions(options);
+		const props = {
+			editor,
+			labels: resolveLabels(),
+			onClose: vi.fn()
+		};
+		const toolbar = render(<ColorPanel {...props} />);
+		expect(group('Text')).toEqual(['Default', 'Brand']);
+		expect(group('Background')).toEqual(['Default', 'Red', 'Sand']);
+		toolbar.unmount();
+
+		const cell = render(<CellColorPanel {...props} />);
+		expect(group('Text color')).toEqual(['Default', 'Brand']);
+		expect(group('Background')).toEqual(['Default', 'Red', 'Sand']);
+		cell.unmount();
+
+		const Block = createBlockActions().find(
+			(action) => action.id === 'background'
+		)!.panel!;
+		render(
+			<Block
+				{...props}
+				pos={0}
+			/>
+		);
+		expect(group('Background')).toEqual(['Default', 'Red', 'Sand']);
+	});
+
+	it('hide a group, and the entries that would be empty, when there are none', () => {
+		const some = withOptions({ textColors: [] });
+		render(
+			<ColorPanel
+				editor={some}
+				labels={resolveLabels()}
+				onClose={vi.fn()}
+			/>
+		);
+		expect(screen.getAllByRole('radiogroup')).toHaveLength(1);
+		// The first group left takes the focus.
+		expect(document.activeElement).toBe(
+			screen.getByRole('radio', { name: 'Default' })
 		);
 
-		byId('background-none')?.run(editor, 0);
-		expect(blocks(editor)[0]?.attrs).not.toHaveProperty('backgroundColor');
-		expect(byId('background-none')?.isActive?.(editor, 0)).toBe(true);
+		const none = withOptions({ textColors: [], backgroundColors: [] });
+		const color = createTextPanels(resolveLabels()).find(
+			(panel) => panel.id === 'color'
+		);
+		expect(color?.isAvailable?.(some)).toBe(true);
+		expect(color?.isAvailable?.(none)).toBe(false);
+		expect(
+			createBlockActions()
+				.find((action) => action.id === 'background')
+				?.isAvailable?.(none, 0)
+		).toBe(false);
 	});
 });
 

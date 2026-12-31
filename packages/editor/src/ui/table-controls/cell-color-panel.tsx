@@ -1,14 +1,14 @@
-import { useCallback, useMemo } from 'react';
+import { useCallback } from 'react';
 
 import { CellColorIcon } from './icons.js';
-import { TEXT_COLORS } from '../../core/constants.js';
 import { defaultLabels, type ResolvedLabels } from '../../core/labels.js';
 import { sharedCellAttribute } from '../../core/table-cell-format.js';
-import { TokenGroup, type TokenOption } from '../bubble-menu/token-group.js';
+import { ColorGroup } from '../bubble-menu/color-group.js';
 import type {
 	BubbleMenuPanel,
 	BubbleMenuPanelProps
 } from '../bubble-menu/types.js';
+import { colorOptions, hasColors } from '../text-style-options.js';
 
 export type CellPanelProps = BubbleMenuPanelProps & {
 	/**
@@ -20,7 +20,7 @@ export type CellPanelProps = BubbleMenuPanelProps & {
 
 /**
  * The cell colour panel: the background, then the text colour, each
- * "Default" and the nine colour tokens as one radio group. A pick colours
+ * "Default" and the colours as one radio group. A pick colours
  * every selected cell and closes.
  */
 export const CellColorPanel = ({
@@ -42,53 +42,8 @@ export const CellColorPanel = ({
 	);
 	const text = sharedCellAttribute(editor.state, 'textColor', tablePos);
 
-	const backgroundOptions = useMemo<TokenOption[]>(
-		() => [
-			{
-				value: null,
-				name: labels.textColor.none,
-				content: (
-					<span
-						aria-hidden="true"
-						className="blockleaf-color-panel__background blockleaf-color-panel__none"
-					/>
-				)
-			},
-			...TEXT_COLORS.map((color) => ({
-				value: color,
-				name: labels.textColor.colors[color],
-				content: (
-					<span
-						aria-hidden="true"
-						className="blockleaf-color-panel__background"
-						style={{ background: `var(--bl-highlight-${color})` }}
-					/>
-				)
-			}))
-		],
-		[labels]
-	);
-
-	const textOptions = useMemo<TokenOption[]>(
-		() => [
-			{ value: null, name: labels.textColor.none, content: 'A' },
-			...TEXT_COLORS.map((color) => ({
-				value: color,
-				name: labels.textColor.colors[color],
-				content: (
-					<span
-						aria-hidden="true"
-						style={{
-							color: `var(--bl-text-${color}, currentColor)`
-						}}
-					>
-						A
-					</span>
-				)
-			}))
-		],
-		[labels]
-	);
+	const hasBackground = colorOptions(editor, 'highlight', labels).length > 0;
+	const hasText = colorOptions(editor, 'text', labels).length > 0;
 
 	const pickBackground = useCallback(
 		(color: string | null) => {
@@ -108,35 +63,46 @@ export const CellColorPanel = ({
 
 	return (
 		<div className="blockleaf-color-panel">
-			<div
-				className="blockleaf-color-panel__title"
-				aria-hidden="true"
-			>
-				{labels.table.cellBackground}
-			</div>
-			<TokenGroup
-				label={labels.table.cellBackground}
-				options={backgroundOptions}
-				current={background}
-				onPick={pickBackground}
-				onEscape={onClose}
-				autoFocus={autoFocus}
-				className="blockleaf-color-panel__group"
-			/>
-			<div
-				className="blockleaf-color-panel__title"
-				aria-hidden="true"
-			>
-				{labels.table.cellTextColor}
-			</div>
-			<TokenGroup
-				label={labels.table.cellTextColor}
-				options={textOptions}
-				current={text}
-				onPick={pickText}
-				onEscape={onClose}
-				className="blockleaf-color-panel__group"
-			/>
+			{hasBackground ? (
+				<>
+					<div
+						className="blockleaf-color-panel__title"
+						aria-hidden="true"
+					>
+						{labels.table.cellBackground}
+					</div>
+					<ColorGroup
+						editor={editor}
+						labels={labels}
+						kind="highlight"
+						label={labels.table.cellBackground}
+						current={background}
+						onPick={pickBackground}
+						onEscape={onClose}
+						autoFocus={autoFocus}
+					/>
+				</>
+			) : null}
+			{hasText ? (
+				<>
+					<div
+						className="blockleaf-color-panel__title"
+						aria-hidden="true"
+					>
+						{labels.table.cellTextColor}
+					</div>
+					<ColorGroup
+						editor={editor}
+						labels={labels}
+						kind="text"
+						label={labels.table.cellTextColor}
+						current={text}
+						onPick={pickText}
+						onEscape={onClose}
+						autoFocus={autoFocus && !hasBackground}
+					/>
+				</>
+			) : null}
 		</div>
 	);
 };
@@ -150,6 +116,7 @@ export const cellColorPanel = (labels: ResolvedLabels): BubbleMenuPanel => ({
 	isActive: (editor) =>
 		sharedCellAttribute(editor.state, 'backgroundColor') !== null ||
 		sharedCellAttribute(editor.state, 'textColor') !== null,
-	isAvailable: (editor) => 'setCellTextColor' in editor.commands,
+	isAvailable: (editor) =>
+		'setCellTextColor' in editor.commands && hasColors(editor),
 	component: CellColorPanel
 });

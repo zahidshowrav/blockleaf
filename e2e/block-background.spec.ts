@@ -15,6 +15,21 @@ const open = async (page: Page, text: string) => {
 	await page.keyboard.type(text);
 };
 
+/** Opens the block menu's Background palette. */
+const openPalette = async (page: Page) => {
+	await page.keyboard.press('Shift+F10');
+	await menu(page).getByRole('menuitem', { name: 'Background' }).click();
+	const palette = page.getByRole('radiogroup', { name: 'Background' });
+	await expect(palette).toBeVisible();
+	return palette;
+};
+
+/** A pick comes back to the menu; Escape there goes back to the text. */
+const closeMenu = async (page: Page) => {
+	await page.keyboard.press('Escape');
+	await expect(menu(page)).toBeHidden();
+};
+
 const menu = (page: Page) => page.getByRole('menu', { name: 'Block actions' });
 
 test.describe('block background colour', () => {
@@ -22,13 +37,10 @@ test.describe('block background colour', () => {
 		page
 	}) => {
 		await open(page, 'A note worth seeing');
-		await page.keyboard.press('Shift+F10');
-		await expect(menu(page)).toBeVisible();
-		await expect(
-			menu(page).getByRole('group', { name: 'Background' })
-		).toBeVisible();
-
-		await menu(page).getByRole('menuitem', { name: 'Yellow' }).click();
+		const palette = await openPalette(page);
+		await palette
+			.getByRole('radio', { name: 'Yellow', exact: true })
+			.click();
 		const paragraph = page.locator(`${EDITOR} p`).first();
 		await expect(paragraph).toHaveAttribute('data-background', 'yellow');
 		await expect(paragraph).toHaveCSS(
@@ -39,28 +51,37 @@ test.describe('block background colour', () => {
 			'"backgroundColor": "yellow"'
 		);
 
-		await page.keyboard.press('Shift+F10');
+		await closeMenu(page);
+		const again = await openPalette(page);
 		await expect(
-			menu(page).getByRole('menuitem', { name: 'Yellow' })
-		).toHaveAttribute('aria-current', 'true');
-		await menu(page).getByRole('menuitem', { name: 'Default' }).click();
+			again.getByRole('radio', { name: 'Yellow', exact: true })
+		).toHaveAttribute('aria-checked', 'true');
+		await again.getByRole('radio', { name: 'Default' }).click();
 		await expect(paragraph).not.toHaveAttribute('data-background');
 		await expect(page.locator('.sandbox__json')).not.toContainText(
 			'backgroundColor'
 		);
 	});
 
-	test("the menu's swatches show the palette, though the menu is outside the editor", async ({
+	test("the palette shows the editor's colours, a host's own too, though it is outside the editor", async ({
 		page
 	}) => {
 		await open(page, 'Swatches');
-		await page.keyboard.press('Shift+F10');
-		const swatch = menu(page)
-			.getByRole('menuitem', { name: 'Blue' })
-			.locator('.blockleaf-block-menu__swatch');
-		await expect(swatch).toHaveCSS(
+		await page.addStyleTag({
+			content: '.blockleaf-editor { --bl-highlight-blue: rgb(1, 2, 3) }'
+		});
+		const palette = await openPalette(page);
+		const swatch = (name: string) =>
+			palette
+				.getByRole('radio', { name, exact: true })
+				.locator('.blockleaf-color-panel__background');
+		await expect(swatch('Blue')).toHaveCSS(
 			'background-color',
-			'rgb(219, 232, 254)'
+			'rgb(1, 2, 3)'
+		);
+		await expect(swatch('Strong red')).toHaveCSS(
+			'background-color',
+			'rgb(252, 165, 165)'
 		);
 	});
 
@@ -68,20 +89,22 @@ test.describe('block background colour', () => {
 		page
 	}) => {
 		await open(page, 'Readable on every colour');
-		for (const color of ['Gray', 'Red', 'Purple']) {
-			await page.keyboard.press('Shift+F10');
-			await menu(page)
-				.getByRole('menuitem', { name: color, exact: true })
+		for (const color of ['Gray', 'Red', 'Strong purple']) {
+			const palette = await openPalette(page);
+			await palette
+				.getByRole('radio', { name: color, exact: true })
 				.click();
+			await closeMenu(page);
 			const results = await new AxeBuilder({ page })
 				.include(EDITOR)
 				.analyze();
 			expect(results.violations).toEqual([]);
 		}
 
-		await page.keyboard.press('Shift+F10');
+		await openPalette(page);
 		const results = await new AxeBuilder({ page })
 			.include('.blockleaf-block-menu')
+			.include('.blockleaf-menu-flyout')
 			.analyze();
 		expect(results.violations).toEqual([]);
 	});

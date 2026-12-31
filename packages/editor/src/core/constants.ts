@@ -304,7 +304,22 @@ export const TEXT_COLORS = [
 	'blue',
 	'purple',
 	'pink',
-	'red'
+	'red',
+	'teal',
+	'cyan',
+	'indigo',
+	'gray-strong',
+	'brown-strong',
+	'orange-strong',
+	'yellow-strong',
+	'green-strong',
+	'blue-strong',
+	'purple-strong',
+	'pink-strong',
+	'red-strong',
+	'teal-strong',
+	'cyan-strong',
+	'indigo-strong'
 ] as const;
 
 /**
@@ -351,7 +366,7 @@ export const MAX_FONT_SIZE = 400;
 
 /**
  * Background colour: a token in the `highlight` mark's existing
- * `color`, resolved through `--bl-highlight-<token>`. The same nine names as
+ * `color`, resolved through `--bl-highlight-<token>`. The same names as
  * text colour, each with a light and a dark tint.
  */
 export const HIGHLIGHT_MARK = 'highlight';

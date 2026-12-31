@@ -25,7 +25,7 @@
 	/* a table column with no width of its own */
 	--bl-table-column-width: 160px;
 
-	/* text colours (PA-05): each at least 4.5:1 on --bl-color-bg */
+	/* text colours: each at least 4.5:1 on --bl-color-bg, the strong ones 7:1 */
 	--bl-text-gray: #6b7280;
 	--bl-text-brown: #8a5a3c;
 	--bl-text-orange: #c2410c;
@@ -35,7 +35,22 @@
 	--bl-text-purple: #7e22ce;
 	--bl-text-pink: #be185d;
 	--bl-text-red: #b91c1c;
-	/* background colours (PA-22): body text is at least 4.5:1 on each */
+	--bl-text-teal: #0f766e;
+	--bl-text-cyan: #0e7490;
+	--bl-text-indigo: #4338ca;
+	--bl-text-gray-strong: #374151;
+	--bl-text-brown-strong: #5c3a24;
+	--bl-text-orange-strong: #7c2d12;
+	--bl-text-yellow-strong: #713f12;
+	--bl-text-green-strong: #14532d;
+	--bl-text-blue-strong: #1e3a8a;
+	--bl-text-purple-strong: #581c87;
+	--bl-text-pink-strong: #831843;
+	--bl-text-red-strong: #7f1d1d;
+	--bl-text-teal-strong: #134e4a;
+	--bl-text-cyan-strong: #164e63;
+	--bl-text-indigo-strong: #312e81;
+	/* background colours: body text is at least 4.5:1 on each */
 	--bl-highlight-gray: #ebeced;
 	--bl-highlight-brown: #f2e6dc;
 	--bl-highlight-orange: #fde3cf;
@@ -45,6 +60,21 @@
 	--bl-highlight-purple: #ece6fd;
 	--bl-highlight-pink: #fce4f1;
 	--bl-highlight-red: #fde0e0;
+	--bl-highlight-teal: #d3f5ef;
+	--bl-highlight-cyan: #d5f3fb;
+	--bl-highlight-indigo: #e2e6fe;
+	--bl-highlight-gray-strong: #c4c8ce;
+	--bl-highlight-brown-strong: #dcb894;
+	--bl-highlight-orange-strong: #fdba74;
+	--bl-highlight-yellow-strong: #fde047;
+	--bl-highlight-green-strong: #86efac;
+	--bl-highlight-blue-strong: #93c5fd;
+	--bl-highlight-purple-strong: #d8b4fe;
+	--bl-highlight-pink-strong: #f9a8d4;
+	--bl-highlight-red-strong: #fca5a5;
+	--bl-highlight-teal-strong: #5eead4;
+	--bl-highlight-cyan-strong: #67e8f9;
+	--bl-highlight-indigo-strong: #a5b4fc;
 
 	/* type */
 	/* --bl-font-body is not set here: until a host sets it, the text is in
@@ -112,6 +142,21 @@
 		--bl-text-purple: #c084fc;
 		--bl-text-pink: #f472b6;
 		--bl-text-red: #f87171;
+		--bl-text-teal: #2dd4bf;
+		--bl-text-cyan: #22d3ee;
+		--bl-text-indigo: #818cf8;
+		--bl-text-gray-strong: #d1d5db;
+		--bl-text-brown-strong: #ecd3b8;
+		--bl-text-orange-strong: #fed7aa;
+		--bl-text-yellow-strong: #fef08a;
+		--bl-text-green-strong: #bbf7d0;
+		--bl-text-blue-strong: #bfdbfe;
+		--bl-text-purple-strong: #e9d5ff;
+		--bl-text-pink-strong: #fbcfe8;
+		--bl-text-red-strong: #fecaca;
+		--bl-text-teal-strong: #99f6e4;
+		--bl-text-cyan-strong: #a5f3fc;
+		--bl-text-indigo-strong: #c7d2fe;
 		--bl-highlight-gray: #2d333b;
 		--bl-highlight-brown: #3d2b1f;
 		--bl-highlight-orange: #4a2b12;
@@ -121,6 +166,21 @@
 		--bl-highlight-purple: #2f2150;
 		--bl-highlight-pink: #47162f;
 		--bl-highlight-red: #4b1818;
+		--bl-highlight-teal: #0f3532;
+		--bl-highlight-cyan: #0c3440;
+		--bl-highlight-indigo: #23265c;
+		--bl-highlight-gray-strong: #4b5563;
+		--bl-highlight-brown-strong: #6b4a33;
+		--bl-highlight-orange-strong: #9a3412;
+		--bl-highlight-yellow-strong: #6b5a08;
+		--bl-highlight-green-strong: #166534;
+		--bl-highlight-blue-strong: #1e40af;
+		--bl-highlight-purple-strong: #5b21b6;
+		--bl-highlight-pink-strong: #9d174d;
+		--bl-highlight-red-strong: #991b1b;
+		--bl-highlight-teal-strong: #115e59;
+		--bl-highlight-cyan-strong: #155e75;
+		--bl-highlight-indigo-strong: #3730a3;
 	}
 }
 
@@ -148,6 +208,21 @@
 	--bl-text-purple: #c084fc;
 	--bl-text-pink: #f472b6;
 	--bl-text-red: #f87171;
+	--bl-text-teal: #2dd4bf;
+	--bl-text-cyan: #22d3ee;
+	--bl-text-indigo: #818cf8;
+	--bl-text-gray-strong: #d1d5db;
+	--bl-text-brown-strong: #ecd3b8;
+	--bl-text-orange-strong: #fed7aa;
+	--bl-text-yellow-strong: #fef08a;
+	--bl-text-green-strong: #bbf7d0;
+	--bl-text-blue-strong: #bfdbfe;
+	--bl-text-purple-strong: #e9d5ff;
+	--bl-text-pink-strong: #fbcfe8;
+	--bl-text-red-strong: #fecaca;
+	--bl-text-teal-strong: #99f6e4;
+	--bl-text-cyan-strong: #a5f3fc;
+	--bl-text-indigo-strong: #c7d2fe;
 	--bl-highlight-gray: #2d333b;
 	--bl-highlight-brown: #3d2b1f;
 	--bl-highlight-orange: #4a2b12;
@@ -157,6 +232,21 @@
 	--bl-highlight-purple: #2f2150;
 	--bl-highlight-pink: #47162f;
 	--bl-highlight-red: #4b1818;
+	--bl-highlight-teal: #0f3532;
+	--bl-highlight-cyan: #0c3440;
+	--bl-highlight-indigo: #23265c;
+	--bl-highlight-gray-strong: #4b5563;
+	--bl-highlight-brown-strong: #6b4a33;
+	--bl-highlight-orange-strong: #9a3412;
+	--bl-highlight-yellow-strong: #6b5a08;
+	--bl-highlight-green-strong: #166534;
+	--bl-highlight-blue-strong: #1e40af;
+	--bl-highlight-purple-strong: #5b21b6;
+	--bl-highlight-pink-strong: #9d174d;
+	--bl-highlight-red-strong: #991b1b;
+	--bl-highlight-teal-strong: #115e59;
+	--bl-highlight-cyan-strong: #155e75;
+	--bl-highlight-indigo-strong: #3730a3;
 }
 
 .blockleaf-editor__content {
@@ -1603,24 +1693,6 @@
 }
 
 .blockleaf-bubble-menu {
-	--bl-text-gray: #6b7280;
-	--bl-text-brown: #8a5a3c;
-	--bl-text-orange: #c2410c;
-	--bl-text-yellow: #a16207;
-	--bl-text-green: #15803d;
-	--bl-text-blue: #1d4ed8;
-	--bl-text-purple: #7e22ce;
-	--bl-text-pink: #be185d;
-	--bl-text-red: #b91c1c;
-	--bl-highlight-gray: #ebeced;
-	--bl-highlight-brown: #f2e6dc;
-	--bl-highlight-orange: #fde3cf;
-	--bl-highlight-yellow: #fef08a;
-	--bl-highlight-green: #d9f5e1;
-	--bl-highlight-blue: #dbe8fe;
-	--bl-highlight-purple: #ece6fd;
-	--bl-highlight-pink: #fce4f1;
-	--bl-highlight-red: #fde0e0;
 	--bl-bubble-bg: var(--bl-color-bg, #ffffff);
 	--bl-bubble-fg: var(--bl-color-fg, #1f2328);
 	--bl-bubble-muted: #5f6673;
@@ -1652,24 +1724,6 @@
    `data-theme` as well as one of its own. */
 @media (prefers-color-scheme: dark) {
 	.blockleaf-bubble-menu:not([data-theme='light'], [data-theme='light'] *) {
-		--bl-text-gray: #9ca3af;
-		--bl-text-brown: #d4a373;
-		--bl-text-orange: #fb923c;
-		--bl-text-yellow: #facc15;
-		--bl-text-green: #4ade80;
-		--bl-text-blue: #60a5fa;
-		--bl-text-purple: #c084fc;
-		--bl-text-pink: #f472b6;
-		--bl-text-red: #f87171;
-		--bl-highlight-gray: #2d333b;
-		--bl-highlight-brown: #3d2b1f;
-		--bl-highlight-orange: #4a2b12;
-		--bl-highlight-yellow: #38330c;
-		--bl-highlight-green: #12351f;
-		--bl-highlight-blue: #152b4f;
-		--bl-highlight-purple: #2f2150;
-		--bl-highlight-pink: #47162f;
-		--bl-highlight-red: #4b1818;
 		--bl-bubble-bg: #0d1117;
 		--bl-bubble-fg: #e6edf3;
 		--bl-bubble-muted: #8b949e;
@@ -1685,24 +1739,6 @@
 
 .blockleaf-bubble-menu[data-theme='dark'],
 [data-theme='dark'] .blockleaf-bubble-menu {
-	--bl-text-gray: #9ca3af;
-	--bl-text-brown: #d4a373;
-	--bl-text-orange: #fb923c;
-	--bl-text-yellow: #facc15;
-	--bl-text-green: #4ade80;
-	--bl-text-blue: #60a5fa;
-	--bl-text-purple: #c084fc;
-	--bl-text-pink: #f472b6;
-	--bl-text-red: #f87171;
-	--bl-highlight-gray: #2d333b;
-	--bl-highlight-brown: #3d2b1f;
-	--bl-highlight-orange: #4a2b12;
-	--bl-highlight-yellow: #38330c;
-	--bl-highlight-green: #12351f;
-	--bl-highlight-blue: #152b4f;
-	--bl-highlight-purple: #2f2150;
-	--bl-highlight-pink: #47162f;
-	--bl-highlight-red: #4b1818;
 	--bl-bubble-bg: #0d1117;
 	--bl-bubble-fg: #e6edf3;
 	--bl-bubble-muted: #8b949e;
@@ -1728,8 +1764,10 @@
 
 .blockleaf-color-panel__group {
 	display: grid;
-	grid-template-columns: repeat(5, 32px);
+	/* nine to a row, fewer where the window is narrow */
+	grid-template-columns: repeat(auto-fill, 32px);
 	gap: 2px;
+	width: min(304px, calc(100vw - 48px));
 }
 
 .blockleaf-color-panel__group + .blockleaf-color-panel__group {
@@ -1762,11 +1800,6 @@
 .blockleaf-color-panel__group__option:focus-visible {
 	outline: 2px solid var(--bl-color-accent, #3b5bdb);
 	outline-offset: -2px;
-}
-
-/* "Default" in the cell colour panel: an empty square. */
-.blockleaf-color-panel__none {
-	border: 1px solid var(--bl-bubble-border);
 }
 
 /*
@@ -2155,55 +2188,6 @@
 
 .blockleaf-block-handle__button:active {
 	cursor: grabbing;
-}
-
-/* The palette again for the block menu, which is portalled out of the
-   editor and shows each background colour as a swatch. */
-.blockleaf-block-menu {
-	--bl-highlight-gray: #ebeced;
-	--bl-highlight-brown: #f2e6dc;
-	--bl-highlight-orange: #fde3cf;
-	--bl-highlight-yellow: #fef08a;
-	--bl-highlight-green: #d9f5e1;
-	--bl-highlight-blue: #dbe8fe;
-	--bl-highlight-purple: #ece6fd;
-	--bl-highlight-pink: #fce4f1;
-	--bl-highlight-red: #fde0e0;
-}
-
-@media (prefers-color-scheme: dark) {
-	.blockleaf-block-menu:not([data-theme='light']) {
-		--bl-highlight-gray: #2d333b;
-		--bl-highlight-brown: #3d2b1f;
-		--bl-highlight-orange: #4a2b12;
-		--bl-highlight-yellow: #38330c;
-		--bl-highlight-green: #12351f;
-		--bl-highlight-blue: #152b4f;
-		--bl-highlight-purple: #2f2150;
-		--bl-highlight-pink: #47162f;
-		--bl-highlight-red: #4b1818;
-	}
-}
-
-.blockleaf-block-menu[data-theme='dark'] {
-	--bl-highlight-gray: #2d333b;
-	--bl-highlight-brown: #3d2b1f;
-	--bl-highlight-orange: #4a2b12;
-	--bl-highlight-yellow: #38330c;
-	--bl-highlight-green: #12351f;
-	--bl-highlight-blue: #152b4f;
-	--bl-highlight-purple: #2f2150;
-	--bl-highlight-pink: #47162f;
-	--bl-highlight-red: #4b1818;
-}
-
-.blockleaf-block-menu__swatch {
-	display: block;
-	width: 16px;
-	height: 16px;
-	border: 1px solid var(--bl-block-border);
-	border-radius: 4px;
-	box-sizing: border-box;
 }
 
 .blockleaf-block-menu {
@@ -3190,6 +3174,21 @@
 		--bl-text-purple: #7e22ce;
 		--bl-text-pink: #be185d;
 		--bl-text-red: #b91c1c;
+		--bl-text-teal: #0f766e;
+		--bl-text-cyan: #0e7490;
+		--bl-text-indigo: #4338ca;
+		--bl-text-gray-strong: #374151;
+		--bl-text-brown-strong: #5c3a24;
+		--bl-text-orange-strong: #7c2d12;
+		--bl-text-yellow-strong: #713f12;
+		--bl-text-green-strong: #14532d;
+		--bl-text-blue-strong: #1e3a8a;
+		--bl-text-purple-strong: #581c87;
+		--bl-text-pink-strong: #831843;
+		--bl-text-red-strong: #7f1d1d;
+		--bl-text-teal-strong: #134e4a;
+		--bl-text-cyan-strong: #164e63;
+		--bl-text-indigo-strong: #312e81;
 		--bl-highlight-gray: #ebeced;
 		--bl-highlight-brown: #f2e6dc;
 		--bl-highlight-orange: #fde3cf;
@@ -3199,6 +3198,21 @@
 		--bl-highlight-purple: #ece6fd;
 		--bl-highlight-pink: #fce4f1;
 		--bl-highlight-red: #fde0e0;
+		--bl-highlight-teal: #d3f5ef;
+		--bl-highlight-cyan: #d5f3fb;
+		--bl-highlight-indigo: #e2e6fe;
+		--bl-highlight-gray-strong: #c4c8ce;
+		--bl-highlight-brown-strong: #dcb894;
+		--bl-highlight-orange-strong: #fdba74;
+		--bl-highlight-yellow-strong: #fde047;
+		--bl-highlight-green-strong: #86efac;
+		--bl-highlight-blue-strong: #93c5fd;
+		--bl-highlight-purple-strong: #d8b4fe;
+		--bl-highlight-pink-strong: #f9a8d4;
+		--bl-highlight-red-strong: #fca5a5;
+		--bl-highlight-teal-strong: #5eead4;
+		--bl-highlight-cyan-strong: #67e8f9;
+		--bl-highlight-indigo-strong: #a5b4fc;
 	}
 
 	.blockleaf-slash-menu,

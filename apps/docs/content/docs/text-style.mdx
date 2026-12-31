@@ -14,7 +14,8 @@ same things. Its exports are in `@blockleaf/editor` too.
 ## Text colour
 
 Select text, then **Color** in the bubble menu. The panel has two radio
-groups, **Text** and **Background**, each Default and nine colours. The
+groups, **Text** and **Background**, each Default and 24 colours: twelve,
+and a strong version of each. The
 arrow keys move within a group, `Tab` goes to the next, Enter picks, Escape
 goes back to the toolbar.
 
@@ -24,18 +25,22 @@ goes back to the toolbar.
 
 - **A token, not a colour.** `red` resolves through `--bl-text-red`, which
   the stylesheet sets to a red that reads on white and a lighter one on the
-  dark theme. Every built-in colour is at least 4.5:1 on its background. A
+  dark theme. Every built-in colour is at least 4.5:1 on its background, and
+  every strong one 7:1. A
   pasted `color: #f00` arrives uncoloured.
 - **One colour at a time.** Picking another replaces it; Default takes it
   off.
-- **Your own colours.** Any lower-case token works — `setTextColor('brand')`
-  — once you define its custom property. The picker offers the built-in
-  nine; add yours with `editor.commands.setTextColor` from chrome of your
-  own.
+- **Your own colours.** Any lower-case token works once you define its custom
+  property. Give it a dark value too, then add it to
+  [the menu](#choosing-what-the-menus-offer).
 
 ```css
 .blockleaf-editor {
 	--bl-text-brand: #0f766e;
+}
+
+.blockleaf-editor[data-theme='dark'] {
+	--bl-text-brand: #5eead4;
 }
 ```
 
@@ -43,20 +48,23 @@ goes back to the toolbar.
   by the editor and both `@blockleaf/renderer` targets. A token with no
   custom property falls back to the text colour.
 
-| Token    | Light     | Dark      |
-| -------- | --------- | --------- |
-| `gray`   | `#6b7280` | `#9ca3af` |
-| `brown`  | `#8a5a3c` | `#d4a373` |
-| `orange` | `#c2410c` | `#fb923c` |
-| `yellow` | `#a16207` | `#facc15` |
-| `green`  | `#15803d` | `#4ade80` |
-| `blue`   | `#1d4ed8` | `#60a5fa` |
-| `purple` | `#7e22ce` | `#c084fc` |
-| `pink`   | `#be185d` | `#f472b6` |
-| `red`    | `#b91c1c` | `#f87171` |
+| Token    | Light     | Dark      | Strong token    | Light     | Dark      |
+| -------- | --------- | --------- | --------------- | --------- | --------- |
+| `gray`   | `#6b7280` | `#9ca3af` | `gray-strong`   | `#374151` | `#d1d5db` |
+| `brown`  | `#8a5a3c` | `#d4a373` | `brown-strong`  | `#5c3a24` | `#ecd3b8` |
+| `orange` | `#c2410c` | `#fb923c` | `orange-strong` | `#7c2d12` | `#fed7aa` |
+| `yellow` | `#a16207` | `#facc15` | `yellow-strong` | `#713f12` | `#fef08a` |
+| `green`  | `#15803d` | `#4ade80` | `green-strong`  | `#14532d` | `#bbf7d0` |
+| `blue`   | `#1d4ed8` | `#60a5fa` | `blue-strong`   | `#1e3a8a` | `#bfdbfe` |
+| `purple` | `#7e22ce` | `#c084fc` | `purple-strong` | `#581c87` | `#e9d5ff` |
+| `pink`   | `#be185d` | `#f472b6` | `pink-strong`   | `#831843` | `#fbcfe8` |
+| `red`    | `#b91c1c` | `#f87171` | `red-strong`    | `#7f1d1d` | `#fecaca` |
+| `teal`   | `#0f766e` | `#2dd4bf` | `teal-strong`   | `#134e4a` | `#99f6e4` |
+| `cyan`   | `#0e7490` | `#22d3ee` | `cyan-strong`   | `#164e63` | `#a5f3fc` |
+| `indigo` | `#4338ca` | `#818cf8` | `indigo-strong` | `#312e81` | `#c7d2fe` |
 
-Coloured text on the yellow highlight can fall below 4.5:1 in the light
-theme — gray, orange, yellow and green do. Use the two together sparingly.
+Coloured text on a coloured background can fall below 4.5:1, above all on a
+strong one. Use the two together sparingly.
 
 ## Background colour
 
@@ -67,9 +75,9 @@ the schema has had since `0.1.0`, with a token in its `color`:
 { "type": "highlight", "attrs": { "color": "blue" } }
 ```
 
-- **The same nine names as text colour**, each with a pale tint for the
-  light theme and a deep one for the dark theme. Body text is at least
-  4.5:1 on every one of them, and so are links.
+- **The same names as text colour**, each a pale tint in the light theme and
+  a deep one in the dark theme. Body text is at least 4.5:1 on every one of
+  them. Links are too on the twelve plain tints, but not on every strong one.
 - **The plain highlight is unchanged.** The bubble menu's Highlight button
   still stores `{ "color": null }` and draws `--bl-color-highlight`.
 - **A colour stored before tokens still shows.** A host that called
@@ -82,21 +90,24 @@ the schema has had since `0.1.0`, with a token in its `color`:
 - **The background group needs the highlight mark**, so the minimal preset
   with `withTextStyle` shows only the Text group.
 
-| Token    | Light     | Dark      |
-| -------- | --------- | --------- |
-| `gray`   | `#ebeced` | `#2d333b` |
-| `brown`  | `#f2e6dc` | `#3d2b1f` |
-| `orange` | `#fde3cf` | `#4a2b12` |
-| `yellow` | `#fef08a` | `#38330c` |
-| `green`  | `#d9f5e1` | `#12351f` |
-| `blue`   | `#dbe8fe` | `#152b4f` |
-| `purple` | `#ece6fd` | `#2f2150` |
-| `pink`   | `#fce4f1` | `#47162f` |
-| `red`    | `#fde0e0` | `#4b1818` |
+| Token    | Light     | Dark      | Strong token    | Light     | Dark      |
+| -------- | --------- | --------- | --------------- | --------- | --------- |
+| `gray`   | `#ebeced` | `#2d333b` | `gray-strong`   | `#c4c8ce` | `#4b5563` |
+| `brown`  | `#f2e6dc` | `#3d2b1f` | `brown-strong`  | `#dcb894` | `#6b4a33` |
+| `orange` | `#fde3cf` | `#4a2b12` | `orange-strong` | `#fdba74` | `#9a3412` |
+| `yellow` | `#fef08a` | `#38330c` | `yellow-strong` | `#fde047` | `#6b5a08` |
+| `green`  | `#d9f5e1` | `#12351f` | `green-strong`  | `#86efac` | `#166534` |
+| `blue`   | `#dbe8fe` | `#152b4f` | `blue-strong`   | `#93c5fd` | `#1e40af` |
+| `purple` | `#ece6fd` | `#2f2150` | `purple-strong` | `#d8b4fe` | `#5b21b6` |
+| `pink`   | `#fce4f1` | `#47162f` | `pink-strong`   | `#f9a8d4` | `#9d174d` |
+| `red`    | `#fde0e0` | `#4b1818` | `red-strong`    | `#fca5a5` | `#991b1b` |
+| `teal`   | `#d3f5ef` | `#0f3532` | `teal-strong`   | `#5eead4` | `#115e59` |
+| `cyan`   | `#d5f3fb` | `#0c3440` | `cyan-strong`   | `#67e8f9` | `#155e75` |
+| `indigo` | `#e2e6fe` | `#23265c` | `indigo-strong` | `#a5b4fc` | `#3730a3` |
 
 ## Block background colour
 
-A whole block can have a background, from the **Background** group in its
+A whole block can have a background, from **Background** in its
 [block menu](./chrome.mdx#the-block-menu). Unlike everything else on this
 page, it is in every preset, the minimal one too.
 
@@ -219,6 +230,9 @@ to it or take from it.
 ```tsx
 // Outside the component, or memoised: a new object rebuilds the editor.
 const textStyles = {
+	textColors: (colors) => [...colors, { value: 'brand', name: 'Brand' }],
+	backgroundColors: (colors) =>
+		colors.filter(({ value }) => !value.endsWith('-strong')),
 	fontFamilies: (families) => [
 		{ value: 'fraunces', name: 'Fraunces' },
 		...families.filter(({ value }) => value !== 'tahoma')
@@ -229,13 +243,18 @@ const textStyles = {
 <BlockleafEditor textStyles={textStyles} />;
 ```
 
-| Option         | Each entry                                         | Built in          |
-| -------------- | -------------------------------------------------- | ----------------- |
-| `fontFamilies` | `{ value, name? }`, drawn with `--bl-font-<value>` | The twelve above  |
-| `fontSizes`    | A number of pixels                                 | The fifteen above |
+| Option             | Each entry                                              | Built in          |
+| ------------------ | ------------------------------------------------------- | ----------------- |
+| `textColors`       | `{ value, name? }`, drawn with `--bl-text-<value>`      | The 24 colours    |
+| `backgroundColors` | `{ value, name? }`, drawn with `--bl-highlight-<value>` | The same 24       |
+| `fontFamilies`     | `{ value, name? }`, drawn with `--bl-font-<value>`      | The twelve above  |
+| `fontSizes`        | A number of pixels                                      | The fifteen above |
 
 Taking an entry away only hides it from the menu. A document that already
 uses it still shows it, as long as its custom property is defined.
+
+The colours are the same in every menu: the toolbar, the block menu and the
+table menus. An empty list takes its part of the menu away.
 
 A `value` is a token: lower case, a letter first, at most 32 characters. An
 entry that is not one is left out, because no document could store it.
