@@ -9,6 +9,7 @@ import { SCHEMA_VERSION } from '../src/core/schema.js';
 import { TEXT_COLORS, withTextStyle } from '../src/text-style.js';
 import { BubbleMenu } from '../src/ui/bubble-menu/bubble-menu.js';
 import { ColorPanel } from '../src/ui/bubble-menu/color-panel.js';
+import { createTextPanels } from '../src/ui/bubble-menu/text-panels.js';
 import { validateDocument } from '../src/validate.js';
 
 let editor: Editor | null = null;
@@ -141,6 +142,7 @@ describe('text color (PA-05)', () => {
 			selectTwo(instance);
 			render(
 				<BubbleMenu
+					textPanels={createTextPanels}
 					editor={instance}
 					actions={[]}
 					link={false}
@@ -158,6 +160,7 @@ describe('text color (PA-05)', () => {
 			selectTwo(instance);
 			render(
 				<BubbleMenu
+					textPanels={createTextPanels}
 					editor={instance}
 					actions={[]}
 					link={false}

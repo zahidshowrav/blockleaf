@@ -91,6 +91,8 @@ export type BubbleMenuOptions = {
 	link?: boolean;
 	/** Extra panels offered beside the actions, after the link button. */
 	panel?: BubbleMenuPanel | BubbleMenuPanel[];
+	/** The panels that format text, offered before the link button. */
+	textPanels?: (labels: ResolvedLabels) => BubbleMenuPanel[];
 	/** `aria-label` for the toolbar. Defaults to `Text formatting`. */
 	label?: string;
 	pluginKey?: PluginKey | string;
@@ -115,6 +117,7 @@ export type BubbleMenuProps = {
 	actions: BubbleAction[];
 	link: boolean;
 	panel?: BubbleMenuPanel | BubbleMenuPanel[];
+	textPanels?: (labels: ResolvedLabels) => BubbleMenuPanel[];
 	label?: string;
 	/**
 	 * Incremented by the extension's `Mod-K` shortcut. A counter rather than a

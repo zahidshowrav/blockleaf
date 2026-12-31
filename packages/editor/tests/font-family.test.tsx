@@ -9,6 +9,7 @@ import { SCHEMA_VERSION } from '../src/core/schema.js';
 import { FONT_FAMILIES, withTextStyle } from '../src/text-style.js';
 import { BubbleMenu } from '../src/ui/bubble-menu/bubble-menu.js';
 import { FontPanel } from '../src/ui/bubble-menu/font-panel.js';
+import { createTextPanels } from '../src/ui/bubble-menu/text-panels.js';
 import { validateDocument } from '../src/validate.js';
 
 let editor: Editor | null = null;
@@ -128,6 +129,7 @@ describe('font family (PA-10)', () => {
 			selectTwo(loaded);
 			const view = render(
 				<BubbleMenu
+					textPanels={createTextPanels}
 					editor={loaded}
 					actions={[]}
 					link={false}
@@ -144,6 +146,7 @@ describe('font family (PA-10)', () => {
 			selectTwo(plain);
 			render(
 				<BubbleMenu
+					textPanels={createTextPanels}
 					editor={plain}
 					actions={[]}
 					link={false}

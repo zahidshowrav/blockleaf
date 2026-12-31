@@ -4,11 +4,7 @@ export {
 	resolveBubbleActions
 } from './actions.js';
 export { BubbleMenu } from './bubble-menu.js';
-export {
-	BUBBLE_MENU_PLUGIN_KEY,
-	BubbleMenuExtension,
-	createBubbleMenuExtension
-} from './extension.js';
+export { BUBBLE_MENU_PLUGIN_KEY } from './extension.js';
 export {
 	BoldIcon,
 	CheckIcon,
@@ -22,6 +18,7 @@ export {
 	UnlinkIcon
 } from './icons.js';
 export { LinkEditor } from './link-editor.js';
+export { BubbleMenuExtension, createBubbleMenuExtension } from './text-menu.js';
 export type {
 	BubbleAction,
 	BubbleMenuOptions,

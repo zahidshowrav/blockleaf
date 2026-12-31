@@ -8,22 +8,14 @@ import {
 	type KeyboardEvent as ReactKeyboardEvent
 } from 'react';
 
-import { ColorPanel } from './color-panel.js';
-import { FontPanel } from './font-panel.js';
-import { ChevronDownIcon, FontIcon, LinkIcon, TextColorIcon } from './icons.js';
+import { ChevronDownIcon, LinkIcon } from './icons.js';
 import { LinkEditor } from './link-editor.js';
 import type {
 	BubbleAction,
 	BubbleMenuPanel,
 	BubbleMenuProps
 } from './types.js';
-import {
-	FONT_FAMILY_MARK,
-	FONT_SIZE_MARK,
-	HIGHLIGHT_MARK,
-	TEXT_COLOR_MARK
-} from '../../core/constants.js';
-import { defaultLabels, type ResolvedLabels } from '../../core/labels.js';
+import { defaultLabels } from '../../core/labels.js';
 
 const renderIcon = (icon: BubbleAction['icon']) => {
 	if (!icon) return null;
@@ -48,34 +40,6 @@ const LINK_PANEL: BubbleMenuPanel = {
 	isActive: (editor) => editor.isActive('link'),
 	component: LinkEditor
 };
-
-/**
- * The colour panel, offered only where
- * text colour is in the schema. Pressed when
- * the selection has a text colour or a coloured background.
- */
-const colorPanel = (labels: ResolvedLabels): BubbleMenuPanel => ({
-	id: 'color',
-	label: () => labels.textColor.button,
-	icon: TextColorIcon,
-	isActive: (editor) =>
-		editor.isActive(TEXT_COLOR_MARK) ||
-		Boolean(editor.getAttributes(HIGHLIGHT_MARK).color),
-	component: ColorPanel
-});
-
-/**
- * The font panel, offered only where
- * a font mark is in the schema.
- */
-const fontPanel = (labels: ResolvedLabels): BubbleMenuPanel => ({
-	id: 'font',
-	label: () => labels.font.button,
-	icon: FontIcon,
-	isActive: (editor) =>
-		editor.isActive(FONT_FAMILY_MARK) || editor.isActive(FONT_SIZE_MARK),
-	component: FontPanel
-});
 
 /**
  * Re-renders only when the active or available set actually changes, rather
@@ -127,6 +91,7 @@ export const BubbleMenu = ({
 	actions,
 	link,
 	panel,
+	textPanels,
 	labels = defaultLabels,
 	label,
 	openLinkRequest = 0,
@@ -145,18 +110,12 @@ export const BubbleMenu = ({
 	// closes — and that needs no re-render of its own.
 	const pendingFocusRef = useRef<string | null>(null);
 
-	const hasTextColor = TEXT_COLOR_MARK in editor.schema.marks;
-	const hasFont =
-		FONT_FAMILY_MARK in editor.schema.marks ||
-		FONT_SIZE_MARK in editor.schema.marks;
 	const panels = useMemo(() => {
-		const resolved: BubbleMenuPanel[] = [];
-		if (hasFont) resolved.push(fontPanel(labels));
-		if (hasTextColor) resolved.push(colorPanel(labels));
+		const resolved: BubbleMenuPanel[] = [...(textPanels?.(labels) ?? [])];
 		if (link) resolved.push(LINK_PANEL);
 		if (panel) resolved.push(...(Array.isArray(panel) ? panel : [panel]));
 		return resolved;
-	}, [hasFont, hasTextColor, labels, link, panel]);
+	}, [labels, link, panel, textPanels]);
 
 	// Subscribing re-runs this component whenever the marks under the
 	// selection change, which is what keeps `aria-pressed` honest.

@@ -53,7 +53,11 @@ const defaultShouldShow: BubbleMenuShouldShow = ({
 	return state.doc.textBetween(from, to, ' ').trim().length > 0;
 };
 
-export const BubbleMenuExtension =
+/**
+ * The menu every toolbar is an instance of: text, cell, image, media and
+ * caption. It has no panels of its own beyond the link editor.
+ */
+export const MenuExtension =
 	/* @__PURE__ */ Extension.create<BubbleMenuOptions>({
 		name: 'bubbleMenu',
 
@@ -67,6 +71,7 @@ export const BubbleMenuExtension =
 				labels: undefined,
 				link: true,
 				panel: undefined,
+				textPanels: undefined,
 				label: undefined,
 				pluginKey: BUBBLE_MENU_PLUGIN_KEY,
 				updateDelay: undefined,
@@ -153,6 +158,7 @@ export const BubbleMenuExtension =
 						labels,
 						link,
 						panel: this.options.panel,
+						textPanels: this.options.textPanels,
 						label: this.options.label,
 						openLinkRequest: 0,
 						focusRequest: 0
@@ -227,5 +233,5 @@ export const BubbleMenuExtension =
 		}
 	});
 
-export const createBubbleMenuExtension = (options: BubbleMenuOptions = {}) =>
-	BubbleMenuExtension.configure(options);
+export const createMenuExtension = (options: BubbleMenuOptions = {}) =>
+	MenuExtension.configure(options);
