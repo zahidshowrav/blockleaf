@@ -589,6 +589,14 @@ presentation stored in content: wrong on a phone, wrong under a host's theme,
 wrong in the renderer, and a free-text style attribute is the same injection
 shape the schema's `href` rule exists to close. See `F18`.
 
+Amended 2027-01-01 (`F37`), before version 2 was released: `PA-11` now stores
+a number of pixels (`ef5c874`), `PA-10` has twelve typefaces and the host
+page's font by default (`64b5b7f`), and `PA-05`, `PA-22` and `PA-23` share 24
+colours (`4813587`). `textStyles` on `BlockleafEditor` sets what each menu
+offers. The image, media and caption toolbars lost the Font and Color buttons
+they should never have had (`4315ff7`). The core is 182.15 kB of 183 kB, and
+`./layout` is at its 63 kB limit.
+
 `PA-15` carries the same rule: an `<iframe>` pointed at an arbitrary URL is
 the risk `href` sanitising already guards against, so the provider allowlist
 belongs in the schema.
