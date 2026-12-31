@@ -11,8 +11,8 @@ import {
 	VIDEO_NODE
 } from '../../core/constants.js';
 import { defaultLabels, type ResolvedLabels } from '../../core/labels.js';
+import { createMenuExtension } from '../bubble-menu/extension.js';
 import {
-	createBubbleMenuExtension,
 	resolveBubbleActions,
 	type BubbleAction,
 	type BubbleMenuShouldShow
@@ -63,7 +63,7 @@ export const MediaMenu = /* @__PURE__ */ Extension.create<MediaMenuOptions>({
 		const { labels, actions, enabled } = this.options;
 		if (!enabled) return [];
 		return [
-			createBubbleMenuExtension({
+			createMenuExtension({
 				actions: resolveBubbleActions(
 					actions,
 					createMediaActions(labels.media)

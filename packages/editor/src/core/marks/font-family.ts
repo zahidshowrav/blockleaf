@@ -30,6 +30,7 @@ export const FontFamily = /* @__PURE__ */ Mark.create({
 	...tokenMarkConfig({
 		attribute: 'family',
 		dataAttribute: 'data-font-family',
+		read: readStyleToken,
 		style: fontFamilyStyle
 	}),
 

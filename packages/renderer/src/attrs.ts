@@ -340,13 +340,13 @@ export const textColorToken = (mark: RenderableMark): string | undefined =>
 export const fontFamilyToken = (mark: RenderableMark): string | undefined =>
 	markToken(mark, 'family');
 
-/** A `fontSize` mark's token. */
-export const fontSizeToken = (mark: RenderableMark): string | undefined =>
-	markToken(mark, 'size');
-
-/** The size a token resolves to: its custom property, else the surrounding size. */
-export const fontSizeValue = (token: string): string =>
-	`var(--bl-font-size-${token}, 1em)`;
+/** A `fontSize` mark's size in pixels, or nothing when it is out of range. */
+export const fontSize = (mark: RenderableMark): number | undefined => {
+	const size = mark.attrs?.size;
+	return typeof size === 'number' && size >= 1 && size <= 400
+		? size
+		: undefined;
+};
 
 /** The family a token resolves to: its custom property, else the surrounding font. */
 export const fontFamilyValue = (token: string): string =>

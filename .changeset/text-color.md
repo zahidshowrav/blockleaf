@@ -2,4 +2,4 @@
 '@blockleaf/editor': minor
 ---
 
-Text colour, from `@blockleaf/editor/text-style`: a new `textColor` mark with `setTextColor` / `unsetTextColor`. New in schema version 2.
+Text colour: a new `textColor` mark with `setTextColor` / `unsetTextColor`. 24 colours are built in, and `textStyles.textColors` and `textStyles.backgroundColors` on `BlockleafEditor` add your own or take any away. New in schema version 2.

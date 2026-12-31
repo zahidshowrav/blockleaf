@@ -1,4 +1,8 @@
-import { HEADING_LEVELS } from './constants.js';
+import {
+	HEADING_LEVELS,
+	type FONT_FAMILIES,
+	type TEXT_COLORS
+} from './constants.js';
 import { type EmbedProvider } from './embed-providers.js';
 import { type MediaKind } from './media-link.js';
 import { formatFileSize } from './media-src.js';
@@ -87,7 +91,7 @@ export type BlockMenuLabels = {
 	handleHint: string;
 	/** The `+` button beside the handle. */
 	insert: string;
-	groups: Record<'turnInto' | 'align' | 'background' | 'actions', string>;
+	groups: Record<'turnInto' | 'align' | 'actions', string>;
 	actions: Record<
 		| 'move-up'
 		| 'move-down'
@@ -98,6 +102,7 @@ export type BlockMenuLabels = {
 		| 'equal-column-widths'
 		| 'full-width'
 		| 'fit-width'
+		| 'background'
 		| 'cell-color'
 		| 'cell-align'
 		| 'align-left'
@@ -429,18 +434,7 @@ export type TextColorLabels = {
 	/** The swatch that takes the colour off. */
 	none: string;
 	/** Each built-in colour's name, as announced. A host's own tokens are named by their token. */
-	colors: Record<
-		| 'gray'
-		| 'brown'
-		| 'orange'
-		| 'yellow'
-		| 'green'
-		| 'blue'
-		| 'purple'
-		| 'pink'
-		| 'red',
-		string
-	>;
+	colors: Record<(typeof TEXT_COLORS)[number], string>;
 };
 
 export type FontLabels = {
@@ -451,11 +445,11 @@ export type FontLabels = {
 	/** The option that takes the style off. */
 	none: string;
 	/** Each built-in family's name. A host's own tokens are named by their token. */
-	families: Record<'sans' | 'serif' | 'mono', string>;
+	families: Record<(typeof FONT_FAMILIES)[number], string>;
 	/** The group of sizes. */
 	size: string;
-	/** Each built-in size's name. */
-	sizes: Record<'sm' | 'lg' | 'xl', string>;
+	/** The field that takes any size. */
+	customSize: string;
 };
 
 export type ResolvedLabels = {
@@ -537,9 +531,8 @@ export type BlockleafLabels = {
 	textColor?: Partial<Omit<TextColorLabels, 'colors'>> & {
 		colors?: Partial<TextColorLabels['colors']>;
 	};
-	font?: Partial<Omit<FontLabels, 'families' | 'sizes'>> & {
+	font?: Partial<Omit<FontLabels, 'families'>> & {
 		families?: Partial<FontLabels['families']>;
-		sizes?: Partial<FontLabels['sizes']>;
 	};
 	placeholder?: PlaceholderLabels;
 	unknown?: Partial<UnknownContentLabels>;
@@ -643,7 +636,6 @@ export const defaultLabels: ResolvedLabels = {
 		groups: {
 			turnInto: 'Turn into',
 			align: 'Align',
-			background: 'Background',
 			actions: 'Actions'
 		},
 		actions: {
@@ -656,6 +648,7 @@ export const defaultLabels: ResolvedLabels = {
 			'equal-column-widths': 'Equal column widths',
 			'full-width': 'Full width',
 			'fit-width': 'Fit to columns',
+			background: 'Background',
 			'cell-color': 'Cell color',
 			'cell-align': 'Align',
 			'align-left': 'Left',
@@ -903,16 +896,44 @@ export const defaultLabels: ResolvedLabels = {
 			blue: 'Blue',
 			purple: 'Purple',
 			pink: 'Pink',
-			red: 'Red'
+			red: 'Red',
+			teal: 'Teal',
+			cyan: 'Cyan',
+			indigo: 'Indigo',
+			'gray-strong': 'Strong gray',
+			'brown-strong': 'Strong brown',
+			'orange-strong': 'Strong orange',
+			'yellow-strong': 'Strong yellow',
+			'green-strong': 'Strong green',
+			'blue-strong': 'Strong blue',
+			'purple-strong': 'Strong purple',
+			'pink-strong': 'Strong pink',
+			'red-strong': 'Strong red',
+			'teal-strong': 'Strong teal',
+			'cyan-strong': 'Strong cyan',
+			'indigo-strong': 'Strong indigo'
 		}
 	},
 	font: {
 		button: 'Font',
 		family: 'Typeface',
 		none: 'Default',
-		families: { sans: 'Sans serif', serif: 'Serif', mono: 'Monospace' },
+		families: {
+			sans: 'Sans serif',
+			serif: 'Serif',
+			mono: 'Monospace',
+			arial: 'Arial',
+			verdana: 'Verdana',
+			tahoma: 'Tahoma',
+			trebuchet: 'Trebuchet MS',
+			georgia: 'Georgia',
+			times: 'Times New Roman',
+			garamond: 'Garamond',
+			palatino: 'Palatino',
+			courier: 'Courier New'
+		},
 		size: 'Size',
-		sizes: { sm: 'Small', lg: 'Large', xl: 'Extra large' }
+		customSize: 'Custom size'
 	},
 	placeholder: defaultPlaceholderLabels,
 	unknown: {
@@ -1038,8 +1059,7 @@ export const resolveLabels = (labels?: BlockleafLabels): ResolvedLabels => ({
 	font: {
 		...defaultLabels.font,
 		...labels?.font,
-		families: { ...defaultLabels.font.families, ...labels?.font?.families },
-		sizes: { ...defaultLabels.font.sizes, ...labels?.font?.sizes }
+		families: { ...defaultLabels.font.families, ...labels?.font?.families }
 	},
 	placeholder: { ...defaultLabels.placeholder, ...labels?.placeholder },
 	unknown: { ...defaultLabels.unknown, ...labels?.unknown }

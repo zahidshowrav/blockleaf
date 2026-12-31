@@ -5,8 +5,8 @@ import { createImageActions } from './actions.js';
 import { AltEditor } from './alt-editor.js';
 import { AltTextIcon } from './icons.js';
 import { defaultLabels, type ResolvedLabels } from '../../core/labels.js';
+import { createMenuExtension } from '../bubble-menu/extension.js';
 import {
-	createBubbleMenuExtension,
 	resolveBubbleActions,
 	type BubbleAction,
 	type BubbleMenuShouldShow
@@ -57,7 +57,7 @@ export const createImageMenuExtension = ({
 	labels = defaultLabels,
 	actions
 }: ImageMenuOptions = {}) =>
-	createBubbleMenuExtension({
+	createMenuExtension({
 		actions: resolveBubbleActions(
 			actions,
 			createImageActions(labels.image)

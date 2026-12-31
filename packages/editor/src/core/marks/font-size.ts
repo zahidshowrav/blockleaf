@@ -1,17 +1,21 @@
 import { Mark } from '@tiptap/core';
 
-import { readStyleToken, tokenMarkConfig } from './token-mark.js';
-import { FONT_SIZE_MARK } from '../constants.js';
+import { tokenMarkConfig } from './token-mark.js';
+import { FONT_SIZE_MARK, MAX_FONT_SIZE, MIN_FONT_SIZE } from '../constants.js';
 
-/** The CSS a size token resolves to: its custom property, else the surrounding size. */
-export const fontSizeStyle = (token: string): string =>
-	`font-size: var(--bl-font-size-${token}, 1em)`;
+/** A stored or typed size, kept only if it is a number in range. */
+export const readFontSize = (value: unknown): number | undefined =>
+	typeof value === 'number' &&
+	value >= MIN_FONT_SIZE &&
+	value <= MAX_FONT_SIZE
+		? value
+		: undefined;
 
 declare module '@tiptap/core' {
 	interface Commands<ReturnType> {
 		fontSize: {
-			/** Sets the selection in a size token — `'lg'`, or one a host defines. */
-			setFontSize: (size: string) => ReturnType;
+			/** Sets the selection in a size, in pixels, from 1 to 400. */
+			setFontSize: (size: number) => ReturnType;
 			/** Takes the size off the selection. */
 			unsetFontSize: () => ReturnType;
 		};
@@ -19,10 +23,8 @@ declare module '@tiptap/core' {
 }
 
 /**
- * Font size. A token, never a length: `lg` resolves
- * through `--bl-font-size-lg`, an `em` value, so it scales with the editor
- * and with a reader's own text size, which a stored `18px` would not. A
- * mark of its own.
+ * Font size: a number of pixels, as in a word processor. A number rather
+ * than CSS text, so nothing but a size can reach `style`. A mark of its own.
  */
 export const FontSize = /* @__PURE__ */ Mark.create({
 	name: FONT_SIZE_MARK,
@@ -30,7 +32,9 @@ export const FontSize = /* @__PURE__ */ Mark.create({
 	...tokenMarkConfig({
 		attribute: 'size',
 		dataAttribute: 'data-font-size',
-		style: fontSizeStyle
+		read: readFontSize,
+		parse: Number,
+		style: (size) => `font-size: ${size}px`
 	}),
 
 	addCommands() {
@@ -38,7 +42,7 @@ export const FontSize = /* @__PURE__ */ Mark.create({
 			setFontSize:
 				(size) =>
 				({ commands }) =>
-					readStyleToken(size)
+					readFontSize(size)
 						? commands.setMark(this.name, { size })
 						: false,
 			unsetFontSize:

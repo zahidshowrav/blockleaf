@@ -236,6 +236,9 @@ export {
 	type CellMenuOptions,
 	type ImageMenuOptions,
 	type TableControlsOptions,
+	type OptionList,
+	type StyleOption,
+	type TextStyleOptions,
 	type TableMenuProps
 } from './ui/index.js';
 // Text styles, the table of contents, emoji, media, embeds and columns are

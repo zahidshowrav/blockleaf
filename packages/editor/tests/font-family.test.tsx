@@ -9,6 +9,8 @@ import { SCHEMA_VERSION } from '../src/core/schema.js';
 import { FONT_FAMILIES, withTextStyle } from '../src/text-style.js';
 import { BubbleMenu } from '../src/ui/bubble-menu/bubble-menu.js';
 import { FontPanel } from '../src/ui/bubble-menu/font-panel.js';
+import { createTextPanels } from '../src/ui/bubble-menu/text-panels.js';
+import { TextStyleOptionsExtension } from '../src/ui/text-style-options.js';
 import { validateDocument } from '../src/validate.js';
 
 let editor: Editor | null = null;
@@ -128,6 +130,7 @@ describe('font family (PA-10)', () => {
 			selectTwo(loaded);
 			const view = render(
 				<BubbleMenu
+					textPanels={createTextPanels}
 					editor={loaded}
 					actions={[]}
 					link={false}
@@ -144,6 +147,7 @@ describe('font family (PA-10)', () => {
 			selectTwo(plain);
 			render(
 				<BubbleMenu
+					textPanels={createTextPanels}
 					editor={plain}
 					actions={[]}
 					link={false}
@@ -154,7 +158,7 @@ describe('font family (PA-10)', () => {
 	});
 
 	describe('font panel', () => {
-		it('lists Default and the three families, the current one checked and focused', () => {
+		it('lists Default and the built-in families, the current one checked and focused', () => {
 			const instance = open('<p>one two three</p>');
 			selectTwo(instance);
 			instance.commands.setFontFamily('serif');
@@ -172,7 +176,10 @@ describe('font family (PA-10)', () => {
 				[...group.querySelectorAll('[role="radio"]')].map((radio) =>
 					radio.getAttribute('aria-label')
 				)
-			).toEqual(['Default', 'Sans serif', 'Serif', 'Monospace']);
+			).toEqual([
+				'Default',
+				...Object.values(defaultLabels.font.families)
+			]);
 			const serif = screen.getByRole('radio', { name: 'Serif' });
 			expect(serif.getAttribute('aria-checked')).toBe('true');
 			expect(document.activeElement).toBe(serif);
@@ -211,6 +218,40 @@ describe('font family (PA-10)', () => {
 			);
 			expect(runs(instance)).toEqual([
 				{ type: 'text', text: 'one two three' }
+			]);
+		});
+
+		it('offers the typefaces a host adds and leaves out the ones it takes away', () => {
+			const instance = open('<p>one two three</p>', [
+				...createExtensions('standard'),
+				TextStyleOptionsExtension.configure({
+					fontFamilies: (families) => [
+						{ value: 'inter', name: 'Inter' },
+						...families.slice(0, 2),
+						{ value: 'brand' },
+						// Not a token, so no document could store it.
+						{ value: 'Comic Sans' }
+					]
+				})
+			]);
+			selectTwo(instance);
+			render(
+				<FontPanel
+					editor={instance}
+					labels={defaultLabels}
+					onClose={vi.fn()}
+				/>
+			);
+			const group = screen.getByRole('radiogroup', { name: 'Typeface' });
+			expect(
+				[...group.querySelectorAll('[role="radio"]')].map((radio) =>
+					radio.getAttribute('aria-label')
+				)
+			).toEqual(['Default', 'Inter', 'Sans serif', 'Serif', 'brand']);
+
+			fireEvent.click(screen.getByRole('radio', { name: 'Inter' }));
+			expect(runs(instance)[1]?.marks).toEqual([
+				{ type: 'fontFamily', attrs: { family: 'inter' } }
 			]);
 		});
 

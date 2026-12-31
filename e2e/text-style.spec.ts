@@ -1,3 +1,4 @@
+import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
 
 import { EDITOR } from './helpers.js';
@@ -167,7 +168,7 @@ test.describe('text color', () => {
 			exact: true
 		});
 		await expect(palette).toBeVisible();
-		await palette.getByRole('radio', { name: 'Red' }).click();
+		await palette.getByRole('radio', { name: 'Red', exact: true }).click();
 
 		const span = page.locator(`${EDITOR} span[data-color="red"]`);
 		await expect(span).toHaveText('Warning');
@@ -186,7 +187,7 @@ test.describe('text color', () => {
 		await page.getByRole('button', { name: 'Color', exact: true }).click();
 		await page
 			.getByRole('radiogroup', { name: 'Text', exact: true })
-			.getByRole('radio', { name: 'Red' })
+			.getByRole('radio', { name: 'Red', exact: true })
 			.click();
 
 		await expect(
@@ -212,7 +213,9 @@ test.describe('text color', () => {
 		).toBeFocused();
 		await page.keyboard.press('ArrowRight');
 		await page.keyboard.press('ArrowRight');
-		await expect(text.getByRole('radio', { name: 'Brown' })).toBeFocused();
+		await expect(
+			text.getByRole('radio', { name: 'Brown', exact: true })
+		).toBeFocused();
 		await page.keyboard.press('Enter');
 
 		await expect(
@@ -245,40 +248,102 @@ test.describe('font family', () => {
 	});
 });
 
-test.describe('font size', () => {
-	test('Tab reaches the size group, and Large is 1.25 times the text', async ({
+test.describe('the default font', () => {
+	const fontOf = (page: Page, selector: string) =>
+		page
+			.locator(selector)
+			.first()
+			.evaluate((element) => getComputedStyle(element).fontFamily);
+
+	test("is the host page's, until --bl-font-body is set", async ({
 		page
 	}) => {
-		await open(page, 'Big');
-		await selectBack(page, 3);
+		await open(page, 'Host');
+		await page.addStyleTag({
+			content: 'body { font-family: Papyrus, fantasy }'
+		});
+		expect(await fontOf(page, `${EDITOR} p`)).toBe('Papyrus, fantasy');
+
+		await page.addStyleTag({
+			content: '.blockleaf-editor { --bl-font-body: Optima, serif }'
+		});
+		expect(await fontOf(page, `${EDITOR} p`)).toBe('Optima, serif');
+	});
+
+	test('a named typeface resolves to its own stack', async ({ page }) => {
+		await open(page, 'Typed');
+		await selectBack(page, 5);
+		await page.getByRole('button', { name: 'Font' }).click();
+		await page
+			.getByRole('radiogroup', { name: 'Typeface' })
+			.getByRole('radio', { name: 'Georgia' })
+			.click();
+		expect(
+			await fontOf(page, `${EDITOR} span[data-font-family="georgia"]`)
+		).toMatch(/^Georgia/);
+	});
+});
+
+test.describe('font size', () => {
+	const openPanel = async (page: Page, text: string) => {
+		await open(page, text);
+		await selectBack(page, text.length);
 		await page.getByRole('button', { name: 'Font' }).click();
 		await expect(
 			page
 				.getByRole('radiogroup', { name: 'Typeface' })
-				.getByRole('radio', {
-					name: 'Default'
-				})
+				.getByRole('radio', { name: 'Default' })
 		).toBeFocused();
+	};
+
+	test('Tab reaches the field, then the common sizes', async ({ page }) => {
+		await openPanel(page, 'Big');
+
+		await page.keyboard.press('Tab');
+		const field = page.getByRole('spinbutton', { name: 'Custom size' });
+		await expect(field).toBeFocused();
+		// The size the text is drawn at now.
+		await expect(field).toHaveAttribute('placeholder', '16');
 
 		await page.keyboard.press('Tab');
 		const size = page.getByRole('radiogroup', { name: 'Size' });
 		await expect(
 			size.getByRole('radio', { name: 'Default' })
 		).toBeFocused();
-		await page.keyboard.press('ArrowRight');
-		await page.keyboard.press('ArrowRight');
-		await expect(
-			size.getByRole('radio', { name: 'Large', exact: true })
-		).toBeFocused();
+		await page.keyboard.press('End');
+		await expect(size.getByRole('radio', { name: '96' })).toBeFocused();
 		await page.keyboard.press('Enter');
 
-		const span = page.locator(`${EDITOR} span[data-font-size="lg"]`);
+		const span = page.locator(`${EDITOR} span[data-font-size="96"]`);
 		await expect(span).toHaveText('Big');
-		const [inner, outer] = await span.evaluate((element) => [
-			Number.parseFloat(getComputedStyle(element).fontSize),
-			Number.parseFloat(getComputedStyle(element.parentElement!).fontSize)
-		]);
-		expect(inner).toBeCloseTo(outer * 1.25, 1);
+		await expect(span).toHaveCSS('font-size', '96px');
+	});
+
+	test('any size can be typed, and the text keeps its selection', async ({
+		page
+	}) => {
+		await openPanel(page, 'Fine print');
+		const field = page.getByRole('spinbutton', { name: 'Custom size' });
+		await field.fill('10.5');
+		await field.press('Enter');
+
+		const span = page.locator(`${EDITOR} span[data-font-size="10.5"]`);
+		await expect(span).toHaveText('Fine print');
+		await expect(span).toHaveCSS('font-size', '10.5px');
+		await expect(page.locator('.sandbox__json')).toContainText(
+			'"size": 10.5'
+		);
+		// Focus is back in the document, on the same words.
+		await page.keyboard.press('ControlOrMeta+b');
+		await expect(page.locator(`${EDITOR} strong`)).toHaveText('Fine print');
+	});
+
+	test('the font panel has no accessibility violations', async ({ page }) => {
+		await openPanel(page, 'Panel');
+		const results = await new AxeBuilder({ page })
+			.include('.blockleaf-font-panel')
+			.analyze();
+		expect(results.violations).toEqual([]);
 	});
 });
 
@@ -292,7 +357,7 @@ test.describe('background colour', () => {
 
 		await page
 			.getByRole('radiogroup', { name: 'Background' })
-			.getByRole('radio', { name: 'Blue' })
+			.getByRole('radio', { name: 'Blue', exact: true })
 			.click();
 
 		const mark = page.locator(`${EDITOR} mark[data-color="blue"]`);

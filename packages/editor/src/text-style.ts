@@ -32,7 +32,9 @@ export {
 	FONT_FAMILIES,
 	FONT_FAMILY_MARK,
 	FONT_SIZES,
-	FONT_SIZE_MARK
+	FONT_SIZE_MARK,
+	MAX_FONT_SIZE,
+	MIN_FONT_SIZE
 } from './core/constants.js';
 export { FontFamily } from './core/marks/font-family.js';
 export { FontSize } from './core/marks/font-size.js';

@@ -9,6 +9,7 @@ import { SCHEMA_VERSION } from '../src/core/schema.js';
 import { TEXT_COLORS, withTextStyle } from '../src/text-style.js';
 import { BubbleMenu } from '../src/ui/bubble-menu/bubble-menu.js';
 import { ColorPanel } from '../src/ui/bubble-menu/color-panel.js';
+import { createTextPanels } from '../src/ui/bubble-menu/text-panels.js';
 import { validateDocument } from '../src/validate.js';
 
 let editor: Editor | null = null;
@@ -141,6 +142,7 @@ describe('text color (PA-05)', () => {
 			selectTwo(instance);
 			render(
 				<BubbleMenu
+					textPanels={createTextPanels}
 					editor={instance}
 					actions={[]}
 					link={false}
@@ -158,6 +160,7 @@ describe('text color (PA-05)', () => {
 			selectTwo(instance);
 			render(
 				<BubbleMenu
+					textPanels={createTextPanels}
 					editor={instance}
 					actions={[]}
 					link={false}
@@ -186,7 +189,7 @@ describe('text color (PA-05)', () => {
 		const textRadio = (name: string) =>
 			within(textGroup()).getByRole('radio', { name });
 
-		it('is a radio group of "Default" and the nine colours, the current one checked', () => {
+		it('is a radio group of "Default" and the built-in colours, the current one checked', () => {
 			const instance = open('<p>one two three</p>');
 			selectTwo(instance);
 			instance.commands.setTextColor('orange');
@@ -241,7 +244,7 @@ describe('text color (PA-05)', () => {
 			expect(document.activeElement).toBe(textRadio('Gray'));
 			fireEvent.keyDown(group, { key: 'ArrowLeft' });
 			fireEvent.keyDown(group, { key: 'ArrowLeft' });
-			expect(document.activeElement).toBe(textRadio('Red'));
+			expect(document.activeElement).toBe(textRadio('Strong indigo'));
 
 			fireEvent.keyDown(group, { key: 'Escape' });
 			expect(onClose).toHaveBeenCalled();

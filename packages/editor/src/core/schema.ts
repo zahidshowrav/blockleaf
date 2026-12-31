@@ -58,7 +58,7 @@ export interface SuperscriptMark {
 }
 
 /**
- * Version 2. `color` is a token — one of the built-in nine
+ * Version 2. `color` is a token — one of the built-in ones
  * or one a host defines in CSS — never a CSS colour.
  */
 export interface TextColorMark {
@@ -76,11 +76,11 @@ export interface FontFamilyMark {
 	};
 }
 
-/** Version 2. `size` is a token — `sm`, `lg`, `xl`, or one a host defines. */
+/** Version 2. `size` is a number of pixels, from 1 to 400. */
 export interface FontSizeMark {
 	type: 'fontSize';
 	attrs: {
-		size: string;
+		size: number;
 	};
 }
 

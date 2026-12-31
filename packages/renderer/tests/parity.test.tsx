@@ -326,11 +326,11 @@ const cases: Array<[string, RenderableDocument]> = [
 			type: 'paragraph',
 			attrs: { id: 'p' },
 			content: [
-				text('big', [{ type: 'fontSize', attrs: { size: 'xl' } }]),
+				text('big', [{ type: 'fontSize', attrs: { size: 24 } }]),
 				text(' '),
 				text('both', [
 					{ type: 'fontFamily', attrs: { family: 'serif' } },
-					{ type: 'fontSize', attrs: { size: 'sm' } }
+					{ type: 'fontSize', attrs: { size: 10.5 } }
 				])
 			]
 		})

@@ -4,6 +4,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { createExtensions } from '../src/core/index.js';
 import { withTextStyle } from '../src/text-style.js';
+import { createTextPanels } from '../src/ui/bubble-menu/text-panels.js';
 import {
 	BlockleafEditor,
 	BubbleMenu,
@@ -188,6 +189,7 @@ describe('Bubble menu toolbar', () => {
 
 		render(
 			<BubbleMenu
+				textPanels={createTextPanels}
 				editor={editor}
 				actions={defaultBubbleActions}
 				link={true}
@@ -274,6 +276,7 @@ describe('Bubble menu toolbar', () => {
 
 		render(
 			<BubbleMenu
+				textPanels={createTextPanels}
 				editor={editor}
 				actions={defaultBubbleActions}
 				link={false}

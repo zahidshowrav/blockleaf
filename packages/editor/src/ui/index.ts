@@ -65,6 +65,11 @@ export {
 	type ImageMenuOptions
 } from './image/index.js';
 export {
+	type OptionList,
+	type StyleOption,
+	type TextStyleOptions
+} from './text-style-options.js';
+export {
 	BlockleafEditor,
 	Editor,
 	type BlockleafEditorProps

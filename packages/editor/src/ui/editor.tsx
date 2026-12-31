@@ -58,6 +58,10 @@ import {
 	createTableControlsExtension,
 	type TableAction
 } from './table-controls/index.js';
+import {
+	TextStyleOptionsExtension,
+	type TextStyleOptions
+} from './text-style-options.js';
 
 export type BlockleafEditorProps = Omit<
 	BaseBlockleafEditorProps,
@@ -157,6 +161,12 @@ export type BlockleafEditorProps = Omit<
 	 */
 	placeholder?: string | PlaceholderLabels | false;
 	/**
+	 * What the text style menus offer. Each list replaces the built-in one,
+	 * or is a function that receives it. Give it a stable reference, as for
+	 * `labels`.
+	 */
+	textStyles?: TextStyleOptions;
+	/**
 	 * Every string the chrome renders. Anything left out keeps its English
 	 * default, so a partial translation is a valid one.
 	 *
@@ -215,6 +225,7 @@ export const BlockleafEditor = ({
 	captionMenu = true,
 	emoji = true,
 	placeholder,
+	textStyles,
 	labels,
 	...rest
 }: BlockleafEditorProps) => {
@@ -314,6 +325,10 @@ export const BlockleafEditor = ({
 			chrome.push(EmojiExtension.configure({ labels: resolved }));
 		}
 
+		if (textStyles) {
+			chrome.push(TextStyleOptionsExtension.configure(textStyles));
+		}
+
 		const hasPlaceholder = chrome.some((ext) => ext.name === 'placeholder');
 		if (placeholder !== false && !hasPlaceholder) {
 			chrome.push(
@@ -348,6 +363,7 @@ export const BlockleafEditor = ({
 		captionMenu,
 		emoji,
 		placeholder,
+		textStyles,
 		labels
 	]);
 

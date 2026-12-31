@@ -1,6 +1,6 @@
 import { z } from 'zod';
 
-import { STYLE_TOKEN } from './core/constants.js';
+import { MAX_FONT_SIZE, MIN_FONT_SIZE, STYLE_TOKEN } from './core/constants.js';
 import { embedProviderOf } from './core/embed-providers.js';
 import type {
 	BlockleafDocument,
@@ -217,11 +217,11 @@ export const fontFamilyMarkSchema: z.ZodType<FontFamilyMark> = z.object({
 	})
 });
 
-/** Version 2. A token, as for `textColor`. */
+/** Version 2. A number of pixels, never CSS text. */
 export const fontSizeMarkSchema: z.ZodType<FontSizeMark> = z.object({
 	type: z.literal('fontSize'),
 	attrs: z.object({
-		size: z.string().regex(STYLE_TOKEN)
+		size: z.number().min(MIN_FONT_SIZE).max(MAX_FONT_SIZE)
 	})
 });
 

@@ -6,8 +6,8 @@ import {
 	CAPTION_NODE
 } from '../../core/constants.js';
 import { defaultLabels, type ResolvedLabels } from '../../core/labels.js';
+import { createMenuExtension } from '../bubble-menu/extension.js';
 import {
-	createBubbleMenuExtension,
 	resolveBubbleActions,
 	type BubbleAction,
 	type BubbleMenuShouldShow
@@ -65,7 +65,7 @@ export const CaptionMenu = /* @__PURE__ */ Extension.create<CaptionMenuOptions>(
 			const { labels, actions, enabled } = this.options;
 			if (!enabled) return [];
 			return [
-				createBubbleMenuExtension({
+				createMenuExtension({
 					actions: resolveBubbleActions(
 						actions,
 						createCaptionActions(labels.caption)

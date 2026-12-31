@@ -2,6 +2,7 @@ import { fireEvent, render, screen, within } from '@testing-library/react';
 import { Editor, type JSONContent } from '@tiptap/core';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
+import { TEXT_COLORS } from '../src/core/constants.js';
 import { createExtensions } from '../src/core/extensions.js';
 import { defaultLabels } from '../src/core/labels.js';
 import { withTextStyle } from '../src/text-style.js';
@@ -114,7 +115,9 @@ describe('background colour (PA-22)', () => {
 					.getAllByRole('radiogroup')
 					.map((group) => group.getAttribute('aria-label'))
 			).toEqual(['Text', 'Background']);
-			expect(within(background()).getAllByRole('radio')).toHaveLength(10);
+			expect(within(background()).getAllByRole('radio')).toHaveLength(
+				TEXT_COLORS.length + 1
+			);
 		});
 
 		it('applies a background and closes, and Default takes it off', () => {

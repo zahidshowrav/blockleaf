@@ -36,6 +36,7 @@ export const TextColor = /* @__PURE__ */ Mark.create({
 	...tokenMarkConfig({
 		attribute: 'color',
 		dataAttribute: 'data-color',
+		read: readStyleToken,
 		style: textColorStyle
 	}),
 

@@ -70,11 +70,7 @@ export const DragHandleExtension =
 			const labels = this.options.labels ?? defaultLabels;
 			const actions = resolveBlockActions(
 				this.options.actions,
-				createBlockActions(
-					labels.blockMenu,
-					labels.blockTypes,
-					labels.textColor
-				)
+				createBlockActions(labels.blockMenu, labels.blockTypes)
 			);
 			const insertButton = this.options.insertButton !== false;
 
