@@ -313,7 +313,20 @@ export const TEXT_COLORS = [
  * stylesheet defines and the picker offers; a host may define more.
  */
 export const FONT_FAMILY_MARK = 'fontFamily';
-export const FONT_FAMILIES = ['sans', 'serif', 'mono'] as const;
+export const FONT_FAMILIES = [
+	'sans',
+	'serif',
+	'mono',
+	'arial',
+	'verdana',
+	'tahoma',
+	'trebuchet',
+	'georgia',
+	'times',
+	'garamond',
+	'palatino',
+	'courier'
+] as const;
 
 /**
  * What a style token may look like: lower case, a letter first, at

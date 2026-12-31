@@ -28,6 +28,9 @@ changes shape with no new bump.
   holds. The cost is accepted: a set size does not follow
   `--bl-font-size`. The `--bl-font-size-sm` / `-lg` / `-xl` properties are
   gone.
+- **Font family stays a token**, with twelve built in. The names are fonts a
+  computer usually has, so nothing is downloaded.
+- **`--bl-font-body` is not set**, so the default font is the host page's.
 - **One prop, `textStyles`**, holds the lists the menus offer. A list
   replaces the built-in one; a function changes it. The options sit in an
   extension's storage, so every menu reads the same ones from the editor.

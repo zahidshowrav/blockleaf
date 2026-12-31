@@ -3,13 +3,9 @@ import { useCallback, useMemo } from 'react';
 import { FontSizeField } from './font-size-field.js';
 import { TokenGroup, type TokenOption } from './token-group.js';
 import type { BubbleMenuPanelProps } from './types.js';
-import {
-	FONT_FAMILIES,
-	FONT_FAMILY_MARK,
-	FONT_SIZE_MARK
-} from '../../core/constants.js';
+import { FONT_FAMILY_MARK, FONT_SIZE_MARK } from '../../core/constants.js';
 import { defaultLabels } from '../../core/labels.js';
-import { fontSizeOptions } from '../text-style-options.js';
+import { fontFamilyOptions, fontSizeOptions } from '../text-style-options.js';
 
 /**
  * The font panel: the family, each shown in its own face, then the size, a
@@ -32,21 +28,21 @@ export const FontPanel = ({
 	const familyOptions = useMemo<TokenOption[]>(
 		() => [
 			{ value: null, name: labels.font.none, content: labels.font.none },
-			...FONT_FAMILIES.map((family) => ({
-				value: family,
-				name: labels.font.families[family],
+			...fontFamilyOptions(editor, labels).map(({ value, name }) => ({
+				value,
+				name,
 				content: (
 					<span
 						style={{
-							fontFamily: `var(--bl-font-${family}, inherit)`
+							fontFamily: `var(--bl-font-${value}, inherit)`
 						}}
 					>
-						{labels.font.families[family]}
+						{name}
 					</span>
 				)
 			}))
 		],
-		[labels]
+		[editor, labels]
 	);
 
 	const sizeOptions = useMemo<TokenOption[]>(

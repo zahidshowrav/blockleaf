@@ -145,29 +145,43 @@ attribute it does not know, so separate marks are never lost on save.
 
 ## Font family
 
-Select text, then **Font** in the bubble menu: Default, Sans serif, Serif
-and Monospace, each shown in its own face.
+Select text, then **Font** in the bubble menu. Each typeface is shown in its
+own face, and **Default** is the font of the page around the editor.
 
 ```json
-{ "type": "fontFamily", "attrs": { "family": "serif" } }
+{ "type": "fontFamily", "attrs": { "family": "georgia" } }
 ```
 
-- **A token, never a font name.** `serif` resolves through
-  `--bl-font-serif`. Change the property and every document changes with
-  it; a font the reader does not have never reaches the page by name. A
-  pasted `font-family: Arial` arrives in the default face.
-- **Built in:** `sans` (your `--bl-font-body`), `serif` (the system serif)
-  and `mono` (your `--bl-font-mono`). Any other lower-case token works once
-  you define `--bl-font-<token>`:
+| Token       | Shown as     | Token      | Shown as        |
+| ----------- | ------------ | ---------- | --------------- |
+| `sans`      | Sans serif   | `georgia`  | Georgia         |
+| `serif`     | Serif        | `times`    | Times New Roman |
+| `mono`      | Monospace    | `garamond` | Garamond        |
+| `arial`     | Arial        | `palatino` | Palatino        |
+| `verdana`   | Verdana      | `courier`  | Courier New     |
+| `tahoma`    | Tahoma       |            |                 |
+| `trebuchet` | Trebuchet MS |            |                 |
+
+- **The default is your font.** Text with no typeface inherits from the page.
+  To give the editor a font of its own, set `--bl-font-body`.
+- **A token, never a font name.** `georgia` resolves through
+  `--bl-font-georgia`. Change the property and every document changes with
+  it. A pasted `font-family: Arial` arrives in the default face.
+- **Nothing is downloaded.** These are fonts most computers have, each with
+  its nearest relatives after it. A phone often has few of them and shows
+  the closest one it has.
+- **Rendered as** `<span data-font-family="serif" style="font-family: var(--bl-font-serif, inherit)">`
+  by the editor and both renderer targets.
+
+To add a typeface of your own, define `--bl-font-<token>`, load the font as
+you load any other, and add it to
+[the menu](#choosing-what-the-menus-offer):
 
 ```css
 .blockleaf-editor {
-	--bl-font-display: 'Fraunces', var(--bl-font-serif);
+	--bl-font-fraunces: 'Fraunces', serif;
 }
 ```
-
-- **Rendered as** `<span data-font-family="serif" style="font-family: var(--bl-font-serif, inherit)">`
-  by the editor and both renderer targets.
 
 ## Font size
 
@@ -205,18 +219,26 @@ to it or take from it.
 ```tsx
 // Outside the component, or memoised: a new object rebuilds the editor.
 const textStyles = {
+	fontFamilies: (families) => [
+		{ value: 'fraunces', name: 'Fraunces' },
+		...families.filter(({ value }) => value !== 'tahoma')
+	],
 	fontSizes: (sizes) => [...sizes.filter((size) => size >= 10), 20]
 } satisfies TextStyleOptions;
 
 <BlockleafEditor textStyles={textStyles} />;
 ```
 
-| Option      | Each entry         | Built in          |
-| ----------- | ------------------ | ----------------- |
-| `fontSizes` | A number of pixels | The fifteen above |
+| Option         | Each entry                                         | Built in          |
+| -------------- | -------------------------------------------------- | ----------------- |
+| `fontFamilies` | `{ value, name? }`, drawn with `--bl-font-<value>` | The twelve above  |
+| `fontSizes`    | A number of pixels                                 | The fifteen above |
 
 Taking an entry away only hides it from the menu. A document that already
-uses it still shows it.
+uses it still shows it, as long as its custom property is defined.
+
+A `value` is a token: lower case, a letter first, at most 32 characters. An
+entry that is not one is left out, because no document could store it.
 
 ## Subscript and superscript
 

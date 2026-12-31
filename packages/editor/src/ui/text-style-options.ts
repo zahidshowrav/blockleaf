@@ -1,11 +1,24 @@
 import { Extension, type Editor } from '@tiptap/core';
 
-import { FONT_SIZES } from '../core/constants.js';
+import { FONT_FAMILIES, FONT_SIZES } from '../core/constants.js';
+import { type ResolvedLabels } from '../core/labels.js';
 import { readFontSize } from '../core/marks/font-size.js';
+import { readStyleToken } from '../core/marks/token-mark.js';
 
 /** A list that replaces the built-in one, or a function that changes it. */
 export type OptionList<Option> =
 	readonly Option[] | ((defaults: Option[]) => readonly Option[]);
+
+/** A font or a colour in a menu. */
+export type StyleOption = {
+	/**
+	 * The token stored in the document: lower case, a letter first, at most
+	 * 32 characters. The stylesheet gives it its look.
+	 */
+	value: string;
+	/** The name shown. Defaults to the built-in name, or to the token. */
+	name?: string;
+};
 
 /**
  * What the text style menus offer. Taking an option away only hides it: a
@@ -14,6 +27,8 @@ export type OptionList<Option> =
 export type TextStyleOptions = {
 	/** The sizes to pick from, in pixels. Any size can still be typed. */
 	fontSizes?: OptionList<number>;
+	/** The typefaces. Each is drawn with `--bl-font-<value>`. */
+	fontFamilies?: OptionList<StyleOption>;
 };
 
 const resolve = <Option>(
@@ -40,6 +55,25 @@ const optionsOf = (editor: Editor): TextStyleOptions =>
 	(editor.storage as unknown as Record<string, TextStyleOptions | undefined>)[
 		NAME
 	] ?? {};
+
+/** Options with their names. One the document could not store is left out. */
+const named = (
+	list: OptionList<StyleOption> | undefined,
+	tokens: readonly string[],
+	names: Record<string, string>
+): Required<StyleOption>[] =>
+	resolve<StyleOption>(
+		list,
+		tokens.map((value) => ({ value }))
+	)
+		.filter(({ value }) => readStyleToken(value))
+		.map(({ value, name }) => ({
+			value,
+			name: name ?? names[value] ?? value
+		}));
+
+export const fontFamilyOptions = (editor: Editor, labels: ResolvedLabels) =>
+	named(optionsOf(editor).fontFamilies, FONT_FAMILIES, labels.font.families);
 
 /** The sizes to offer. One the document could not store is left out. */
 export const fontSizeOptions = (editor: Editor): number[] =>

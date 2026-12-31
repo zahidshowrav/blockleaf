@@ -246,6 +246,42 @@ test.describe('font family', () => {
 	});
 });
 
+test.describe('the default font', () => {
+	const fontOf = (page: Page, selector: string) =>
+		page
+			.locator(selector)
+			.first()
+			.evaluate((element) => getComputedStyle(element).fontFamily);
+
+	test("is the host page's, until --bl-font-body is set", async ({
+		page
+	}) => {
+		await open(page, 'Host');
+		await page.addStyleTag({
+			content: 'body { font-family: Papyrus, fantasy }'
+		});
+		expect(await fontOf(page, `${EDITOR} p`)).toBe('Papyrus, fantasy');
+
+		await page.addStyleTag({
+			content: '.blockleaf-editor { --bl-font-body: Optima, serif }'
+		});
+		expect(await fontOf(page, `${EDITOR} p`)).toBe('Optima, serif');
+	});
+
+	test('a named typeface resolves to its own stack', async ({ page }) => {
+		await open(page, 'Typed');
+		await selectBack(page, 5);
+		await page.getByRole('button', { name: 'Font' }).click();
+		await page
+			.getByRole('radiogroup', { name: 'Typeface' })
+			.getByRole('radio', { name: 'Georgia' })
+			.click();
+		expect(
+			await fontOf(page, `${EDITOR} span[data-font-family="georgia"]`)
+		).toMatch(/^Georgia/);
+	});
+});
+
 test.describe('font size', () => {
 	const openPanel = async (page: Page, text: string) => {
 		await open(page, text);

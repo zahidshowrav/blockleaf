@@ -1,4 +1,4 @@
-import { HEADING_LEVELS } from './constants.js';
+import { HEADING_LEVELS, type FONT_FAMILIES } from './constants.js';
 import { type EmbedProvider } from './embed-providers.js';
 import { type MediaKind } from './media-link.js';
 import { formatFileSize } from './media-src.js';
@@ -451,7 +451,7 @@ export type FontLabels = {
 	/** The option that takes the style off. */
 	none: string;
 	/** Each built-in family's name. A host's own tokens are named by their token. */
-	families: Record<'sans' | 'serif' | 'mono', string>;
+	families: Record<(typeof FONT_FAMILIES)[number], string>;
 	/** The group of sizes. */
 	size: string;
 	/** The field that takes any size. */
@@ -909,7 +909,20 @@ export const defaultLabels: ResolvedLabels = {
 		button: 'Font',
 		family: 'Typeface',
 		none: 'Default',
-		families: { sans: 'Sans serif', serif: 'Serif', mono: 'Monospace' },
+		families: {
+			sans: 'Sans serif',
+			serif: 'Serif',
+			mono: 'Monospace',
+			arial: 'Arial',
+			verdana: 'Verdana',
+			tahoma: 'Tahoma',
+			trebuchet: 'Trebuchet MS',
+			georgia: 'Georgia',
+			times: 'Times New Roman',
+			garamond: 'Garamond',
+			palatino: 'Palatino',
+			courier: 'Courier New'
+		},
 		size: 'Size',
 		customSize: 'Custom size'
 	},

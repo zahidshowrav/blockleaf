@@ -237,6 +237,7 @@ export {
 	type ImageMenuOptions,
 	type TableControlsOptions,
 	type OptionList,
+	type StyleOption,
 	type TextStyleOptions,
 	type TableMenuProps
 } from './ui/index.js';

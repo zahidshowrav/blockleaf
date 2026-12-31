@@ -47,12 +47,25 @@
 	--bl-highlight-red: #fde0e0;
 
 	/* type */
-	--bl-font-body:
-		ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+	/* --bl-font-body is not set here: until a host sets it, the text is in
+	   the font of the page around the editor */
 	--bl-font-mono: ui-monospace, SFMono-Regular, 'SF Mono', Menlo, monospace;
 	/* font family tokens (PA-10): `fontFamily` resolves through --bl-font-<token> */
-	--bl-font-sans: var(--bl-font-body);
+	--bl-font-sans:
+		ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
 	--bl-font-serif: ui-serif, Georgia, Cambria, 'Times New Roman', serif;
+	/* named faces, each with the nearest others where it is not installed;
+	   nothing is downloaded */
+	--bl-font-arial: Arial, Helvetica, 'Liberation Sans', sans-serif;
+	--bl-font-verdana: Verdana, 'DejaVu Sans', Geneva, sans-serif;
+	--bl-font-tahoma: Tahoma, Verdana, 'DejaVu Sans', sans-serif;
+	--bl-font-trebuchet: 'Trebuchet MS', 'Lucida Grande', sans-serif;
+	--bl-font-georgia: Georgia, 'DejaVu Serif', serif;
+	--bl-font-times: 'Times New Roman', Times, 'Liberation Serif', serif;
+	--bl-font-garamond: Garamond, 'EB Garamond', Baskerville, serif;
+	--bl-font-palatino:
+		'Palatino Linotype', Palatino, 'Book Antiqua', 'URW Palladio L', serif;
+	--bl-font-courier: 'Courier New', Courier, 'Liberation Mono', monospace;
 	--bl-font-size: 1rem;
 	--bl-line-height: 1.7;
 
@@ -66,7 +79,7 @@
 	position: relative;
 	color: var(--bl-color-fg);
 	background: var(--bl-color-bg);
-	font-family: var(--bl-font-body);
+	font-family: var(--bl-font-body, inherit);
 	font-size: var(--bl-font-size);
 	line-height: var(--bl-line-height);
 }
@@ -776,7 +789,7 @@
 .blockleaf-text-count {
 	margin: 0.5em 0 0;
 	color: var(--bl-color-muted);
-	font-family: var(--bl-font-body);
+	font-family: var(--bl-font-body, inherit);
 	font-size: 0.85em;
 	font-variant-numeric: tabular-nums;
 	text-align: end;
@@ -1284,7 +1297,7 @@
 	background: var(--bl-color-bg);
 	box-shadow: 0 4px 16px rgb(0 0 0 / 0.12);
 	color: var(--bl-color-fg);
-	font-family: var(--bl-font-sans);
+	font-family: var(--bl-font-body, inherit);
 	font-size: 0.875em;
 	text-align: start;
 	white-space: normal;
@@ -1590,9 +1603,6 @@
 }
 
 .blockleaf-bubble-menu {
-	--bl-font-sans: var(--bl-font-body, ui-sans-serif, system-ui, sans-serif);
-	--bl-font-serif: ui-serif, Georgia, Cambria, 'Times New Roman', serif;
-	--bl-font-mono: ui-monospace, SFMono-Regular, 'SF Mono', Menlo, monospace;
 	--bl-text-gray: #6b7280;
 	--bl-text-brown: #8a5a3c;
 	--bl-text-orange: #c2410c;
@@ -1790,6 +1800,13 @@
 	flex-direction: column;
 }
 
+/* The typefaces scroll, so the sizes under them stay in reach. The panel's
+   focus brings the current one into view. */
+.blockleaf-font-panel > .blockleaf-font-panel__group {
+	max-height: 216px;
+	overflow-y: auto;
+}
+
 .blockleaf-font-panel__size {
 	display: flex;
 	flex-direction: column;
@@ -1962,7 +1979,7 @@
 	border-radius: calc(var(--bl-radius) - 2px);
 	background: var(--bl-color-bg);
 	color: var(--bl-color-muted);
-	font-family: var(--bl-font-body);
+	font-family: var(--bl-font-body, inherit);
 	font-size: 0.75rem;
 	opacity: 0;
 	transition: opacity 120ms ease;
