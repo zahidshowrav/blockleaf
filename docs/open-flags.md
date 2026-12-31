@@ -8,11 +8,30 @@ Flags are referenced by id from [`progress-tracker.md`](./progress-tracker.md). 
 recording the decision inline and moving it to **Settled**, rather than deleting
 it; the reasoning is worth more later than the tidiness is now.
 
-**Open:** none · **Settled:** F1, F2, F3, F4, F5, F6, F7, F8, F9, F10, F11, F12, F13, F14, F15, F16, F17, F18, F19, F20, F21, F22, F23, F24, F25, F26, F27, F28, F29, F30, F31, F32, F33, F34, F35, F36 · **Last reviewed:** 2026-12-12
+**Open:** none · **Settled:** F1, F2, F3, F4, F5, F6, F7, F8, F9, F10, F11, F12, F13, F14, F15, F16, F17, F18, F19, F20, F21, F22, F23, F24, F25, F26, F27, F28, F29, F30, F31, F32, F33, F34, F35, F36, F37 · **Last reviewed:** 2027-01-01
 
 ---
 
 ## Settled
+
+### F37 — font size stores a number; the host chooses what the menus offer · decided 2027-01-01
+
+Amends `F18`. The developer wanted text styles to work as they do in a word
+processor, and nothing had shipped: npm is at schema version 1, so version 2
+changes shape with no new bump.
+
+**Decisions:**
+
+- **Font size stores a number of pixels**, 1 to 400, not a token. People
+  think in numbers and want to type one, and three named steps could not
+  hold it. A number cannot carry CSS, so the injection reason in `F18` still
+  holds. The cost is accepted: a set size does not follow
+  `--bl-font-size`. The `--bl-font-size-sm` / `-lg` / `-xl` properties are
+  gone.
+- **One prop, `textStyles`**, holds the lists the menus offer. A list
+  replaces the built-in one; a function changes it. The options sit in an
+  extension's storage, so every menu reads the same ones from the editor.
+- **Removing an option only hides it.** Stored content keeps rendering.
 
 ### F36 — Six subpaths move into the core; ceiling raised to 183 kB · decided 2026-12-12
 
@@ -397,6 +416,8 @@ The editor's motion and animation language is built entirely out of **pure CSS t
 - **Why:** Keeps 0 kB runtime JS overhead against the strict 160 kB bundle budget, avoids breaking host stylesheets, and provides instant, predictable UI response.
 
 ### F18 — does a stored design value keep a token or a CSS value · decided 2026-11-07
+
+_Amended by `F37`: font size stores a number._
 
 Stored design values (text color, background color, font family, font size) store
 **semantic tokens**, not raw CSS values.

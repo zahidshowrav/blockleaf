@@ -2,8 +2,7 @@ import { type MarkRenderer } from './types.js';
 import {
 	fontFamilyToken,
 	fontFamilyValue,
-	fontSizeToken,
-	fontSizeValue,
+	fontSize,
 	highlightBackground,
 	highlightColor,
 	linkAttributes,
@@ -44,12 +43,12 @@ const FontFamily: MarkRenderer = ({ mark, children }) => {
 };
 
 const FontSize: MarkRenderer = ({ mark, children }) => {
-	const token = fontSizeToken(mark);
-	if (!token) return <>{children}</>;
+	const size = fontSize(mark);
+	if (!size) return <>{children}</>;
 	return (
 		<span
-			data-font-size={token}
-			style={{ fontSize: fontSizeValue(token) }}
+			data-font-size={size}
+			style={{ fontSize: size }}
 		>
 			{children}
 		</span>

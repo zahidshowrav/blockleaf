@@ -73,16 +73,17 @@ describe('sanitisation', () => {
 		expect(stringHTML(doc)).toBe('<p><mark>x</mark></p>');
 	});
 
-	it('keeps the words of a size that is not a token and drops the span', () => {
+	it('keeps the words of a size that is not a number in range and drops the span', () => {
 		const doc = docOf({
 			type: 'paragraph',
 			content: [
-				text('x', [{ type: 'fontSize', attrs: { size: '99px' } }])
+				text('x', [{ type: 'fontSize', attrs: { size: '99px' } }]),
+				text('y', [{ type: 'fontSize', attrs: { size: 401 } }])
 			]
 		});
 
-		expect(reactHTML(doc)).toBe('<p>x</p>');
-		expect(stringHTML(doc)).toBe('<p>x</p>');
+		expect(reactHTML(doc)).toBe('<p>xy</p>');
+		expect(stringHTML(doc)).toBe('<p>xy</p>');
 	});
 
 	it('keeps the words of a font that is not a token and drops the span', () => {

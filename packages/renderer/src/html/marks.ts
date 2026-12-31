@@ -2,8 +2,7 @@ import { element } from './escape.js';
 import {
 	fontFamilyToken,
 	fontFamilyValue,
-	fontSizeToken,
-	fontSizeValue,
+	fontSize,
 	highlightBackground,
 	highlightColor,
 	linkAttributes,
@@ -37,13 +36,13 @@ const defaults: Record<string, HtmlMarkRenderer> = {
 	},
 
 	fontSize: ({ mark, children }) => {
-		const token = fontSizeToken(mark);
-		if (!token) return children;
+		const size = fontSize(mark);
+		if (!size) return children;
 		return element(
 			'span',
 			{
-				'data-font-size': token,
-				style: `font-size: ${fontSizeValue(token)}`
+				'data-font-size': String(size),
+				style: `font-size: ${size}px`
 			},
 			children
 		);

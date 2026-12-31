@@ -6,26 +6,32 @@ import { STYLE_TOKEN } from '../constants.js';
 export const readStyleToken = (value: unknown): string | undefined =>
 	typeof value === 'string' && STYLE_TOKEN.test(value) ? value : undefined;
 
-interface TokenMarkOptions {
+interface TokenMarkOptions<Value extends string | number> {
 	/** The one attribute the mark stores — `color`, `family`, `size`. */
 	attribute: string;
 	/** The HTML attribute that carries the token — `data-color`. */
 	dataAttribute: string;
-	/** The inline CSS a token resolves to. */
-	style: (token: string) => string;
+	/** The stored value, kept only if it is valid. */
+	read: (value: unknown) => Value | undefined;
+	/** The value in the HTML attribute, which is always text. */
+	parse?: (text: string | null) => unknown;
+	/** The inline CSS a value resolves to. */
+	style: (value: Value) => string;
 }
 
 /**
- * The parts every token mark shares: one attribute holding a token,
- * a `<span>` that carries it in a data attribute and resolves it through a
- * custom property, and parsing that keeps only a valid token. Text colour,
- * font family and font size are each this plus their own commands.
+ * The parts every one-value mark shares: one attribute, a `<span>` that
+ * carries it in a data attribute and draws it with an inline style, and
+ * parsing that keeps only a valid value. Text colour and font family store
+ * a token, font size a number; each is this plus its own commands.
  */
-export const tokenMarkConfig = ({
+export const tokenMarkConfig = <Value extends string | number>({
 	attribute,
 	dataAttribute,
+	read,
+	parse = (text) => text,
 	style
-}: TokenMarkOptions): Pick<
+}: TokenMarkOptions<Value>): Pick<
 	MarkConfig,
 	'addAttributes' | 'parseHTML' | 'renderHTML'
 > => ({
@@ -34,11 +40,11 @@ export const tokenMarkConfig = ({
 			[attribute]: {
 				default: null,
 				parseHTML: (element) =>
-					readStyleToken(element.getAttribute(dataAttribute)) ?? null,
+					read(parse(element.getAttribute(dataAttribute))) ?? null,
 				renderHTML: (attributes) => {
-					const token = readStyleToken(attributes[attribute]);
-					return token
-						? { [dataAttribute]: token, style: style(token) }
+					const value = read(attributes[attribute]);
+					return value
+						? { [dataAttribute]: value, style: style(value) }
 						: {};
 				}
 			}
@@ -50,7 +56,7 @@ export const tokenMarkConfig = ({
 			{
 				tag: `span[${dataAttribute}]`,
 				getAttrs: (element) =>
-					readStyleToken(element.getAttribute(dataAttribute))
+					read(parse(element.getAttribute(dataAttribute)))
 						? null
 						: false
 			}

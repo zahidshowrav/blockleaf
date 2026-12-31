@@ -94,7 +94,7 @@ Added on top of it:
 | `highlight`                                     | `color: string \| null` | `null` is the plain highlight. Since version 2 the editor writes a token here — the background colour, see [text styles](./text-style.mdx#background-colour); a hex or `rgb()` stored before still renders.                                         |
 | `subscript`, `superscript`                      | —                       | Version 2. They exclude each other: a run is never both. See [text styles](./text-style.mdx).                                                                                                                                                       |
 | `fontFamily`                                    | `family: string`        | Version 2. A token — `sans`, `serif`, `mono`, or one you define — never a font name. See [text styles](./text-style.mdx#font-family).                                                                                                               |
-| `fontSize`                                      | `size: string`          | Version 2. A token — `sm`, `lg`, `xl`, or one you define — never a length. See [text styles](./text-style.mdx#font-size).                                                                                                                           |
+| `fontSize`                                      | `size: number`          | Version 2. A number of pixels from 1 to 400, never CSS text. See [text styles](./text-style.mdx#font-size).                                                                                                                                         |
 | `textColor`                                     | `color: string`         | Version 2. A token — `red`, or one you define — never a CSS colour. See [text styles](./text-style.mdx#text-colour).                                                                                                                                |
 
 ### `colwidth`, the one presentation attribute
@@ -143,7 +143,8 @@ Version 2 adds node and mark types, and one optional attribute.
 - **`mention`** — `{ id: string, label: string, kind: string | null }`, inline. See [mentions](./mentions.mdx).
 - **`subscript`** and **`superscript`** — marks with no attributes, which exclude each other.
 - **`textColor`** — a mark with `{ color }`, a token: lower case, a letter first, at most 32 characters. See [text styles](./text-style.mdx).
-- **`fontFamily`** and **`fontSize`** — marks with `{ family }` and `{ size }`, tokens like `textColor`'s.
+- **`fontFamily`** — a mark with `{ family }`, a token like `textColor`'s.
+- **`fontSize`** — a mark with `{ size }`, a number of pixels from 1 to 400.
 - **`tableOfContents`** — a block with no attributes beyond its id. It never stores its entries, so it cannot go stale.
 - **`backgroundColor`** on `paragraph`, `heading`, `blockquote`, `bulletList`, `orderedList`, `taskList` and `details` — a colour token, such as `"yellow"`, or absent for none. Absent stores nothing. See [block background colour](./text-style.mdx#block-background-colour).
 - **`backgroundColor`** on `tableCell` and `tableHeader` — a colour token, as on a block, or absent for none. See [cell colour](./tables.mdx#cell-colour).

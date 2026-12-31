@@ -1,19 +1,20 @@
 import { useCallback, useMemo } from 'react';
 
+import { FontSizeField } from './font-size-field.js';
 import { TokenGroup, type TokenOption } from './token-group.js';
 import type { BubbleMenuPanelProps } from './types.js';
 import {
 	FONT_FAMILIES,
 	FONT_FAMILY_MARK,
-	FONT_SIZE_MARK,
-	FONT_SIZES
+	FONT_SIZE_MARK
 } from '../../core/constants.js';
 import { defaultLabels } from '../../core/labels.js';
+import { fontSizeOptions } from '../text-style-options.js';
 
 /**
- * The font panel: the family and the size, each a radio
- * group and each option shown as it would look. Picking applies it and
- * closes. A group whose mark is not loaded is left out.
+ * The font panel: the family, each shown in its own face, then the size, a
+ * field for any number above a group of common ones. Picking applies it and
+ * closes. A part whose mark is not loaded is left out.
  */
 export const FontPanel = ({
 	editor,
@@ -25,9 +26,8 @@ export const FontPanel = ({
 	const currentFamily =
 		(editor.getAttributes(FONT_FAMILY_MARK).family as string | undefined) ??
 		null;
-	const currentSize =
-		(editor.getAttributes(FONT_SIZE_MARK).size as string | undefined) ??
-		null;
+	const size = editor.getAttributes(FONT_SIZE_MARK).size as
+		number | undefined;
 
 	const familyOptions = useMemo<TokenOption[]>(
 		() => [
@@ -52,25 +52,21 @@ export const FontPanel = ({
 	const sizeOptions = useMemo<TokenOption[]>(
 		() => [
 			{ value: null, name: labels.font.none, content: labels.font.none },
-			...FONT_SIZES.map((size) => ({
-				value: size,
-				name: labels.font.sizes[size],
-				content: (
-					<span
-						style={{ fontSize: `var(--bl-font-size-${size}, 1em)` }}
-					>
-						{labels.font.sizes[size]}
-					</span>
-				)
-			}))
+			...fontSizeOptions(editor)
+				.map(String)
+				.map((value) => ({
+					value,
+					name: value,
+					content: value
+				}))
 		],
-		[labels]
+		[editor, labels]
 	);
 
 	const pickSize = useCallback(
 		(size: string | null) => {
 			const chain = editor.chain().focus();
-			if (size) chain.setFontSize(size).run();
+			if (size) chain.setFontSize(Number(size)).run();
 			else chain.unsetFontSize().run();
 			onClose();
 		},
@@ -101,15 +97,22 @@ export const FontPanel = ({
 				/>
 			) : null}
 			{hasSize ? (
-				<TokenGroup
-					label={labels.font.size}
-					options={sizeOptions}
-					current={currentSize}
-					onPick={pickSize}
-					onEscape={onClose}
-					autoFocus={!hasFamily}
-					className="blockleaf-font-panel__group"
-				/>
+				<div className="blockleaf-font-panel__size">
+					<FontSizeField
+						editor={editor}
+						labels={labels}
+						onClose={onClose}
+					/>
+					<TokenGroup
+						label={labels.font.size}
+						options={sizeOptions}
+						current={size ? String(size) : null}
+						onPick={pickSize}
+						onEscape={onClose}
+						autoFocus={!hasFamily}
+						className="blockleaf-font-panel__group"
+					/>
+				</div>
 			) : null}
 		</div>
 	);

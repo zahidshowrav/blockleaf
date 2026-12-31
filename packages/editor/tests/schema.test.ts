@@ -229,7 +229,7 @@ describe('document schema', () => {
 							marks: [
 								{
 									type: 'fontSize' as const,
-									attrs: { size: 'lg' }
+									attrs: { size: 18 }
 								}
 							]
 						},

@@ -76,11 +76,11 @@ export interface FontFamilyMark {
 	};
 }
 
-/** Version 2. `size` is a token — `sm`, `lg`, `xl`, or one a host defines. */
+/** Version 2. `size` is a number of pixels, from 1 to 400. */
 export interface FontSizeMark {
 	type: 'fontSize';
 	attrs: {
-		size: string;
+		size: number;
 	};
 }
 

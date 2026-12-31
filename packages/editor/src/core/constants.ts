@@ -325,13 +325,16 @@ export const FONT_FAMILIES = ['sans', 'serif', 'mono'] as const;
 export const STYLE_TOKEN = /^[a-z][a-z0-9-]{0,31}$/;
 
 /**
- * Font size: a token mark in the schema from version 2,
- * in the standard preset. Steps around the body size;
- * the body size itself is no mark at all, and anything bigger than `xl` is
- * a heading's job.
+ * Font size: a mark in the schema from version 2, in the standard preset.
+ * It stores a number of pixels; these are the ones the picker offers, and
+ * any other between the two limits can be typed.
  */
 export const FONT_SIZE_MARK = 'fontSize';
-export const FONT_SIZES = ['sm', 'lg', 'xl'] as const;
+export const FONT_SIZES = [
+	8, 9, 10, 11, 12, 14, 16, 18, 24, 30, 36, 48, 60, 72, 96
+] as const;
+export const MIN_FONT_SIZE = 1;
+export const MAX_FONT_SIZE = 400;
 
 /**
  * Background colour: a token in the `highlight` mark's existing

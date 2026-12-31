@@ -141,7 +141,7 @@ exports[`document schema > matches committed schema snapshot fixture (EC-10) 1`]
           "marks": [
             {
               "attrs": {
-                "size": "lg",
+                "size": 18,
               },
               "type": "fontSize",
             },
